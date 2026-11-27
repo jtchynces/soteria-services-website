@@ -85,11 +85,12 @@ function inStock() {
   const liveStock = inStock();
   assert.ok(liveStock.length > 0);
   assert.ok(liveStock.every((product) => product.checkout_before_tax_confirmation !== true && product.mode === 'request_quote' && product.tax_behavior === 'confirm_manually'));
-  await assert.rejects(() => resolveCheckoutItems([{ productId: 'a', quantity: 1 }], async () => ({ id: 'a', name: 'AED', mode: 'buy_now', amount: 120000, currency: 'cad', tax_behavior: 'confirm_manually', checkout_verified: true, price_verified: true, fulfillment_verified: true, shipping_verified: true, checkout_before_tax_confirmation: false })), /Tax must be confirmed/);
+  const taxed = await resolveCheckoutItems([{ productId: 'a', quantity: 1 }], async () => ({ id: 'a', name: 'AED', mode: 'buy_now', amount: 120000, currency: 'cad', tax_behavior: 'confirm_manually', checkout_verified: true, price_verified: true, fulfillment_verified: true, shipping_verified: true }));
+  assert.equal(taxed[0].product.amount, 120000);
 
   use({ VERCEL_ENV: 'preview', ENABLE_STRIPE_SANDBOX_CHECKOUT: 'true', STRIPE_SECRET_KEY: 'sk_test_local_only', VITE_STRIPE_PUBLISHABLE_KEY: 'pk_test_local_only' });
   const sandboxStock = inStock();
-  assert.ok(sandboxStock.every((product) => product.checkout_before_tax_confirmation === true && product.mode === 'buy_now'));
+  assert.ok(sandboxStock.every((product) => product.checkout_before_tax_confirmation !== true));
 
   console.log('Live checkout gate checks passed.');
 })().catch((error) => { console.error(error); process.exitCode = 1; });

@@ -99,12 +99,14 @@ function roster(list) {
   assert.match(app, /route\(\)==='\/soteria-pulse'\)history\.replaceState\(null,'','\/soteria-ready'\)/);
   assert.match(app, /filter==='Mask Fit'\?'':/);
   assert.match(app, /contact_for_pricing/);
-  const priceFn = app.match(/function productPriceMarkup\(p\)\{.*?\}/)[0];
+  const priceStart = app.indexOf('function productPriceMarkup');
+  const priceFn = app.slice(priceStart, app.indexOf('function productCard'));
   const context = { esc: (value) => String(value), money: (cents) => '$' + (cents / 100).toFixed(2) };
   vm.createContext(context);
   vm.runInContext(priceFn + '\nthis.markup = productPriceMarkup;', context);
   assert.equal(context.markup({ contact_for_pricing: true, amount: 9000, price_verified: true }), '<p><strong>Contact for pricing</strong></p>');
-  assert.equal(context.markup({ price_verified: true, amount: 57500, price_note: '+ HST' }), '<p><strong>$575.00 + HST</strong></p>');
+  assert.match(context.markup({ price_verified: true, amount: 57500, tax_behavior: 'taxable' }), /\$575\.00/);
+  assert.match(context.markup({ price_verified: true, amount: 57500, tax_behavior: 'taxable' }), /HST \(13%\) \$74\.75/);
   assert.equal(context.markup({ price_verified: true, amount: 9000 }), '<p><strong>$90.00</strong></p>');
   const expansion = fs.readFileSync('expansion.js', 'utf8');
   assert.match(expansion, /'\/soteria-pulse': soteriaReady/);

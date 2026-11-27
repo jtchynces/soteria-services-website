@@ -45,7 +45,7 @@ const controls = {
   '[data-aed-qty]': [{ dataset:{ aedQty:'sos-zoll-aed-3' }, value:'2' }],
   '[data-addon]': [{ dataset:{ addon:'sos-zoll-aed-3-battery' }, checked:true, closest:() => accessoryCard }],
   '[data-addon-qty]': [{ dataset:{ addonQty:'sos-zoll-aed-3-battery' }, value:'3' }],
-  '[data-aed-service]': [{ checked:true, value:'Soteria Pulse management inquiry' }]
+  '[data-aed-service]': [{ checked:true, value:'Training inquiry' }]
 };
 const configForm = { querySelectorAll: selector => controls[selector] || [] };
 const quoteForm = { id:'aed-configurator-quote-form', querySelector: () => ({ disabled:false }), reset() {}, fields:[['name','Test'],['email','test@valid.ca']] };
@@ -79,7 +79,7 @@ controls['[data-addon]'][0].checked = true;
   await submit({ target:quoteForm, preventDefault(){}, stopImmediatePropagation(){} });
   assert.deepEqual(sent.aedPackage.aed, { productId:'sos-zoll-aed-3', quantity:2 });
   assert.deepEqual(sent.aedPackage.accessories, [{ productId:'sos-zoll-aed-3-battery', quantity:3 }]);
-  assert.deepEqual(sent.aedPackage.services, ['Soteria Pulse management inquiry']);
+  assert.deepEqual(sent.aedPackage.services, ['Training inquiry']);
   assert.match(message, /submitted/);
   console.log('AED configurator checks passed.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

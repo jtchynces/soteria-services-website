@@ -50,7 +50,8 @@ async function call(handler, body, headers = {}) {
   await assert.rejects(() => resolveCheckoutItems([{ productId: 'a', quantity: -1 }], lookup));
   await assert.rejects(() => resolveCheckoutItems([{ productId: 'missing', quantity: 1 }], lookup));
   await assert.rejects(() => resolveCheckoutItems([{ productId: 'a', quantity: 1 }, { productId: 'a', quantity: 1 }], lookup));
-  await assert.rejects(() => resolveCheckoutItems([{ productId: 'a', quantity: 1 }], async () => ({ ...records.a, tax_behavior: 'confirm_manually' })));
+  const taxed = await resolveCheckoutItems([{ productId: 'a', quantity: 1 }], async () => ({ ...records.a, tax_behavior: 'confirm_manually' }));
+  assert.equal(taxed[0].product.tax_behavior, 'confirm_manually');
   await assert.rejects(() => resolveCheckoutItems([{ productId: 'a', quantity: 1 }], async () => ({ ...records.a, checkout_verified: false })), /verified before checkout/);
   await assert.rejects(() => resolveCheckoutItems([{ productId: 'a', quantity: 1 }], async () => ({ ...records.a, shipping_verified: false })), /verified before checkout/);
   const source = require('../lib/sos-quote-catalog');

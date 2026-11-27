@@ -73,6 +73,8 @@ Subscribe to:
 
 Set the webhook signing secret as `STRIPE_WEBHOOK_SECRET`.
 
+Quote requests, including Soteria Ready quotes, send an internal email through Resend (`lib/mail.js`) to `inquiryRecipient()`. That address is `INQUIRY_NOTIFICATION_EMAIL` when set, otherwise `ORDER_NOTIFICATION_EMAIL`, otherwise `josh@soteriaservices.net`. The customer is not emailed. Sending requires `RESEND_API_KEY` and `ORDER_NOTIFICATION_FROM`. A missing provider or a send error does not reject the saved quote. A repeated quote with the same customer email and service within 15 minutes, or a duplicate stored request id, does not send a second email.
+
 Webhook events are normalized for Soteria Pulse sync and written to Supabase order storage when Supabase environment variables are configured.
 
 ## Pre-launch mode
@@ -132,7 +134,7 @@ Run `npm run build`, `node scripts/test-local-preview.js`, `node scripts/test-co
 
 ## Tax note
 
-Product records include `tax_behavior`: `taxable`, `non_taxable`, or `confirm_manually`. Stripe Tax is not enabled automatically. Tax handling should be reviewed before full e-commerce launch.
+Ontario HST is 13%. Checkout adds it as its own line on taxable items and on shipping when the order includes a taxable item. `non_taxable` items stay untaxed. The seeded non-taxable record is the inquiry-only discovery call in `lib/products.js`. Catalogue goods, Red Cross online courses, and priced Soteria training courses are taxable. `confirm_manually` no longer blocks checkout and no longer skips HST. `checkout_before_tax_confirmation` is not set on catalogue rows.
 
 Sandbox checkout of an in-stock AED can set `checkout_before_tax_confirmation` when `ENABLE_STRIPE_SANDBOX_CHECKOUT=true` and the secret key is `sk_test_`. That shortcut stays off when live checkout is on, including if the sandbox flag is also set. In live mode a `confirm_manually` item still cannot be checked out until its tax treatment is confirmed on the product (`non_taxable`, or `checkout_before_tax_confirmation` already true). The catalogue does not set that flag for live keys.
 

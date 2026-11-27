@@ -6,7 +6,8 @@ const {
   installationPreview,
   productsHandler,
   quoteRequest,
-  stripeWebhook
+  stripeWebhook,
+  checkoutSessionSummary
 } = require('../lib/commerce');
 const {
   adminContentHandler,
@@ -34,6 +35,7 @@ const routes = {
   '/api/admin/supplier-import': ['admin-supplier-import', supplierImportHandler],
   '/api/create-checkout-session': ['create-checkout-session', createCheckoutSession],
   '/api/stripe-webhook': ['stripe-webhook', stripeWebhook],
+  '/api/checkout-session': ['checkout-session', checkoutSessionSummary],
   '/api/quote-request': ['quote-request', quoteRequest]
 };
 
