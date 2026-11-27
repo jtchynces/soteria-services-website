@@ -78,6 +78,26 @@ var CatalogueSections = {
     if (discovery) return 'discovery';
     return 'quote';
   },
+  DESCRIPTION_FOLD: 240,
+  productImageMarkup(product, esc) {
+    var encode = esc || function (value) { return String(value || ''); };
+    var kind = product && product.image_placeholder || '';
+    var src = product && product.image || '';
+    if (!src) {
+      src = '/assets/placeholders/default.svg';
+      kind = kind || 'default';
+    }
+    var alt = kind ? ((product && (product.image_alt || product.name)) || 'Product') + ' placeholder' : (product && product.name || '');
+    var mark = kind ? ' data-image-placeholder="' + encode(kind) + '"' : '';
+    return '<img class="product-image' + (kind ? ' is-placeholder' : '') + '" loading="lazy" src="' + encode(src) + '" alt="' + encode(alt) + '"' + mark + '>';
+  },
+  productDescriptionMarkup(product, esc, compact) {
+    var encode = esc || function (value) { return String(value || ''); };
+    var text = String(product && product.description || '').trim();
+    if (text.length <= CatalogueSections.DESCRIPTION_FOLD) return '<p>' + encode(text) + '</p>';
+    var lead = text.slice(0, 160).replace(/\s+\S*$/, '');
+    return '<p>' + encode(lead) + '…</p><details class="product-contents' + (compact ? ' compact' : '') + '"><summary>What\'s inside</summary><p>' + encode(text) + '</p></details>';
+  },
   productAction(product, esc, quoteUrl) {
     var encode = esc || function (value) { return String(value || ''); };
     var hrefFor = quoteUrl || function (item) { return '/request-quote?product=' + encodeURIComponent(item && item.id || ''); };

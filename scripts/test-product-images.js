@@ -1,0 +1,43 @@
+const assert = require('node:assert/strict');
+const { applyProductImages } = require('../lib/product-images');
+const sections = require('../catalogue-sections');
+const catalogue = require('../config/sos-catalogue.json');
+
+const filled = applyProductImages(catalogue.products.map((product) => ({ ...product, shipping: product.shipping, image: product.image })));
+const dark = filled.find((product) => product.part_number === 'PP-FM-600M-DS');
+const medium = filled.find((product) => product.part_number === 'PP-FM-600M-MS');
+const accessory = filled.find((product) => product.part_number === 'PP-FA-4-DS');
+const cr2 = filled.find((product) => product.part_number === '99512-000730');
+const onsite = filled.find((product) => product.part_number === 'M5066A R01 (with case & spare pads)');
+const g5 = filled.find((product) => product.part_number === 'G5S-90C or G5A-90C');
+assert.equal(dark.image_source, 'sibling-name');
+assert.match(dark.image, /PP-FM-600M-DS-02|cdn\.shopify\.com/);
+assert.equal(medium.image_source, 'sibling-name');
+assert.equal(accessory.image_source, 'sibling-skin');
+assert.match(accessory.image, /cdn\.shopify\.com/);
+assert.equal(cr2.image_source, 'sibling-model');
+assert.match(cr2.image, /LIFEPAKCR2|cdn\.shopify\.com/);
+assert.equal(onsite.image_source, 'sibling-name');
+assert.equal(g5.image_source, 'placeholder');
+assert.equal(g5.image_placeholder, 'aed');
+assert.match(g5.image, /^\/assets\/placeholders\/aed\.svg$/);
+const sources = {};
+const placeholders = {};
+for (const product of filled) {
+  if (product.image_source === 'placeholder') placeholders[product.category] = (placeholders[product.category] || 0) + 1;
+  else if (product.image_source && product.image_source !== 'catalogue') sources[product.image_source] = (sources[product.image_source] || 0) + 1;
+}
+assert.equal(sources['sibling-name'], 3);
+assert.equal(sources['sibling-skin'], 1);
+assert.equal(sources['sibling-model'], 1);
+assert.ok(filled.every((product) => product.image));
+assert.ok(filled.filter((product) => product.image_source !== 'catalogue' && product.image_source !== 'placeholder').every((product) => product.image.startsWith('https://cdn.shopify.com/')));
+const markup = sections.productDescriptionMarkup({ description: 'Bandage contents '.repeat(30) }, (value) => value, true);
+assert.match(markup, /What's inside/);
+assert.match(markup, /product-contents compact/);
+assert.equal(sections.productDescriptionMarkup({ description: 'Short kit' }, (value) => value, true).includes('details'), false);
+const folded = catalogue.products.filter((product) => String(product.description || '').trim().length > sections.DESCRIPTION_FOLD).length;
+assert.equal(sections.DESCRIPTION_FOLD, 240);
+assert.ok(folded > 0);
+console.log(JSON.stringify({ filledFromSibling: sources, placeholderCategories: placeholders, collapsedDescriptions: folded, threshold: sections.DESCRIPTION_FOLD }));
+console.log('Product image and description checks passed.');

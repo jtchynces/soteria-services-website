@@ -55,8 +55,8 @@ function roster(list) {
   const basic = training.find((product) => product.id === 'db-efa');
   assert.equal(basic.name, 'Basic First Aid (formerly Emergency First Aid)');
   assert.equal(basic.amount, 9000);
-  assert.equal(basic.mode, 'buy_now');
-  assert.equal(basic.checkout_verified, true);
+  assert.equal(basic.mode, 'request_quote');
+  assert.equal(basic.checkout_verified, false);
   assert.equal(basic.training_source, 'database');
   assert.equal(basic.price_note, undefined);
   const sameName = merged.find((product) => product.id === 'soteria-custom');

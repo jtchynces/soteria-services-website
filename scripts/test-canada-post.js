@@ -53,6 +53,10 @@ function clearCanadaPost() {
   assert.equal(calls, 0);
   assert.equal(missing.fallbackReason, 'missing_measurements');
   assert.equal(missing.amountCents, 1999);
+  const untagged = await rateShipment([{ shippable: true, quantity: 1, shipping: {} }], 'M5V2T6', { fetchImpl() { throw new Error('should not be called'); } });
+  assert.equal(untagged.source, 'flat');
+  assert.equal(untagged.amountCents, 1999);
+  assert.equal(untagged.services[0].priceCents, 1999);
 
   configured();
   assert.equal(rateEndpoint('development'), 'https://ct.soa-gw.canadapost.ca/rs/ship/price');

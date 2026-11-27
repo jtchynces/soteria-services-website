@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 
 const source = fs.readFileSync('app.js', 'utf8').split(/\r?\n/);
-const definitions = ['function productAction(', 'function productPriceMarkup(', 'function productCard(', 'function productDetail('].map(prefix => {
+const definitions = ['function productImage(', 'function productDescription(', 'function productAction(', 'function productPriceMarkup(', 'function productCard(', 'function productDetail('].map(prefix => {
   const line = source.find(item => item.startsWith(prefix));
   assert.ok(line, `Missing ${prefix}`);
   return line;
@@ -25,7 +25,8 @@ for (const html of [context.renderCard(quoteProduct), context.renderDetail()]) {
   assert.match(html, /Price on request/);
   assert.match(html, /Request a Quote/);
   assert.doesNotMatch(html, /data-quote-add|Add to Cart|Book a Discovery Call/);
-  assert.match(html, /Image unavailable/);
+  assert.match(html, /data-image-placeholder="default"/);
+  assert.doesNotMatch(html, /Image unavailable/);
   assert.doesNotMatch(html, /\$0\.00|data-cart-add|data-checkout/);
 }
 const unverified = context.renderCard({ ...quoteProduct, amount: 200000, mode: 'buy_now' });

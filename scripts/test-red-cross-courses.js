@@ -117,7 +117,8 @@ const db = { from: () => ({ select: () => ({ order: async () => ({ data: [{ id: 
   assert.match(online, /offered by Soteria Services as an authorized reseller/);
   assert.match(online, /Online courses are non-refundable/);
   assert.match(online, /After purchase, you'll receive an email with instructions to log in to your course/);
-  assert.doesNotMatch(online, /<img/);
+  assert.match(online, /data-image-placeholder=/);
+  assert.doesNotMatch(online, /cdn\.shopify\.com/);
   for (const [, name, language, amount] of expected) {
     assert.match(online, new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
     assert.match(online, new RegExp(language.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
