@@ -6,24 +6,34 @@ Sheet prices are the imported amounts in `config/sos-catalogue.json` for `catalo
 
 ## Counts
 
-- Confirmed: 1426
-- Mismatched: 9
+- Confirmed: 1435
+- Mismatched: 0
 - Unverifiable: 142
 - Supply items that exist only on sostor.com (not on the AED or Prestan sheets): 1294
 
-A price is confirmed only when the sheet amount and the sostor.com amount are the same integer number of cents. Supply items that are not on those sheets are confirmed only when the current sostor.com SKU price equals the stored sostor.com amount. Nothing else is marked confirmed.
+A price is confirmed when the sheet amount and the sostor.com amount are the same integer number of cents, when a supply item's current sostor.com SKU price equals the stored amount, or when `config/price-overrides.json` names the part. An owner override stays confirmed if sostor.com later differs. If sostor.com rises above the override, this report says so and the override price stays.
 
 ## Mismatches
 
-- `A0561` Mediana Pads: sheet $84.99, sostor.com $84.00. SOS sheet price does not match the current sostor.com price.
-- `PAD-PAK-01` HeartSine Adult Pad/Battery Pack: sheet $297.00, sostor.com $272.00. SOS sheet price does not match the current sostor.com price.
-- `PAD-PAK-02` HeartSine Child Pad/Battery Pack: sheet $316.00, sostor.com $297.00. SOS sheet price does not match the current sostor.com price.
-- `PP-FM-300M-MS` PRESTAN Professional Manikin Collection with CPR Feedback (Medium Skin): sheet $612.48, sostor.com $612.46. SOS sheet price does not match the current sostor.com price.
-- `PP-IFS-50` PRESTAN Professional Infant Face Shields, 50-Pack: sheet $22.30, sostor.com $22.29. SOS sheet price does not match the current sostor.com price.
-- `PP-ULM-100-DS` PRESTAN Ultralite Manikin without CPR Feedback, Single (Dark Skin): sheet $158.73, sostor.com $148.50. SOS sheet price does not match the current sostor.com price.
-- `S04891` Irrigation Solution/Sodium Chloride/0.9% 500m: sheet $6.50, sostor.com $9.95. Current sostor.com price does not match the price stored from sostor.com. No SOS Excel sheet lists this supply item.
-- `S08304` Coban, Self-Adherent Wrap, 4": sheet $6.25, sostor.com $8.25. Current sostor.com price does not match the price stored from sostor.com. No SOS Excel sheet lists this supply item.
-- `S03200` Fabric Detectable Bandages, Large Patch: sheet $10.95, sostor.com $11.50. Current sostor.com price does not match the price stored from sostor.com. No SOS Excel sheet lists this supply item.
+None. The nine former mismatches are owner overrides below.
+
+## Owner overrides
+
+On Nov 27, 2026 the owner decided to use the higher price. Each row keeps the chosen price and stays confirmed. `scripts/verify-sostor-prices.js` reads `config/price-overrides.json` and does not return these parts to the mismatch list. If a later sostor.com price is above the override, it is reported in the next section and the override price is left in place.
+
+- `A0561` Mediana Pads: old $84.99, new $84.99, source sheet. The other price was sostor.com $84.00.
+- `PAD-PAK-01` HeartSine Adult Pad/Battery Pack: old $297.00, new $297.00, source sheet. The other price was sostor.com $272.00.
+- `PAD-PAK-02` HeartSine Child Pad/Battery Pack: old $316.00, new $316.00, source sheet. The other price was sostor.com $297.00.
+- `PP-FM-300M-MS` PRESTAN Professional Manikin Collection with CPR Feedback (Medium Skin): old $612.48, new $612.48, source sheet. The other price was sostor.com $612.46.
+- `PP-IFS-50` PRESTAN Professional Infant Face Shields, 50-Pack: old $22.30, new $22.30, source sheet. The other price was sostor.com $22.29.
+- `PP-ULM-100-DS` PRESTAN Ultralite Manikin without CPR Feedback, Single (Dark Skin): old $158.73, new $158.73, source sheet. The other price was sostor.com $148.50.
+- `S04891` Irrigation Solution/Sodium Chloride/0.9% 500m: old $6.50, new $9.95, source sostor.com. The other price was the stored catalogue amount $6.50.
+- `S08304` Coban, Self-Adherent Wrap, 4": old $6.25, new $8.25, source sostor.com. The other price was the stored catalogue amount $6.25.
+- `S03200` Fabric Detectable Bandages, Large Patch: old $10.95, new $11.50, source sostor.com. The other price was the stored catalogue amount $10.95.
+
+## sostor.com above an owner override
+
+None.
 
 ## Unverifiable
 

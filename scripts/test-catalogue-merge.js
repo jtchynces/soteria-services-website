@@ -95,9 +95,10 @@ function counts(list) {
   assert.ok(grouped.aed.some((product) => product.category === 'AED Pads & Batteries'));
   assert.ok(grouped.aed.some((product) => product.category === 'AED Accessories'));
   assert.ok(grouped.aed.some((product) => product.category === 'AED Sales'));
-  assert.equal(grouped.training.length, 8);
+  assert.equal(grouped.training.length, 7);
   assert.ok(grouped.training.every((product) => product.category === 'First Aid Training'));
-  assert.ok(grouped.training.some((product) => product.id === 'db-course'));
+  assert.equal(merged.find((product) => product.id === 'db-course').training_suppressed, true);
+  assert.equal(grouped.training.some((product) => product.id === 'db-course'), false);
   assert.ok(!grouped.training.some((product) => product.category === 'Supplier training courses (SOS)' || product.tag === 'Canadian Red Cross'));
   for (const category of ['Prestan Manikins', 'Prestan AED Trainers', 'Prestan AED Trainer Parts', 'Prestan Training Kits', 'First Aid Kits & Refills', 'PPE', 'First Aid Supplies', 'Gloves']) {
     assert.ok(grouped.equipment.some((product) => product.category === category), category);

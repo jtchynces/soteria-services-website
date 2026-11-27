@@ -111,5 +111,44 @@ function roster(list) {
   const expansion = fs.readFileSync('expansion.js', 'utf8');
   assert.match(expansion, /'\/soteria-pulse': soteriaReady/);
   assert.doesNotMatch(expansion, /\['PRESTAN Equipment'/);
+  delete process.env.SOS_PRICED_CATALOGUE;
+  const productionRows = [
+    { id: 'kit-trauma', category: 'First Aid Kits', name: 'Trauma/Crisis Standard Nylon Small', amount: 100, enabled: true, mode: 'request_quote' },
+    { id: 'athletic-box', category: 'First Aid Training', name: 'Athletic Standard - Utility Box (Plastic) Medium', amount: 100, enabled: true, mode: 'request_quote' },
+    { id: 'db-bls-full', category: 'First Aid Training', name: 'Basic Life Support', amount: 100, enabled: true, mode: 'request_quote' },
+    { id: 'db-blend-old', category: 'First Aid Training', name: 'Blended Intermediate (Standard) First Aid', amount: 100, enabled: true, mode: 'request_quote' },
+    { id: 'db-basic-slash', category: 'First Aid Training', name: 'Basic/Emergency First Aid', amount: 100, enabled: true, mode: 'request_quote' },
+    { id: 'db-inter-old', category: 'First Aid Training', name: 'Intermediate/Standard First Aid & CPR', amount: 100, enabled: true, mode: 'request_quote' },
+    { id: 'db-extra-course', category: 'First Aid Training', name: 'Old Workplace Seminar', amount: 100, enabled: true, mode: 'request_quote' }
+  ];
+  const productionDb = { from: () => ({ select: () => ({ order: async () => ({ data: productionRows, error: null }) }) }) };
+  const production = await getProductList(productionDb);
+  const productionTraining = roster(production);
+  assert.equal(productionTraining.length, 7);
+  assert.equal(new Set(productionTraining.map((product) => product.name)).size, 7);
+  const basicSlash = productionTraining.find((product) => product.id === 'db-basic-slash');
+  const intermediateOld = productionTraining.find((product) => product.id === 'db-inter-old');
+  const blendedOld = productionTraining.find((product) => product.id === 'db-blend-old');
+  const blsFull = productionTraining.find((product) => product.id === 'db-bls-full');
+  assert.equal(basicSlash.name, 'Basic First Aid (formerly Emergency First Aid)');
+  assert.equal(basicSlash.amount, 9000);
+  assert.equal(intermediateOld.name, 'Intermediate First Aid (formerly Standard First Aid)');
+  assert.equal(intermediateOld.amount, 13000);
+  assert.equal(blendedOld.name, 'Blended First Aid (for Standard/Intermediate)');
+  assert.equal(blendedOld.contact_for_pricing, true);
+  assert.equal(blsFull.name, 'Basic Life Support');
+  assert.equal(blsFull.contact_for_pricing, true);
+  assert.equal(productionTraining.some((product) => product.id === 'soteria-training-basic-first-aid'), false);
+  assert.equal(productionTraining.some((product) => product.id === 'soteria-training-basic-life-support'), false);
+  const box = production.find((product) => product.id === 'athletic-box');
+  assert.equal(sections.isEquipmentProduct(box), true);
+  assert.equal(sections.isTrainingProduct(box), false);
+  assert.equal(box.category, 'First Aid Kits & Refills');
+  const extra = production.find((product) => product.id === 'db-extra-course');
+  assert.equal(extra.training_suppressed, true);
+  assert.equal(sections.isTrainingProduct(extra), false);
+  const hidden = production.filter((product) => product.training_suppressed).map((product) => product.name);
+  assert.deepEqual(hidden, ['Old Workplace Seminar']);
+  console.log('Hidden unmatched training rows:', hidden.join(', '));
   console.log('Training roster checks passed.');
 })().catch((error) => { console.error(error); process.exitCode = 1; });

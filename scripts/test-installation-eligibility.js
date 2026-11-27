@@ -99,4 +99,16 @@ assert.match(fs.readFileSync('index.html', 'utf8'), /\/installation-eligibility\
 assert.match(fs.readFileSync('quote-cart.js', 'utf8'), /install\.label/);
 assert.match(fs.readFileSync('app.js', 'utf8'), /aed-fulfilment-choices/);
 
+const os = require('node:os');
+const path = require('node:path');
+const { assertOutputAssets, rootFiles } = require('./deploy-assets');
+assert.ok(rootFiles.includes('installation-eligibility.js'));
+const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'soteria-assets-'));
+fs.writeFileSync(path.join(temp, 'index.html'), '<script src="/installation-eligibility.js"></script><link rel="stylesheet" href="/styles.css">');
+assert.throws(() => assertOutputAssets(temp), /installation-eligibility\.js/);
+fs.writeFileSync(path.join(temp, 'installation-eligibility.js'), 'var InstallationEligibility = {};');
+fs.writeFileSync(path.join(temp, 'styles.css'), '');
+assertOutputAssets(temp);
+const { installationEligible: serverEligible } = require('../lib/installation');
+assert.equal(serverEligible('N6A 1A1'), true);
 console.log('Installation eligibility checks passed.');

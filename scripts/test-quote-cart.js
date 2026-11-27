@@ -24,7 +24,7 @@ const context = {
   document:{ addEventListener(type, fn){ if (!listeners[type]) listeners[type]=[]; listeners[type].push(fn); }, getElementById(id){ return id==='quote-cart-count' ? badge : null; } },
   localStorage:{ getItem:key => storage.get(key) || null, setItem:(key, value) => storage.set(key, value) },
   products:() => catalog, AedCatalog,
-  esc:value => String(value || '').replace(/[&<>"']/g, ''), hero:() => '',
+  esc:value => String(value || '').replace(/[&<>"']/g, ''), hero:() => '', money:cents => '$' + (Number(cents) / 100).toFixed(2),
   render:() => { renderCount++; }, go(){}, setMessage:(id, value) => messages.push(value),
   FormData:class { constructor(form){ this.form=form; } [Symbol.iterator](){ return Object.entries(this.form.fields)[Symbol.iterator](); } },
   crypto:{ randomUUID:() => '10000000-0000-4000-8000-000000000001' },
@@ -38,6 +38,8 @@ const aed='sos-zoll-aed-3', battery='sos-zoll-aed-3-battery', pads='sos-lifeline
   context.cart.add([{ productId:aed, quantity:1 }, { productId:battery, quantity:2 }, { productId:kit, quantity:1 }], ['Training inquiry']);
   assert.equal(badge.textContent, '4');
   assert.match(context.cart.renderPage(), /8000-000696/);
+  assert.match(context.cart.renderPage(), /Request a quote for this cart/);
+  assert.doesNotMatch(context.cart.renderPage(), /data-unified-checkout/);
   assert.doesNotMatch(context.cart.renderPage(), /\$0\.00/);
   const beforeChange = renderCount;
   listeners.change[0]({ target:{ matches:selector => selector === '[data-quote-quantity]', dataset:{ quoteQuantity:'2' }, value:'3' } });
@@ -73,5 +75,11 @@ const aed='sos-zoll-aed-3', battery='sos-zoll-aed-3-battery', pads='sos-lifeline
   const remove={ dataset:{ quoteRemove:'0' } };
   listeners.click[0]({ target:{ closest:selector => selector==='[data-quote-remove]' ? remove : null } });
   assert.equal(context.cart.read().items.length, 0);
+  context.products = () => [{ id:'paid', name:'Paid AED', amount:5000, currency:'cad', enabled:true, mode:'buy_now', checkout_verified:true, price_verified:true, fulfillment_verified:true, shipping_verified:true, inventory_status:'in_stock', tax_behavior:'taxable' }];
+  context.cart.add([{ productId:'paid', quantity:1 }]);
+  const paidPage = context.cart.renderPage();
+  assert.match(paidPage, /data-unified-checkout/);
+  assert.match(paidPage, /Submit Quote Request/);
+  assert.doesNotMatch(paidPage, /Request a quote for this cart/);
   console.log('Quote cart workflow and server validation checks passed.');
 })().catch(error => { console.error(error); process.exitCode=1; });

@@ -65,27 +65,38 @@ function money(cents) {
   return '$' + (cents / 100).toFixed(2);
 }
 
-async function main() {
-  const root = path.join(__dirname, '..');
-  const catalogue = JSON.parse(fs.readFileSync(path.join(root, 'config/sos-catalogue.json'), 'utf8'));
-  const report = JSON.parse(fs.readFileSync(path.join(root, 'data/catalogue/import-report.json'), 'utf8'));
-  const stored = new Map();
-  for (const row of report.price_comparisons || []) {
-    const cents = centsFromPrice(row.sostor_price);
-    if (cents == null || !row.part_number) continue;
-    stored.set(String(row.part_number).toUpperCase(), cents);
-  }
-  const live = await fetchLive();
+function loadOverrides(root) {
+  const file = path.join(root, 'config/price-overrides.json');
+  const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const map = new Map();
+  for (const item of data.items || []) map.set(String(item.part_number || '').toUpperCase(), item);
+  return { decision: data.decision || '', decidedOn: data.decided_on || '', map };
+}
+
+function overrideSource(item) {
+  return item.source === 'sostor' ? 'sostor.com' : 'sheet';
+}
+
+function classifyProducts(products, { live, stored, overrides }) {
   const confirmed = [];
   const mismatches = [];
   const unverifiable = [];
   const supplyOnly = [];
-  for (const product of catalogue.products) {
+  const overrideAlerts = [];
+  for (const product of products) {
     const part = String(product.part_number || '').trim();
     const sheet = Number(product.amount);
     const onSheet = product.catalogue === 'aed' || product.catalogue === 'prestan';
     const liveCents = part ? lookup(part, live.index) : null;
     const storedCents = part ? stored.get(part.toUpperCase()) : undefined;
+    const override = part ? overrides.map.get(part.toUpperCase()) : undefined;
+    if (override) {
+      confirmed.push(part);
+      if (!live.error && liveCents != null && liveCents > Number(override.new_cents)) {
+        overrideAlerts.push({ part, name: product.name, overrideCents: Number(override.new_cents), sostor: liveCents });
+      }
+      continue;
+    }
     if (!onSheet) {
       supplyOnly.push(product);
       if (!part || !Number.isInteger(sheet) || sheet <= 0) {
@@ -119,7 +130,24 @@ async function main() {
     }
     confirmed.push(part);
   }
-  const uniqueConfirmed = [...new Set(confirmed)];
+  return { confirmed, mismatches, unverifiable, supplyOnly, overrideAlerts };
+}
+
+async function main() {
+  const root = path.join(__dirname, '..');
+  const catalogue = JSON.parse(fs.readFileSync(path.join(root, 'config/sos-catalogue.json'), 'utf8'));
+  const report = JSON.parse(fs.readFileSync(path.join(root, 'data/catalogue/import-report.json'), 'utf8'));
+  const stored = new Map();
+  for (const row of report.price_comparisons || []) {
+    const cents = centsFromPrice(row.sostor_price);
+    if (cents == null || !row.part_number) continue;
+    stored.set(String(row.part_number).toUpperCase(), cents);
+  }
+  const live = await fetchLive();
+  const overrides = loadOverrides(root);
+  const classified = classifyProducts(catalogue.products, { live, stored, overrides });
+  const { mismatches, unverifiable, supplyOnly, overrideAlerts } = classified;
+  const uniqueConfirmed = [...new Set(classified.confirmed)];
   const lines = [];
   lines.push('# Price verification');
   lines.push('');
@@ -136,13 +164,28 @@ async function main() {
   lines.push('- Unverifiable: ' + unverifiable.length);
   lines.push('- Supply items that exist only on sostor.com (not on the AED or Prestan sheets): ' + supplyOnly.length);
   lines.push('');
-  lines.push('A price is confirmed only when the sheet amount and the sostor.com amount are the same integer number of cents. Supply items that are not on those sheets are confirmed only when the current sostor.com SKU price equals the stored sostor.com amount. Nothing else is marked confirmed.');
+  lines.push('A price is confirmed when the sheet amount and the sostor.com amount are the same integer number of cents, when a supply item\'s current sostor.com SKU price equals the stored amount, or when `config/price-overrides.json` names the part. An owner override stays confirmed if sostor.com later differs. If sostor.com rises above the override, this report says so and the override price stays.');
   lines.push('');
   lines.push('## Mismatches');
   lines.push('');
-  if (!mismatches.length) lines.push('None.');
+  if (!mismatches.length) lines.push('None. The nine former mismatches are owner overrides below.');
   for (const row of mismatches) {
     lines.push('- `' + row.part + '` ' + row.name + ': sheet ' + money(row.sheet) + ', sostor.com ' + money(row.sostor) + '. ' + row.reason);
+  }
+  lines.push('');
+  lines.push('## Owner overrides');
+  lines.push('');
+  lines.push('On Nov 27, 2026 the owner decided to ' + (overrides.decision || 'use the higher price') + '. Each row keeps the chosen price and stays confirmed. `scripts/verify-sostor-prices.js` reads `config/price-overrides.json` and does not return these parts to the mismatch list. If a later sostor.com price is above the override, it is reported in the next section and the override price is left in place.');
+  lines.push('');
+  for (const item of overrides.map.values()) {
+    lines.push('- `' + item.part_number + '` ' + item.name + ': old ' + money(item.old_cents) + ', new ' + money(item.new_cents) + ', source ' + overrideSource(item) + '. The other price was ' + item.other_label + ' ' + money(item.other_cents) + '.');
+  }
+  lines.push('');
+  lines.push('## sostor.com above an owner override');
+  lines.push('');
+  if (!overrideAlerts.length) lines.push('None.');
+  for (const row of overrideAlerts) {
+    lines.push('- `' + row.part + '` ' + row.name + ' stays at ' + money(row.overrideCents) + '. Current sostor.com ' + money(row.sostor) + ' is above the owner override.');
   }
   lines.push('');
   lines.push('## Unverifiable');
@@ -158,4 +201,8 @@ async function main() {
   console.log(JSON.stringify({ confirmed: uniqueConfirmed.length, mismatched: mismatches.length, unverifiable: unverifiable.length, supplyOnly: supplyOnly.length, live: live.error || 'ok', liveSkus: live.index.size }, null, 2));
 }
 
-main().catch((error) => { console.error(error); process.exit(1); });
+if (require.main === module) {
+  main().catch((error) => { console.error(error); process.exit(1); });
+}
+
+module.exports = { classifyProducts, loadOverrides, money, centsFromPrice };

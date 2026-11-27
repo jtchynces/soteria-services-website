@@ -49,7 +49,7 @@ const crcLoginNote = 'After purchase, you\'ll receive an email with instructions
 const crcRefundNote = 'Online courses are non-refundable.';
 function redCrossCourses() { return products().filter(product => product.category === 'Online Courses' && product.tag === 'Canadian Red Cross'); }
 function redCrossCard(course) {
-  return '<article class="card service-card"><div><span class="pill">Canadian Red Cross</span><h3><a href="' + productPath(course) + '" data-link>' + esc(course.name) + '</a></h3><p>' + esc(course.language) + '</p><p><strong>' + money(course.amount) + '</strong></p><p>' + esc(crcLoginNote) + '</p><p>' + esc(crcRefundNote) + '</p></div><label class="quote-quantity">Seats <input type="number" min="1" max="99" value="1" data-quote-card-quantity aria-label="Seats for ' + esc(course.name) + '"></label><div class="actions"><button class="btn" type="button" data-quote-add="' + esc(course.id) + '">Add to Cart</button></div></article>';
+  return '<article class="card service-card"><div><span class="pill">Canadian Red Cross</span><h3><a href="' + productPath(course) + '" data-link>' + esc(course.name) + '</a></h3><p>' + esc(course.language) + '</p><p><strong>' + money(course.amount) + '</strong></p><p>' + esc(crcLoginNote) + '</p><p>' + esc(crcRefundNote) + '</p></div><label class="quote-quantity">Seats <input type="number" min="1" max="99" value="1" data-quote-card-quantity aria-label="Seats for ' + esc(course.name) + '"></label><div class="actions">' + CatalogueSections.productAction(course, esc, typeof quoteUrl === 'function' ? quoteUrl : undefined) + '</div></article>';
 }
 function redCrossSection() {
   const courses = redCrossCourses();

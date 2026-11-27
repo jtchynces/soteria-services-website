@@ -78,6 +78,7 @@ for (const route of ['/admin/products', '/admin/settings', '/admin/orders']) {
     throw new Error(`Vercel rewrite fallback missing for ${route}.`);
   }
 }
+require('./deploy-assets').assertPlannedAssets(process.cwd());
 const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
 if (!pkg.dependencies || !pkg.dependencies.stripe) throw new Error('Stripe package dependency is missing');
 if (!pkg.dependencies['@supabase/supabase-js']) throw new Error('Supabase package dependency is missing');

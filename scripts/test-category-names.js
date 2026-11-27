@@ -28,6 +28,8 @@ assert.equal(canonicalCategory({ category: 'PPE', product_type: 'Gloves', name: 
 assert.equal(canonicalCategory({ category: 'AED Sales', name: 'Admin renamed AED' }), 'AED Sales');
 assert.equal(canonicalCategory({ category: 'aed devices' }), 'AED Devices');
 assert.equal(canonicalCategory({ name: 'Athletic Standard Utility Box', category: 'Miscellaneous', product_type: 'Miscellaneous' }), 'First Aid Kits & Refills');
+assert.equal(canonicalCategory({ name: 'Athletic Standard - Utility Box (Plastic) Medium', category: 'First Aid Training' }), 'First Aid Kits & Refills');
+assert.notEqual(canonicalCategory({ name: 'Athletic Standard Kit, Refill', category: 'First Aid Supplies' }), 'First Aid Kits & Refills');
 
 (async () => {
   const list = await getProductList(null);

@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const { rootFiles, assertOutputAssets } = require('./deploy-assets');
 
 const root = process.cwd();
 const dist = path.join(root, 'dist');
@@ -12,19 +13,7 @@ execFileSync(process.execPath, [path.join(root, 'scripts', 'validate-build.js')]
 fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(dist, { recursive: true });
 
-const files = [
-  'index.html',
-  'styles.css',
-  'app.js',
-  'catalogue-sections.js',
-  'expansion.js',
-  'supplier-admin.js',
-  'aed-sheet.js',
-  'aed-catalog.js',
-  'quote-cart.js',
-  'robots.txt',
-  'sitemap.xml'
-];
+const files = rootFiles;
 
 for (const file of files) {
   fs.copyFileSync(path.join(root, file), path.join(dist, file));
@@ -87,4 +76,5 @@ for (const route of appRoutes) {
   fs.copyFileSync(path.join(root, 'index.html'), path.join(target, 'index.html'));
 }
 
+assertOutputAssets(dist);
 console.log('Static site built to dist.');

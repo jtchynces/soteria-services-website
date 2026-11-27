@@ -69,6 +69,22 @@ var CatalogueSections = {
   isEquipmentProduct(product) {
     if (CatalogueSections.isSupplierTrainingCourse(product)) return false;
     return CatalogueSections.isEquipmentCategory(product && product.category);
+  },
+  productActionKind(product) {
+    var ready = /soteria ready/i.test(String(product && product.category || '') + ' ' + String(product && product.name || ''));
+    var discovery = !!product && (product.mode === 'inquiry_only' || product.mode === 'discovery_call');
+    var priced = !!product && product.price_verified === true && Number(product.amount) > 0 && !product.contact_for_pricing;
+    if (!ready && !discovery && priced) return 'cart';
+    if (discovery) return 'discovery';
+    return 'quote';
+  },
+  productAction(product, esc, quoteUrl) {
+    var encode = esc || function (value) { return String(value || ''); };
+    var hrefFor = quoteUrl || function (item) { return '/request-quote?product=' + encodeURIComponent(item && item.id || ''); };
+    var kind = CatalogueSections.productActionKind(product);
+    if (kind === 'cart') return '<button class="btn" type="button" data-quote-add="' + encode(product.id) + '">Add to Cart</button>';
+    if (kind === 'discovery') return '<a class="btn" href="' + hrefFor(product) + '" data-link>Book a Discovery Call</a>';
+    return '<a class="btn" href="' + hrefFor(product) + '" data-link>Request a Quote</a>';
   }
 };
 

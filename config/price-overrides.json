@@ -1,0 +1,87 @@
+{
+  "decision": "use the higher price",
+  "decided_on": "2026-11-27",
+  "items": [
+    {
+      "part_number": "A0561",
+      "name": "Mediana Pads",
+      "old_cents": 8499,
+      "new_cents": 8499,
+      "source": "sheet",
+      "other_cents": 8400,
+      "other_label": "sostor.com"
+    },
+    {
+      "part_number": "PAD-PAK-01",
+      "name": "HeartSine Adult Pad/Battery Pack",
+      "old_cents": 29700,
+      "new_cents": 29700,
+      "source": "sheet",
+      "other_cents": 27200,
+      "other_label": "sostor.com"
+    },
+    {
+      "part_number": "PAD-PAK-02",
+      "name": "HeartSine Child Pad/Battery Pack",
+      "old_cents": 31600,
+      "new_cents": 31600,
+      "source": "sheet",
+      "other_cents": 29700,
+      "other_label": "sostor.com"
+    },
+    {
+      "part_number": "PP-FM-300M-MS",
+      "name": "PRESTAN Professional Manikin Collection with CPR Feedback (Medium Skin)",
+      "old_cents": 61248,
+      "new_cents": 61248,
+      "source": "sheet",
+      "other_cents": 61246,
+      "other_label": "sostor.com"
+    },
+    {
+      "part_number": "PP-IFS-50",
+      "name": "PRESTAN Professional Infant Face Shields, 50-Pack",
+      "old_cents": 2230,
+      "new_cents": 2230,
+      "source": "sheet",
+      "other_cents": 2229,
+      "other_label": "sostor.com"
+    },
+    {
+      "part_number": "PP-ULM-100-DS",
+      "name": "PRESTAN Ultralite Manikin without CPR Feedback, Single (Dark Skin)",
+      "old_cents": 15873,
+      "new_cents": 15873,
+      "source": "sheet",
+      "other_cents": 14850,
+      "other_label": "sostor.com"
+    },
+    {
+      "part_number": "S04891",
+      "name": "Irrigation Solution/Sodium Chloride/0.9% 500m",
+      "old_cents": 650,
+      "new_cents": 995,
+      "source": "sostor",
+      "other_cents": 650,
+      "other_label": "the stored catalogue amount"
+    },
+    {
+      "part_number": "S08304",
+      "name": "Coban, Self-Adherent Wrap, 4\"",
+      "old_cents": 625,
+      "new_cents": 825,
+      "source": "sostor",
+      "other_cents": 625,
+      "other_label": "the stored catalogue amount"
+    },
+    {
+      "part_number": "S03200",
+      "name": "Fabric Detectable Bandages, Large Patch",
+      "old_cents": 1095,
+      "new_cents": 1150,
+      "source": "sostor",
+      "other_cents": 1095,
+      "other_label": "the stored catalogue amount"
+    }
+  ]
+}
