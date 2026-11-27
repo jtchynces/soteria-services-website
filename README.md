@@ -21,7 +21,10 @@ SUPABASE_ANON_KEY=
 VITE_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
 ENABLE_DEMO_CONTENT=false
+ENABLE_STRIPE_SANDBOX_CHECKOUT=false
 ```
+
+`ENABLE_LIVE_CHECKOUT` is not listed above because local and Preview must leave it unset. It is read only when `VERCEL_ENV` is exactly `production`. The value must be `true` after trimming and ignoring letter case. `"true"` with quote characters stays off. Live mode then requires `STRIPE_SECRET_KEY=sk_live_...`, `VITE_STRIPE_PUBLISHABLE_KEY=pk_live_...`, and `STRIPE_WEBHOOK_SECRET`. A test key is refused while that switch is on. A live key is refused on Preview, locally, and in production when the switch is off.
 
 `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and `SUPABASE_SERVICE_ROLE_KEY` must stay server-side. They are never exposed in client code. The browser receives only the Supabase URL and anon key through `/api/auth-config`. Product and settings saves use `SUPABASE_SERVICE_ROLE_KEY` when it is available, and otherwise use the configured Supabase URL/anon key with the logged-in user's Supabase access token and RLS policies.
 
@@ -47,7 +50,7 @@ The build validates required launch files, JavaScript syntax, Stripe dependencie
 ## Verify Stripe Checkout
 
 1. Use Stripe sandbox mode keys.
-2. Set `STRIPE_SECRET_KEY`, `SITE_URL`, and `ENABLE_STRIPE_SANDBOX_CHECKOUT=true` in an isolated test environment. Checkout remains blocked by default and live keys cannot create sessions on this branch.
+2. Set `STRIPE_SECRET_KEY=sk_test_...`, `VITE_STRIPE_PUBLISHABLE_KEY=pk_test_...`, `SITE_URL`, and `ENABLE_STRIPE_SANDBOX_CHECKOUT=true` in an isolated test environment. Checkout remains blocked by default. Live keys cannot create sessions unless `VERCEL_ENV` is `production` and `ENABLE_LIVE_CHECKOUT=true`.
 3. Run `npm run dev`.
 4. Click a Buy Now or Pay Deposit button.
 5. Use Stripe sandbox card `4242 4242 4242 4242` with any future expiry, CVC, and postal code.
@@ -131,13 +134,15 @@ Run `npm run build`, `node scripts/test-local-preview.js`, `node scripts/test-co
 
 Product records include `tax_behavior`: `taxable`, `non_taxable`, or `confirm_manually`. Stripe Tax is not enabled automatically. Tax handling should be reviewed before full e-commerce launch.
 
+Sandbox checkout of an in-stock AED can set `checkout_before_tax_confirmation` when `ENABLE_STRIPE_SANDBOX_CHECKOUT=true` and the secret key is `sk_test_`. That shortcut stays off when live checkout is on, including if the sandbox flag is also set. In live mode a `confirm_manually` item still cannot be checked out until its tax treatment is confirmed on the product (`non_taxable`, or `checkout_before_tax_confirmation` already true). The catalogue does not set that flag for live keys.
+
 ## Priced SOS catalogue
 
 Codex migrations 005–011 stay as they are. They do not change `handle_new_user` or profile policies. The public priced catalogue is `config/sos-catalogue.json` (no owner cost). Local preview merges it onto the quote catalogue. Displayed AED prices are MAP, Prestan prices are Canadian MSRP/MAP, and other SOS goods use the sostor.com price. Owner cost stays in the gitignored `data/internal` file and in the administrator supplier-review screen.
 
 `config/shipping.js` is the only shipping rule file. The active rule is a placeholder flat $19.99 CAD per order. `config/installation.js` offers free AED installation for Southwestern Ontario postal codes starting with N. Kit installation is off.
 
-Set `ENABLE_STRIPE_SANDBOX_CHECKOUT=true` and `STRIPE_SECRET_KEY=sk_test_...` before test checkout. Live keys are refused. Order email is sent only after a signature-verified `checkout.session.completed` webhook, to `ORDER_NOTIFICATION_EMAIL` or `josh@soteriaservices.net`.
+Set `ENABLE_STRIPE_SANDBOX_CHECKOUT=true`, `STRIPE_SECRET_KEY=sk_test_...`, and `VITE_STRIPE_PUBLISHABLE_KEY=pk_test_...` before test checkout. Live keys (`sk_live_` and `pk_live_`) are accepted only when `VERCEL_ENV=production` and `ENABLE_LIVE_CHECKOUT=true`. That live switch also requires `STRIPE_WEBHOOK_SECRET`. While it is on, test keys are refused, and the in-stock AED sandbox path does not set `checkout_before_tax_confirmation`. Order email is sent only after a signature-verified `checkout.session.completed` webhook, to `ORDER_NOTIFICATION_EMAIL` or `josh@soteriaservices.net`.
 
 ## Deploy to Vercel
 
