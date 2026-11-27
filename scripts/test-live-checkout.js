@@ -82,15 +82,38 @@ function inStock() {
   assert.equal(checkoutGate().ok, false);
 
   use({ VERCEL_ENV: 'production', ENABLE_LIVE_CHECKOUT: 'true', ENABLE_STRIPE_SANDBOX_CHECKOUT: 'true', STRIPE_SECRET_KEY: 'sk_live_local_only', VITE_STRIPE_PUBLISHABLE_KEY: 'pk_live_local_only', STRIPE_WEBHOOK_SECRET: 'whsec_local_only' });
-  const liveStock = inStock();
-  assert.ok(liveStock.length > 0);
-  assert.ok(liveStock.every((product) => product.checkout_before_tax_confirmation !== true && product.mode === 'request_quote' && product.tax_behavior === 'confirm_manually'));
-  const taxed = await resolveCheckoutItems([{ productId: 'a', quantity: 1 }], async () => ({ id: 'a', name: 'AED', mode: 'buy_now', amount: 120000, currency: 'cad', tax_behavior: 'confirm_manually', checkout_verified: true, price_verified: true, fulfillment_verified: true, shipping_verified: true }));
+  const liveReady = pricedProducts().filter((product) => product.inventory_status === 'in_stock' && product.price_verified === true && Number(product.amount) >= 50);
+  assert.ok(liveReady.length > 0);
+  assert.ok(liveReady.every((product) => product.mode === 'buy_now' && product.checkout_verified === true && product.checkout_before_tax_confirmation !== true && product.tax_behavior === 'confirm_manually'));
+  const liveQuote = pricedProducts().filter((product) => product.inventory_status !== 'in_stock' || product.price_verified !== true || Number(product.amount) < 50);
+  assert.ok(liveQuote.length > 0);
+  assert.ok(liveQuote.every((product) => product.mode === 'request_quote' && product.checkout_verified !== true));
+  const serverProduct = { id: 'a', name: 'AED', mode: 'buy_now', amount: 120000, currency: 'cad', tax_behavior: 'confirm_manually', checkout_verified: true, price_verified: true, fulfillment_verified: true, shipping_verified: true };
+  const taxed = await resolveCheckoutItems([{ productId: 'a', quantity: 1, price: 120000 }], async () => serverProduct);
   assert.equal(taxed[0].product.amount, 120000);
+  await assert.rejects(() => resolveCheckoutItems([{ productId: 'a', quantity: 1, price: 1 }], async () => serverProduct), /does not match the catalogue/);
+  await assert.rejects(() => resolveCheckoutItems([{ productId: 'a', quantity: 1, amount: 50 }], async () => serverProduct), /does not match the catalogue/);
+  const quoteOnly = { id: 'q', name: 'Quote pad', mode: 'request_quote', amount: 8000, currency: 'cad', tax_behavior: 'confirm_manually', checkout_verified: false, price_verified: false, fulfillment_verified: false, shipping_verified: false };
+  await assert.rejects(() => resolveCheckoutItems([{ productId: 'a', quantity: 1 }, { productId: 'q', quantity: 1 }], async (id) => id === 'q' ? quoteOnly : serverProduct), /no longer available for checkout/);
+
+  use({ VERCEL_ENV: 'production', ENABLE_LIVE_CHECKOUT: 'true', STRIPE_SECRET_KEY: 'sk_live_local_only', VITE_STRIPE_PUBLISHABLE_KEY: 'pk_live_local_only' });
+  assert.ok(pricedProducts().every((product) => product.mode === 'request_quote' && product.checkout_verified !== true));
+
+  use({ VERCEL_ENV: 'preview', ENABLE_LIVE_CHECKOUT: 'true', STRIPE_SECRET_KEY: 'sk_live_local_only', VITE_STRIPE_PUBLISHABLE_KEY: 'pk_live_local_only', STRIPE_WEBHOOK_SECRET: 'whsec_local_only' });
+  assert.equal(checkoutGate().ok, false);
+  assert.ok(pricedProducts().every((product) => product.mode === 'request_quote'));
 
   use({ VERCEL_ENV: 'preview', ENABLE_STRIPE_SANDBOX_CHECKOUT: 'true', STRIPE_SECRET_KEY: 'sk_test_local_only', VITE_STRIPE_PUBLISHABLE_KEY: 'pk_test_local_only' });
-  const sandboxStock = inStock();
-  assert.ok(sandboxStock.every((product) => product.checkout_before_tax_confirmation !== true));
+  const sandboxStock = inStock().filter((product) => product.price_verified === true);
+  assert.ok(sandboxStock.length > 0);
+  assert.ok(sandboxStock.every((product) => product.mode === 'buy_now' && product.checkout_verified === true && product.checkout_before_tax_confirmation !== true));
+  const { publicCourses } = require('../lib/red-cross-online-courses');
+  assert.ok(publicCourses().every((course) => course.mode === 'request_quote' && course.checkout_verified === false && course.inventory_status === 'quote_required'));
+  const { courses } = require('../lib/soteria-training');
+  assert.ok(courses().filter((course) => course.contact_for_pricing).length > 0);
+  assert.ok(courses().every((course) => course.contact_for_pricing || Number.isInteger(course.amount_cents)));
+  const readyPage = require('node:fs').readFileSync('expansion.js', 'utf8');
+  assert.match(readyPage, /<a href="#ready-inquiry">Request a quote<\/a>/);
 
   console.log('Live checkout gate checks passed.');
 })().catch((error) => { console.error(error); process.exitCode = 1; });

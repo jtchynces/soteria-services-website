@@ -45,8 +45,9 @@ async function call(handler, body, headers = {}) {
     b: { id: 'b', name: 'Pads', mode: 'buy_now', amount: 8000, currency: 'cad', tax_behavior: 'non_taxable', checkout_verified:true, price_verified:true, fulfillment_verified:true, shipping_verified:true }
   };
   const lookup = async id => records[id];
-  const cart = await resolveCheckoutItems([{ productId: 'a', quantity: 1, price: 1 }, { productId: 'b', quantity: 2, price: 1 }], lookup);
+  const cart = await resolveCheckoutItems([{ productId: 'a', quantity: 1 }, { productId: 'b', quantity: 2 }], lookup);
   assert.equal(cart.reduce((sum, item) => sum + item.product.amount * item.quantity, 0), 136000);
+  await assert.rejects(() => resolveCheckoutItems([{ productId: 'a', quantity: 1, price: 1 }], lookup), /does not match the catalogue/);
   await assert.rejects(() => resolveCheckoutItems([{ productId: 'a', quantity: -1 }], lookup));
   await assert.rejects(() => resolveCheckoutItems([{ productId: 'missing', quantity: 1 }], lookup));
   await assert.rejects(() => resolveCheckoutItems([{ productId: 'a', quantity: 1 }, { productId: 'a', quantity: 1 }], lookup));
