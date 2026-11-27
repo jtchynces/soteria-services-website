@@ -7,7 +7,8 @@ const {
   productsHandler,
   quoteRequest,
   stripeWebhook,
-  checkoutSessionSummary
+  checkoutSessionSummary,
+  shippingRates
 } = require('../lib/commerce');
 const {
   adminContentHandler,
@@ -26,6 +27,7 @@ const routes = {
   '/api/content': ['content', contentHandler],
   '/api/products': ['products', productsHandler],
   '/api/installation-preview': ['installation-preview', installationPreview],
+  '/api/shipping-rates': ['shipping-rates', shippingRates],
   '/api/admin/products': ['admin-products', upsertProductHandler],
   '/api/admin/products/archive': ['admin-products-archive', archiveProductHandler],
   '/api/admin/content': ['admin-content', adminContentHandler],

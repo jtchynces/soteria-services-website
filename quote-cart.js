@@ -78,7 +78,7 @@ const QuoteCart = (() => {
     const compatible = !aeds.length || accessories.every(part => aeds.some(aed => AedCatalog.compatible(aed, part)));
     const canCheckout = !legacyError && !cart.services.length && compatible && resolved.length > 0 && resolved.length <= 30 && new Set(cart.items.map(item=>item.productId)).size === cart.items.length && resolved.every(row => eligible(row.product) && Number.isInteger(row.item.quantity) && row.item.quantity >= 1 && row.item.quantity <= 99);
     const hasAed = resolved.some(row => row.product && (row.product.installation_group === 'aed' || AedCatalog.build([row.product]).aeds.length));
-    const installBlock = hasAed ? '<div class="card" id="install-offer"><h2>Free installation</h2><p id="install-rule">Free installation by Soteria for postal codes starting with N (Southwestern Ontario)</p><p id="install-status"></p><p>Includes Soteria Ready Bronze: Purchase your AED from us, and we keep track of your pad and battery expiry dates and send you a reorder reminder email. Replacement pads and batteries are not included.</p><div class="form-grid"><div class="field"><label for="install-line1">Shipping address</label><input id="install-line1" autocomplete="address-line1"></div><div class="field"><label for="install-city">City</label><input id="install-city"></div><div class="field"><label for="install-postal">Postal code</label><input id="install-postal" placeholder="N6A 1A1"></div></div><div id="install-choice" hidden><p id="install-copy"></p></div></div>' : '';
+    const installBlock = hasAed ? '<div class="card" id="install-offer"><h2>Free installation</h2><p id="install-rule">Free installation by Soteria for postal codes starting with N (Southwestern Ontario)</p><p id="install-status"></p><p>Includes Soteria Ready Bronze: Purchase your AED from us, and we keep track of your pad and battery expiry dates and send you a reorder reminder email. Replacement pads and batteries are not included.</p><div class="form-grid"><div class="field"><label for="install-line1">Shipping address</label><input id="install-line1" autocomplete="address-line1"></div><div class="field"><label for="install-city">City</label><input id="install-city"></div><div class="field"><label for="install-province">Province</label><input id="install-province" maxlength="40"></div><div class="field"><label for="install-postal">Postal code</label><input id="install-postal" placeholder="N6A 1A1"></div></div><div id="install-choice" hidden><p id="install-copy"></p></div><div id="shipping-rates"></div></div>' : '';
     const hasCourse = resolved.some(row => isRedCrossCourse(row.product));
     const rows = cart.items.map((item, index) => {
       const product = catalog.find(entry => entry.id === item.productId);
@@ -89,6 +89,46 @@ const QuoteCart = (() => {
     const selectedServices = cart.services.length ? '<fieldset><legend>Selected services</legend>'+cart.services.map(service=>'<label><input type="checkbox" data-quote-service value="'+esc(service)+'" checked> '+esc(service)+'</label>').join(' ')+'</fieldset>' : '';
     return hero('Cart','Review your selections and request a quote.','Contact Us')+'<section class="section"><div id="quote-cart-notice" role="status">'+(notice?'<p class="notice">'+esc(notice)+'</p>':'')+(legacyError?'<p class="notice" role="alert">'+esc(legacyError)+' Your previous cart has been preserved on this device.</p>':'')+'</div>'+(hasCourse?'<p>Online courses are non-refundable.</p>':'')+(cart.items.length?'<div class="table-wrap"><table><thead><tr><th>Product</th><th>Quantity</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>'+selectedServices+(canCheckout?((()=>{const subtotal=resolved.reduce((sum,row)=>sum+row.product.amount*row.item.quantity,0);const hst=resolved.reduce((sum,row)=>sum+(row.product.tax_behavior!=='non_taxable'?Math.round(row.product.amount*row.item.quantity*13/100):0),0);return '<p>Verified subtotal: <strong>'+money(subtotal)+'</strong></p>'+(hst?'<p>HST (13%): <strong>'+money(hst)+'</strong></p>':'');})())+'<button class="btn" type="button" data-unified-checkout>Checkout</button><div id="unified-checkout-message" role="status"></div>':'<button class="btn" type="submit" form="quote-cart-form">Request a quote for this cart</button>')+installBlock+'<form id="quote-cart-form" class="card"><h2>Request a Quote</h2><div class="form-grid"><div class="field"><label for="qc-name">Name</label><input id="qc-name" name="name" required maxlength="150"></div><div class="field"><label for="qc-org">Organization</label><input id="qc-org" name="organization" maxlength="150"></div><div class="field"><label for="qc-email">Email</label><input id="qc-email" name="email" type="email" required maxlength="254"></div><div class="field"><label for="qc-phone">Phone</label><input id="qc-phone" name="phone" type="tel" maxlength="50"></div><div class="field full"><label for="qc-location">Delivery location</label><input id="qc-location" name="deliveryLocation" maxlength="200"></div><div class="field full"><label for="qc-message">Additional instructions</label><textarea id="qc-message" name="message" maxlength="2000"></textarea></div></div>'+(canCheckout?'<button class="btn" type="submit">Submit Quote Request</button>':'')+'<div id="quote-cart-message" role="status"></div></form>':'<p>Your cart is empty.</p>')+'<div class="actions"><a class="btn secondary" href="/shop-equipment" data-link>Continue Shopping</a></div></section>';
   }
+  function bindAddressComplete() {
+    const key = typeof siteSettings !== 'undefined' ? String(siteSettings.addressCompleteKey || '').trim() : '';
+    const url = typeof AddressComplete !== 'undefined' ? AddressComplete.scriptUrl(key) : '';
+    if (!url || document.getElementById('addresscomplete-script')) return;
+    const script = document.createElement('script');
+    script.id = 'addresscomplete-script';
+    script.src = url;
+    script.onload = function () {
+      if (!window.pca || !window.pca.Address || document.getElementById('addresscomplete-bound')) return;
+      const marker = document.createElement('span');
+      marker.id = 'addresscomplete-bound';
+      marker.hidden = true;
+      document.body.appendChild(marker);
+      const control = new window.pca.Address([
+        { element: 'install-line1', field: 'Line1' },
+        { element: 'install-city', field: 'City', mode: window.pca.fieldMode && window.pca.fieldMode.POPULATE },
+        { element: 'install-province', field: 'ProvinceName', mode: window.pca.fieldMode && window.pca.fieldMode.POPULATE },
+        { element: 'install-postal', field: 'PostalCode', mode: window.pca.fieldMode && window.pca.fieldMode.POPULATE }
+      ], { key: key });
+      if (control && control.listen) control.listen('populate', function () { refreshInstallation(); });
+    };
+    document.head.appendChild(script);
+  }
+  async function loadShippingRates() {
+    const box = document.getElementById('shipping-rates');
+    if (!box) return;
+    const postal = (document.getElementById('install-postal') || {}).value || '';
+    const selected = document.querySelector('input[name="fulfilment"]:checked');
+    const installChosen = selected && selected.value === 'install';
+    if (installChosen || typeof AddressComplete === 'undefined' || !AddressComplete.canadianPostal(postal)) { box.innerHTML = ''; return; }
+    const previous = (document.querySelector('input[name="shipping-service"]:checked') || {}).value || '';
+    try {
+      const response = await fetch('/api/shipping-rates', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ postal, fulfilment: 'ship', items: read().items }) });
+      const result = await jsonResponse(response);
+      const services = result && Array.isArray(result.services) ? result.services : [];
+      if (!response.ok || !services.length) { box.innerHTML = result && result.message ? '<p>'+esc(result.message)+'</p>' : ''; return; }
+      const picked = services.some(service => service.code === previous) ? previous : services[0].code;
+      box.innerHTML = (result.message ? '<p>'+esc(result.message)+'</p>' : '') + services.map(service => '<label><input type="radio" name="shipping-service" value="'+esc(service.code)+'"'+(service.code===picked?' checked':'')+'> '+esc(service.name)+' <strong>'+money(service.priceCents)+'</strong>'+(service.expectedDelivery ? ' · '+esc(service.expectedDelivery) : '')+(service.transitDays ? ' · '+esc(service.transitDays)+' day transit' : '')+'</label>').join(' ');
+    } catch (error) { box.innerHTML = ''; }
+  }
   async function refreshInstallation() {
     const choice = document.getElementById('install-choice');
     if (!choice) return;
@@ -98,8 +138,9 @@ const QuoteCart = (() => {
     const rule = document.getElementById('install-rule');
     const eligibleNow = typeof InstallationEligibility !== 'undefined' && InstallationEligibility.installationEligible(postal);
     if (rule && typeof InstallationEligibility !== 'undefined') rule.textContent = postal && !eligibleNow ? InstallationEligibility.ineligibleCopy : InstallationEligibility.eligibleCopy;
-    if (!postal || !productIds.length) { choice.hidden = true; return; }
-    if (typeof InstallationEligibility !== 'undefined' && !eligibleNow) { choice.hidden = true; return; }
+    bindAddressComplete();
+    if (!postal || !productIds.length) { choice.hidden = true; loadShippingRates(); return; }
+    if (typeof InstallationEligibility !== 'undefined' && !eligibleNow) { choice.hidden = true; loadShippingRates(); return; }
     try {
       const response = await fetch('/api/installation-preview', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ province, postal, productIds }) });
       const result = await jsonResponse(response);
@@ -111,7 +152,8 @@ const QuoteCart = (() => {
       const install = result.fulfilment && result.fulfilment.install;
       const previous = (document.querySelector('input[name="fulfilment"]:checked') || {}).value || 'ship';
       if (copy && ship && install) copy.innerHTML = '<label><input type="radio" name="fulfilment" value="install"'+(previous==='install'?' checked':'')+'> '+esc(install.label)+'</label> <label><input type="radio" name="fulfilment" value="ship"'+(previous==='ship'?' checked':'')+'> '+esc(ship.label)+'</label>';
-    } catch (error) { choice.hidden = true; }
+      loadShippingRates();
+    } catch (error) { choice.hidden = true; loadShippingRates(); }
   }
   document.addEventListener('click', event => {
     const button = event.target.closest('[data-quote-add]');
@@ -140,7 +182,8 @@ const QuoteCart = (() => {
       const cart = read();
       if (legacyError || cart.services.length) throw new Error('Please request a quote for this cart.');
       const postal = document.getElementById('install-postal'), selected = document.querySelector('input[name="fulfilment"]:checked');
-      const response = await fetch('/api/create-checkout-session', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ items:cart.items, fulfilment: selected ? selected.value : 'ship', installationRequested: !!(selected && selected.value === 'install'), shippingAddress: { country:'CA', line1:(document.getElementById('install-line1')||{}).value||'', city:(document.getElementById('install-city')||{}).value||'', postal: postal ? postal.value : '' } }) });
+      const service = document.querySelector('input[name="shipping-service"]:checked');
+      const response = await fetch('/api/create-checkout-session', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ items:cart.items, fulfilment: selected ? selected.value : 'ship', installationRequested: !!(selected && selected.value === 'install'), shippingService: service ? service.value : '', shippingAddress: { country:'CA', line1:(document.getElementById('install-line1')||{}).value||'', city:(document.getElementById('install-city')||{}).value||'', province:(document.getElementById('install-province')||{}).value||'', postal: postal ? postal.value : '' } }) });
       const result = await jsonResponse(response);
       if (!response.ok) throw new Error(result.error || 'Checkout is not available.');
       location.href = result.url;
@@ -162,6 +205,7 @@ const QuoteCart = (() => {
     write(cart);
   });
   document.addEventListener('change', event => {
+    if (event.target.matches && event.target.matches('input[name="fulfilment"]')) { loadShippingRates(); return; }
     if (busy) return;
     if (event.target.matches('[data-quote-service]')) {
       const cart = read(), service = event.target.value;
@@ -169,7 +213,7 @@ const QuoteCart = (() => {
       else if (services.includes(service) && !cart.services.includes(service)) cart.services.push(service);
       cart.requestId = ''; write(cart); return;
     }
-    if (event.target.matches('#install-postal, #install-line1, #install-city')) { refreshInstallation(); return; }
+    if (event.target.matches('#install-postal, #install-line1, #install-city, #install-province')) { refreshInstallation(); return; }
     if (!event.target.matches('[data-quote-quantity]')) return;
     const cart = read(), index = Number(event.target.dataset.quoteQuantity), quantity = Number(event.target.value);
     if (cart.items[index] && Number.isInteger(quantity) && quantity >= 1 && quantity <= 99) {

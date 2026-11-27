@@ -12,6 +12,7 @@ const rootFiles = [
   'aed-catalog.js',
   'quote-cart.js',
   'installation-eligibility.js',
+  'address-complete.js',
   'robots.txt',
   'sitemap.xml'
 ];

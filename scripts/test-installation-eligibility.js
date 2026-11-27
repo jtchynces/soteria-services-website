@@ -91,7 +91,7 @@ assert.match(mismatchMail, /Fulfilment: Shipped/);
 assert.match(mismatchMail, /installation requested but address not eligible, review/);
 
 const commerce = fs.readFileSync('lib/commerce.js', 'utf8');
-assert.match(commerce, /fulfilment\.shippingCents/);
+assert.match(commerce, /rated\.amountCents/);
 assert.doesNotMatch(commerce, /body\.shippingCents|body\.amountCents/);
 assert.match(commerce, /checkoutReview\(reviewSource\)/);
 assert.match(fs.readFileSync('server.js', 'utf8'), /installation-eligibility\.js/);
