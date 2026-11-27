@@ -62,12 +62,22 @@ assert.match(prefilled, /value="ZOLL AED 3"/);
 assert.match(prefilled, /value="cs_test_order"/);
 store.value = '';
 const open = context.routes['/soteria-ready']();
+const bronzeLine = 'Purchase your AED from us, and we keep track of your pad and battery expiry dates and send you a reorder reminder email. Replacement pads and batteries are not included.';
+const bronzePattern = new RegExp(bronzeLine.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
 assert.match(open, />Bronze</);
 assert.match(open, /Request a quote/);
 assert.match(open, /Includes Soteria Ready Bronze/);
+assert.match(open, /Included with every AED purchase/);
+assert.match(open, bronzePattern);
 assert.doesNotMatch(open, /\$\d/);
+assert.match(prefilled, bronzePattern);
 assert.match(fs.readFileSync('app.js', 'utf8'), /Interested in more\? This is Soteria Ready/);
 assert.match(fs.readFileSync('app.js', 'utf8'), /Includes Soteria Ready Bronze/);
+for (const file of ['app.js', 'expansion.js', 'quote-cart.js']) {
+  const source = fs.readFileSync(file, 'utf8');
+  assert.match(source, bronzePattern);
+  assert.doesNotMatch(source, /inspection dates/);
+}
 assert.doesNotMatch(fs.readFileSync('quote-cart.js', 'utf8'), /Pulse/);
 
 assert.equal(escapeHtml('<b>&"\''), '&lt;b&gt;&amp;&quot;&#39;');
