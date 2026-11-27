@@ -27,7 +27,7 @@ async function verify(preview) {
     const catalog = await (await fetch(base + '/api/products')).json();
     assert.equal(catalog.products.length > 0, preview);
     if (preview) {
-      assert.ok(catalog.products.some(item => item.category === 'PRESTAN Equipment'));
+      assert.ok(catalog.products.some(item => item.category === 'Prestan Manikins'));
       assert.ok(catalog.products.every(item => item.mode === 'request_quote'));
       for (const page of ['/shop-equipment', '/courses', '/corporate-training', '/medical-services', '/emergency-management', '/health-safety', '/admin/products']) {
         const response = await fetch(base + page);

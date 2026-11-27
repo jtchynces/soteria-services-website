@@ -15,6 +15,7 @@ delete process.env.STRIPE_SECRET_KEY;
 process.env.NODE_ENV = 'production';
 
 const { getProductList, DEFAULT_CONTENT } = require('../lib/content');
+const trainingIds = require('../lib/soteria-training').courses().map((course) => course.id);
 const file = pricedProducts();
 const priced = file.find((product) => product.category === 'AED Devices' && product.amount > 0 && product.part_number && product.image);
 const zeroTarget = file.find((product) => product.id !== priced.id && product.amount > 0 && product.name && product.part_number);
@@ -94,18 +95,20 @@ function counts(list) {
   assert.ok(grouped.aed.some((product) => product.category === 'AED Pads & Batteries'));
   assert.ok(grouped.aed.some((product) => product.category === 'AED Accessories'));
   assert.ok(grouped.aed.some((product) => product.category === 'AED Sales'));
-  assert.equal(grouped.training.length, 1);
+  assert.equal(grouped.training.length, 8);
   assert.ok(grouped.training.every((product) => product.category === 'First Aid Training'));
   assert.ok(grouped.training.some((product) => product.id === 'db-course'));
   assert.ok(!grouped.training.some((product) => product.category === 'Supplier training courses (SOS)' || product.tag === 'Canadian Red Cross'));
-  for (const category of ['Prestan Manikins', 'Prestan AED Trainers', 'Prestan AED Trainer Parts', 'Prestan Training Kits', 'First aid kits', 'PPE', 'Workplace first aid supplies', 'PRESTAN Equipment']) {
+  for (const category of ['Prestan Manikins', 'Prestan AED Trainers', 'Prestan AED Trainer Parts', 'Prestan Training Kits', 'First Aid Kits & Refills', 'PPE', 'First Aid Supplies', 'Gloves']) {
     assert.ok(grouped.equipment.some((product) => product.category === category), category);
   }
+  assert.equal(grouped.equipment.some((product) => product.category === 'PRESTAN Equipment' || product.category === 'All Prestan' || product.category === 'Workplace first aid supplies'), false);
+  assert.equal(grouped.equipment.find((product) => product.id === 'db-prestan').category, 'Prestan Manikins');
   assert.ok(!grouped.equipment.some((product) => product.category === 'AED Devices' || product.category === 'Supplier training courses (SOS)'));
   assert.ok(grouped.equipment.some((product) => product.id === 'db-prestan'));
 
   delete process.env.SOS_PRICED_CATALOGUE;
-  assert.deepEqual((await getProductList(db)).map((product) => product.id), [priced.id, zeroTarget.id, 'db-course', 'db-prestan']);
+  assert.deepEqual((await getProductList(db)).map((product) => product.id), [priced.id, zeroTarget.id, 'db-course', 'db-prestan', ...trainingIds]);
 
   const preview = await getProductList(null, false, { localPreview: true });
   process.env.SOS_PRICED_CATALOGUE = 'true';

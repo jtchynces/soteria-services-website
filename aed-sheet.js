@@ -110,6 +110,10 @@ function compatibleModels(product) {
   return match ? [match.group.model] : [];
 }
 
-const api = { groups, sheetCompatible, exclusiveGroup, compatibleModels, partsOf };
+function isDevice(product) {
+  return deviceModels(product).length > 0 && !accessoryRow(product);
+}
+
+const api = { groups, sheetCompatible, exclusiveGroup, compatibleModels, partsOf, accessoryRow, isDevice };
 if (typeof module !== 'undefined') module.exports = api;
 if (typeof window !== 'undefined') window.AedSheetCompatibility = api;

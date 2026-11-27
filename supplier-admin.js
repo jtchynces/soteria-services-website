@@ -3,7 +3,7 @@ let supplierReviewRecords = [];
 function addEquipmentCategories() {
   const select = document.querySelector('#product-form select[name="category"]');
   if (!select) return;
-  for (const category of ['PRESTAN Equipment', 'AED Pads & Batteries', 'AED Cabinets & Accessories', 'First Aid Supplies', 'Medical Supplies', 'Workplace Safety Equipment']) {
+  for (const category of ['Prestan Manikins', 'AED Pads & Batteries', 'AED Devices', 'First Aid Supplies', 'First Aid Kits & Refills', 'PPE', 'Gloves']) {
     if (![...select.options].some(option => option.value === category)) select.add(new Option(category, category));
   }
 }

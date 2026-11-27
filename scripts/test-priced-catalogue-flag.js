@@ -13,6 +13,7 @@ delete process.env.STRIPE_SECRET_KEY;
 process.env.NODE_ENV = 'production';
 
 const { getProductList } = require('../lib/content');
+const trainingIds = require('../lib/soteria-training').courses().map((course) => course.id);
 const rows = [{ id: 'saved', category: 'First Aid Training', name: 'Saved course', amount: 100, enabled: true, mode: 'request_quote' }];
 const db = (error) => ({ from: () => ({ select: () => ({ order: async () => ({ data: error ? null : rows, error }) }) }) });
 
@@ -39,7 +40,7 @@ function counts(list) {
 
   process.env.SOS_PRICED_CATALOGUE = '"true"';
   const quoted = await getProductList(db(null));
-  assert.deepEqual(quoted.map((product) => product.id), ['saved']);
+  assert.deepEqual(quoted.map((product) => product.id), ['saved', ...trainingIds]);
 
   process.env.SOS_PRICED_CATALOGUE = 'true';
   const fallback = await getProductList(db({ message: 'products query failed' }));
@@ -50,7 +51,7 @@ function counts(list) {
 
   delete process.env.SOS_PRICED_CATALOGUE;
   assert.deepEqual(await getProductList(db({ message: 'products query failed' })), []);
-  assert.deepEqual((await getProductList(db(null))).map((product) => product.id), ['saved']);
+  assert.deepEqual((await getProductList(db(null))).map((product) => product.id), ['saved', ...trainingIds]);
 
   console.log('Section counts:', priced);
   console.log('Priced catalogue flag checks passed.');

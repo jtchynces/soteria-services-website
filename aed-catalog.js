@@ -38,7 +38,13 @@ const AedCatalog = (() => {
     if (entry && entry.kind) return entry.model;
     return product && product.part_number ? String(product.part_number) : '';
   }
-  function accessoryKind(product) { const entry = binding(product); return entry && entry.kind || ''; }
+  function accessoryKind(product) {
+    const entry = binding(product);
+    if (entry && entry.kind) return entry.kind;
+    const sheet = sheetApi();
+    if (sheet && typeof sheet.accessoryRow === 'function' && sheet.accessoryRow(product)) return 'model-specific';
+    return '';
+  }
   function exclusiveGroup(product) {
     if (product && product.exclusive_group) return product.exclusive_group;
     const sheet = sheetApi();
