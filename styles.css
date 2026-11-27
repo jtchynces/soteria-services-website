@@ -13,5 +13,5 @@
 .grid{align-items:stretch}.grid>.card,.grid>.service-card,.service-card{display:flex;flex-direction:column;height:100%;min-width:0}.product-contents{margin:0 0 12px}.product-contents summary{cursor:pointer;font-weight:700;color:var(--blue)}.product-contents.compact{max-height:9rem;overflow:auto}.cart-thumb{width:64px;height:64px;object-fit:contain;margin:0 12px 8px 0;vertical-align:middle}
 .product-purchase{background:var(--soft);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin:0 0 40px}
 .product-purchase .actions{margin-top:16px}
-.product-follow{border-top:1px solid var(--line);padding-top:28px}
+.product-follow{border-top:1px solid var(--line);padding-top:28px}.shop-category{margin-top:32px}.shop-category h2{margin-bottom:12px}
 @media(max-width:640px){.product-purchase{padding:16px;margin-bottom:32px}.product-purchase .actions .btn,.product-purchase .quote-quantity,.product-purchase .quote-quantity input{display:block;width:100%}.product-follow{padding-top:22px}}

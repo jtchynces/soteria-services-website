@@ -1,0 +1,36 @@
+{
+  "products": [
+    "DCF-E100",
+    "DCF-100",
+    "DCF-E2310PCA",
+    "DCF-E2310CA",
+    "A16M",
+    "ZOLL AED PLUS",
+    "ZOLL AED 3",
+    "S01389",
+    "S01377",
+    "crc-online-whmis-2015",
+    "crc-online-dogs-cats",
+    "crc-online-medical-terminology"
+  ],
+  "tiles": [
+    {
+      "id": "soteria-ready",
+      "title": "Soteria Ready",
+      "href": "/soteria-ready",
+      "summary": "Preparedness services tailored to your locations and equipment."
+    },
+    {
+      "id": "training",
+      "title": "Training",
+      "href": "/courses",
+      "summary": "First aid, CPR and workplace training for your organization."
+    },
+    {
+      "id": "consulting",
+      "title": "Consulting",
+      "href": "/health-safety",
+      "summary": "Workplace safety training and emergency preparedness consulting."
+    }
+  ]
+}

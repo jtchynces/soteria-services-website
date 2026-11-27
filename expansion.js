@@ -6,6 +6,7 @@ const expansionSeo = {
   '/corporate-training': ['Corporate First Aid Training | Soteria Services', 'Request workplace first aid and CPR training for your organization.'],
   '/medical-coverage-request': ['Request Medical Coverage | Soteria Services', 'Request event or remote medical coverage for your organization.'],
   '/about': ['About Soteria Services | Established 2017', 'Learn about Soteria Services, a Canadian safety and emergency preparedness company established in 2017.'],
+  '/shop': ['Shop AEDs and First Aid Equipment | Soteria Services', 'Browse available AEDs, first aid equipment and workplace safety products.'],
   '/shop-equipment': ['Shop AEDs and First Aid Equipment | Soteria Services', 'Browse available AEDs, first aid equipment and workplace safety products.'],
   '/soteria-ready': ['Soteria Ready | Preparedness Service Packages', 'Request a tailored Soteria Ready equipment inspection and preparedness service quote.'],
   '/online-courses': ['Online Courses | Soteria Services', 'Explore online training inquiries through Soteria Services.'],
@@ -26,6 +27,15 @@ function businessInquiry(kind) {
 }
 
 function equipmentCategory(category) { return CatalogueSections.isEquipmentCategory(category); }
+function publicShopProduct(product) {
+  if (!product || product.enabled === false) return false;
+  if (/pulse/i.test([product.name, product.category, product.id].join(' '))) return false;
+  if (CatalogueSections.isSupplierTrainingCourse(product) || CatalogueSections.isRedCrossCourse(product) || CatalogueSections.isTrainingProduct(product)) return false;
+  return CatalogueSections.isEquipmentProduct(product) || CatalogueSections.isAedPageProduct(product);
+}
+function categoryAnchor(label) {
+  return 'cat-' + String(label || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+}
 function shopCategoryLabels(inventory) {
   const labels = new Map();
   for (const product of inventory) {
@@ -36,13 +46,29 @@ function shopCategoryLabels(inventory) {
   }
   return [...labels.values()].sort((a, b) => a.localeCompare(b, 'en'));
 }
+function shopResultsMarkup(inventory, query, category) {
+  const q = String(query || '').trim().toLowerCase();
+  const selected = String(category || '').trim().toLowerCase();
+  const matches = inventory.filter((product) => {
+    if (selected && String(product.category || '').trim().toLowerCase() !== selected) return false;
+    if (!q) return true;
+    return [product.name, product.description, product.category, product.part_number].some((value) => String(value || '').toLowerCase().includes(q));
+  });
+  if (!matches.length) return '<p>No matching products. Contact us for assistance.</p>';
+  const groups = new Map();
+  for (const product of matches) {
+    const label = String(product.category || 'Other').trim() || 'Other';
+    if (!groups.has(label)) groups.set(label, []);
+    groups.get(label).push(product);
+  }
+  return [...groups.entries()].map(([label, items]) => '<section class="shop-category" id="' + esc(categoryAnchor(label)) + '"><h2><a href="#' + esc(categoryAnchor(label)) + '">' + esc(label) + '</a></h2><div class="grid three">' + items.map(productCard).join('') + '</div></section>').join('');
+}
 function shopEquipment() {
-  const inventory = products().filter(p => equipmentCategory(p.category));
+  const inventory = products().filter(publicShopProduct);
   const categories = shopCategoryLabels(inventory);
   const requested = new URLSearchParams(location.search).get('category') || '';
-  const selected = categories.includes(requested) ? requested : '';
-  const visible = inventory.filter(p => !selected || String(p.category || '').trim().toLowerCase() === selected.toLowerCase());
-  return hero('Shop Equipment', 'Explore available AEDs, supplies and safety equipment.', 'Contact Us') + '<section class="section"><div class="form-grid"><div class="field"><label for="shop-search">Search products</label><input id="shop-search" type="search" placeholder="Search equipment"></div><div class="field"><label for="shop-category">Category</label><select id="shop-category"><option value="">All categories</option>' + categories.map(category => '<option value="'+esc(category)+'" '+(category===selected?'selected':'')+'>'+esc(category)+'</option>').join('') + '</select></div></div><div id="shop-results" class="grid three" style="margin-top:24px">' + (visible.length ? visible.map(productCard).join('') : '<p>Contact us for current product availability and a quote.</p>') + '</div></section>';
+  const selected = categories.find((category) => category.toLowerCase() === requested.trim().toLowerCase()) || '';
+  return hero('Shop Equipment', 'Explore available AEDs, supplies and safety equipment.', 'Contact Us') + '<section class="section"><div class="form-grid"><div class="field"><label for="shop-search">Search products</label><input id="shop-search" type="search" placeholder="Search equipment"></div><div class="field"><label for="shop-category">Category</label><select id="shop-category"><option value="">All categories</option>' + categories.map(category => '<option value="'+esc(category)+'" '+(category===selected?'selected':'')+'>'+esc(category)+'</option>').join('') + '</select></div></div><div class="actions"><a class="btn secondary" href="/courses" data-link>All courses</a></div><div id="shop-results" style="margin-top:24px">' + shopResultsMarkup(inventory, '', selected) + '</div></section>';
 }
 
 const crcLoginNote = 'After purchase, you\'ll receive an email with instructions to log in to your course.';
@@ -96,6 +122,7 @@ function soteriaReady() {
 
 const expansionRoutes = {
   '/admin/supplier': () => supplierAdminPage(),
+  '/shop': shopEquipment,
   '/shop-equipment': shopEquipment,
   '/courses': trainingCatalog,
   '/online-courses': onlineCourses,
@@ -130,10 +157,9 @@ const expansionRoutes = {
 
 document.addEventListener('input', event => {
   if (!['shop-search', 'shop-category'].includes(event.target.id)) return;
-  const query = document.getElementById('shop-search').value.trim().toLowerCase();
+  const query = document.getElementById('shop-search').value;
   const category = document.getElementById('shop-category').value;
-  const matches = products().filter(p => equipmentCategory(p.category) && (!category || String(p.category || '').trim().toLowerCase() === category.toLowerCase()) && [p.name, p.description, p.category].some(value => String(value || '').toLowerCase().includes(query)));
-  document.getElementById('shop-results').innerHTML = matches.length ? matches.map(productCard).join('') : '<p>No matching products. Contact us for assistance.</p>';
+  document.getElementById('shop-results').innerHTML = shopResultsMarkup(products().filter(publicShopProduct), query, category);
 });
 
 document.addEventListener('submit', async event => {

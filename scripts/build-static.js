@@ -48,6 +48,7 @@ const appRoutes = [
   'corporate-training',
   'courses',
   'online-courses',
+  'shop',
   'shop-equipment',
   'remote-medical-services',
   'medical-services',

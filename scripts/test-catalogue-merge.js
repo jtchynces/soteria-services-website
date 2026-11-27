@@ -40,7 +40,8 @@ function counts(list) {
   assert.equal(DEFAULT_CONTENT.find((section) => section.slug === 'aed-sales-programs').title, 'AED');
   const app = fs.readFileSync('app.js', 'utf8');
   assert.match(app, /slug:'aed-sales-programs',title:'AED'/);
-  assert.match(app, /\{t:'AED',d:content\('aed-sales-programs'\)/);
+  assert.match(app, /id="featured"/);
+  assert.match(app, /Shop all equipment/);
   assert.match(app, /'aed-sales-programs':\['AED','AED Sales Ontario/);
   assert.match(app, /,'AED'\]/);
   assert.match(app, /CatalogueSections\.isAedPageProduct/);

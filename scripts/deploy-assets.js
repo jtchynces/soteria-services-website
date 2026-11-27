@@ -5,6 +5,7 @@ const rootFiles = [
   'index.html',
   'styles.css',
   'app.js',
+  'featured.js',
   'catalogue-sections.js',
   'expansion.js',
   'supplier-admin.js',
