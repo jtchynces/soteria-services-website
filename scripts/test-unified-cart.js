@@ -19,7 +19,11 @@ const unknown = { id:'two', name:'Quote only', enabled:true, mode:'request_quote
 const mixed = setup([{ id:'one', quantity:2 }], { items:[{ productId:'two', quantity:1 }], services:[], requestId:'' }, [verified,unknown]);
 assert.equal(mixed.context.cart.read().items.length,2);
 assert.ok(mixed.data.has('soteria-cart'), 'the legacy cart must be preserved');
-assert.doesNotMatch(mixed.context.cart.renderPage(), /data-unified-checkout|\$0\.00/);
+const mixedPage = mixed.context.cart.renderPage();
+assert.match(mixedPage, /data-unified-checkout/);
+assert.match(mixedPage, /data-checkout-held/);
+assert.match(mixedPage, /Quote only/);
+assert.doesNotMatch(mixedPage, /\$0\.00/);
 const ready = setup(null, { items:[{ productId:'one', quantity:2 }], services:[], requestId:'' }, [verified]);
 assert.match(ready.context.cart.renderPage(), /data-unified-checkout/);
 assert.match(ready.context.cart.renderPage(), /\$100\.00/);

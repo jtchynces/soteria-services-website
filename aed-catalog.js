@@ -52,16 +52,22 @@ const AedCatalog = (() => {
   }
   const accessoryWords = /\b(pads?|electrodes?|batter(?:y|ies)|cabinets?|brackets?|signs?|cases?|kits?|accessor(?:y|ies))\b/i;
   const nonDeviceWords = /\b(trainers?|training|deposit|program|service|orientation)\b/i;
+  function listedDevice(product) {
+    const sheet = sheetApi();
+    if (sheet && typeof sheet.accessoryRow === 'function' && sheet.accessoryRow(product)) return false;
+    if (product.category_id === 'aed-devices' || product.installation_group === 'aed') return true;
+    return !!(sheet && typeof sheet.isDevice === 'function' && sheet.isDevice(product));
+  }
   function build(products) {
     const aeds = [], accessories = [];
     for (const product of products) {
       if (!product || product.enabled === false || !product.id) continue;
       if (product.catalogue === 'prestan' || product.catalogue === 'sos') continue;
-      const sheetDevice = product.category_id === 'aed-devices';
-      if (!sheetDevice && !/\baed\b/i.test(String(product.category || ''))) continue;
+      const device = listedDevice(product);
       const text = `${product.category || ''} ${product.name || ''}`;
-      const isAccessory = !sheetDevice && accessoryWords.test(text);
-      if (!isAccessory && !sheetDevice && (nonDeviceWords.test(text) || !/\baed\b/i.test(String(product.name || '')))) continue;
+      if (!device && !/\baed\b/i.test(String(product.category || ''))) continue;
+      const isAccessory = !device && accessoryWords.test(text);
+      if (!isAccessory && !device && (nonDeviceWords.test(text) || !/\baed\b/i.test(String(product.name || '')))) continue;
       const amount = Number(product.amount);
       const price = product.price_verified === true && Number.isSafeInteger(amount) && amount > 0 ? amount : null;
       const item = { id: product.id, name: product.name || '', description: product.description || '', image: product.image || '', mode: product.mode, price, type: isAccessory ? 'accessory' : 'aed', part_number: partNumber(product), exclusive_group: isAccessory ? exclusiveGroup(product) : '' };

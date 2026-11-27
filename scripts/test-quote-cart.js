@@ -87,7 +87,9 @@ const aed='sos-zoll-aed-3', battery='sos-zoll-aed-3-battery', pads='sos-lifeline
   ];
   context.cart.add([{ productId:'quote', quantity:1 }]);
   const mixedPage = context.cart.renderPage();
-  assert.match(mixedPage, /Request a quote for this cart/);
-  assert.doesNotMatch(mixedPage, /data-unified-checkout/);
+  assert.match(mixedPage, /data-unified-checkout/);
+  assert.match(mixedPage, /data-checkout-held/);
+  assert.match(mixedPage, /Quote pad/);
+  assert.doesNotMatch(mixedPage, /Request a quote for this cart/);
   console.log('Quote cart workflow and server validation checks passed.');
 })().catch(error => { console.error(error); process.exitCode=1; });
