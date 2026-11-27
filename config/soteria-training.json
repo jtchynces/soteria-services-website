@@ -1,5 +1,6 @@
 {
   "currency": "cad",
+  "session_checkout_note": "Pay now, Soteria will contact you to book your session date",
   "courses": [
     {
       "id": "soteria-training-basic-first-aid",

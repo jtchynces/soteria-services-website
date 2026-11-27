@@ -39,7 +39,7 @@ const QuoteCart = (() => {
     let html = '';
     for (let seat = 0; seat < quantity; seat += 1) {
       const person = people[seat] || {};
-      html += '<div class="form-grid"><div class="field"><label>Participant ' + (seat + 1) + ' name</label><input data-crc-name="' + index + '" data-crc-seat="' + seat + '" value="' + esc(person.name || '') + '" maxlength="150"></div><div class="field"><label>Participant ' + (seat + 1) + ' email</label><input type="email" data-crc-email="' + index + '" data-crc-seat="' + seat + '" value="' + esc(person.email || '') + '" maxlength="254"></div></div>';
+      html += '<div class="form-grid"><div class="field"><label>Student ' + (seat + 1) + ' first name</label><input data-crc-first="' + index + '" data-crc-seat="' + seat + '" value="' + esc(person.firstName || '') + '" maxlength="80"></div><div class="field"><label>Student ' + (seat + 1) + ' last name</label><input data-crc-last="' + index + '" data-crc-seat="' + seat + '" value="' + esc(person.lastName || '') + '" maxlength="80"></div><div class="field"><label>Student ' + (seat + 1) + ' email</label><input type="email" data-crc-email="' + index + '" data-crc-seat="' + seat + '" value="' + esc(person.email || '') + '" maxlength="254"></div></div>';
     }
     return html;
   }
@@ -83,7 +83,7 @@ const QuoteCart = (() => {
     const heldNote = canCheckout && heldNames.length ? '<p class="notice" data-checkout-held>Not included in checkout. Request these separately: '+heldNames.map(esc).join(', ')+'.</p>' : '';
     const hasAed = resolved.some(row => row.product && (row.product.installation_group === 'aed' || AedCatalog.build([row.product]).aeds.length));
     const installBlock = hasAed ? '<div class="card" id="install-offer"><h2>Free installation</h2><p id="install-rule">Free installation by Soteria for postal codes starting with N (Southwestern Ontario)</p><p id="install-status"></p><p>Includes Soteria Ready Bronze: Purchase your AED from us, and we keep track of your pad and battery expiry dates and send you a reorder reminder email. Replacement pads and batteries are not included.</p><div class="form-grid"><div class="field"><label for="install-line1">Shipping address</label><input id="install-line1" autocomplete="address-line1"></div><div class="field"><label for="install-city">City</label><input id="install-city"></div><div class="field"><label for="install-province">Province</label><input id="install-province" maxlength="40"></div><div class="field"><label for="install-postal">Postal code</label><input id="install-postal" placeholder="N6A 1A1"></div></div><div id="install-choice" hidden><p id="install-copy"></p></div><div id="shipping-rates"></div></div>' : '';
-    const hasCourse = resolved.some(row => isRedCrossCourse(row.product));
+    const hasCourse = buy.some(row => isRedCrossCourse(row.product)) || resolved.some(row => isRedCrossCourse(row.product));
     const rows = cart.items.map((item, index) => {
       const product = catalog.find(entry => entry.id === item.productId);
       const sku = product && AedCatalog.partNumber(product);
@@ -92,7 +92,7 @@ const QuoteCart = (() => {
       return '<tr><td>'+thumb+esc(product?.name || 'Product no longer available')+(sku?'<br><small>Manufacturer part: '+esc(sku)+'</small>':'')+(course?'<div id="crc-seats-'+index+'">'+participantFields(index, item.quantity, item.participants)+'</div>':'')+'</td><td><label>'+(course?'Seats':'Quantity')+' <input type="number" min="1" max="99" value="'+esc(item.quantity)+'" data-quote-quantity="'+index+'"></label></td><td><button class="btn secondary" type="button" data-quote-remove="'+index+'">Remove</button></td></tr>';
     }).join('');
     const selectedServices = cart.services.length ? '<fieldset><legend>Selected services</legend>'+cart.services.map(service=>'<label><input type="checkbox" data-quote-service value="'+esc(service)+'" checked> '+esc(service)+'</label>').join(' ')+'</fieldset>' : '';
-    return hero('Cart','Review your selections and request a quote.','Contact Us')+'<section class="section"><div id="quote-cart-notice" role="status">'+(notice?'<p class="notice">'+esc(notice)+'</p>':'')+(legacyError?'<p class="notice" role="alert">'+esc(legacyError)+' Your previous cart has been preserved on this device.</p>':'')+'</div>'+(hasCourse?'<p>Online courses are non-refundable.</p>':'')+(cart.items.length?'<div class="table-wrap"><table><thead><tr><th>Product</th><th>Quantity</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>'+selectedServices+heldNote+(canCheckout?((()=>{const subtotal=buy.reduce((sum,row)=>sum+row.product.amount*row.item.quantity,0);const hst=buy.reduce((sum,row)=>sum+(row.product.tax_behavior!=='non_taxable'?Math.round(row.product.amount*row.item.quantity*13/100):0),0);return '<p>Verified subtotal: <strong>'+money(subtotal)+'</strong></p>'+(hst?'<p>HST (13%): <strong>'+money(hst)+'</strong></p>':'');})())+'<button class="btn" type="button" data-unified-checkout>Checkout</button><div id="unified-checkout-message" role="status"></div>':'<button class="btn" type="submit" form="quote-cart-form">Request a quote for this cart</button>')+installBlock+'<form id="quote-cart-form" class="card"><h2>Request a Quote</h2><div class="form-grid"><div class="field"><label for="qc-name">Name</label><input id="qc-name" name="name" required maxlength="150"></div><div class="field"><label for="qc-org">Organization</label><input id="qc-org" name="organization" maxlength="150"></div><div class="field"><label for="qc-email">Email</label><input id="qc-email" name="email" type="email" required maxlength="254"></div><div class="field"><label for="qc-phone">Phone</label><input id="qc-phone" name="phone" type="tel" maxlength="50"></div><div class="field full"><label for="qc-location">Delivery location</label><input id="qc-location" name="deliveryLocation" maxlength="200"></div><div class="field full"><label for="qc-message">Additional instructions</label><textarea id="qc-message" name="message" maxlength="2000"></textarea></div></div>'+(canCheckout?'<button class="btn" type="submit">Submit Quote Request</button>':'')+'<div id="quote-cart-message" role="status"></div></form>':'<p>Your cart is empty.</p>')+'<div class="actions"><a class="btn secondary" href="/shop-equipment" data-link>Continue Shopping</a></div></section>';
+    return hero('Cart','Review your selections and request a quote.','Contact Us')+'<section class="section"><div id="quote-cart-notice" role="status">'+(notice?'<p class="notice">'+esc(notice)+'</p>':'')+(legacyError?'<p class="notice" role="alert">'+esc(legacyError)+' Your previous cart has been preserved on this device.</p>':'')+'</div>'+(hasCourse?'<p>You\'ll receive course access within 24 hours of payment</p><p>Online courses are non-refundable.</p>':'')+(cart.items.length?'<div class="table-wrap"><table><thead><tr><th>Product</th><th>Quantity</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>'+selectedServices+heldNote+(canCheckout?((()=>{const subtotal=buy.reduce((sum,row)=>sum+row.product.amount*row.item.quantity,0);const hst=buy.reduce((sum,row)=>sum+(row.product.tax_behavior!=='non_taxable'?Math.round(row.product.amount*row.item.quantity*13/100):0),0);return '<p>Verified subtotal: <strong>'+money(subtotal)+'</strong></p>'+(hst?'<p>HST (13%): <strong>'+money(hst)+'</strong></p>':'');})())+'<button class="btn" type="button" data-unified-checkout>Checkout</button><div id="unified-checkout-message" role="status"></div>':'<button class="btn" type="submit" form="quote-cart-form">Request a quote for this cart</button>')+installBlock+'<form id="quote-cart-form" class="card"><h2>Request a Quote</h2><div class="form-grid"><div class="field"><label for="qc-name">Name</label><input id="qc-name" name="name" required maxlength="150"></div><div class="field"><label for="qc-org">Organization</label><input id="qc-org" name="organization" maxlength="150"></div><div class="field"><label for="qc-email">Email</label><input id="qc-email" name="email" type="email" required maxlength="254"></div><div class="field"><label for="qc-phone">Phone</label><input id="qc-phone" name="phone" type="tel" maxlength="50"></div><div class="field full"><label for="qc-location">Delivery location</label><input id="qc-location" name="deliveryLocation" maxlength="200"></div><div class="field full"><label for="qc-message">Additional instructions</label><textarea id="qc-message" name="message" maxlength="2000"></textarea></div></div>'+(canCheckout?'<button class="btn" type="submit">Submit Quote Request</button>':'')+'<div id="quote-cart-message" role="status"></div></form>':'<p>Your cart is empty.</p>')+'<div class="actions"><a class="btn secondary" href="/shop-equipment" data-link>Continue Shopping</a></div></section>';
   }
   function bindAddressComplete() {
     const key = typeof siteSettings !== 'undefined' ? String(siteSettings.addressCompleteKey || '').trim() : '';
@@ -192,6 +192,11 @@ const QuoteCart = (() => {
       const devices = rows.filter(row => row.product && AedCatalog.build([row.product]).aeds.length);
       const buy = rows.filter(row => ok(row.product) && Number.isInteger(row.item.quantity) && row.item.quantity >= 1 && row.item.quantity <= 99 && !(AedCatalog.build([row.product]).accessories.length && devices.length && !devices.some(device => AedCatalog.compatible(device.product, row.product))));
       if (!buy.length) throw new Error('Please request a quote for this cart.');
+      for (const row of buy) {
+        if (!isRedCrossCourse(row.product)) continue;
+        const people = Array.isArray(row.item.participants) ? row.item.participants : [];
+        if (people.length !== row.item.quantity || people.some((person) => !String(person.firstName || '').trim() || !String(person.lastName || '').trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(person.email || '').trim()))) throw new Error('Enter a first name, last name, and email for each course seat.');
+      }
       const postal = document.getElementById('install-postal'), selected = document.querySelector('input[name="fulfilment"]:checked');
       const service = document.querySelector('input[name="shipping-service"]:checked');
       const response = await fetch('/api/create-checkout-session', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ items:buy.map(row => ({ productId:row.item.productId, quantity:row.item.quantity, participants:row.item.participants })), fulfilment: selected ? selected.value : 'ship', installationRequested: !!(selected && selected.value === 'install'), shippingService: service ? service.value : '', shippingAddress: { country:'CA', line1:(document.getElementById('install-line1')||{}).value||'', city:(document.getElementById('install-city')||{}).value||'', province:(document.getElementById('install-province')||{}).value||'', postal: postal ? postal.value : '' } }) });
@@ -202,15 +207,16 @@ const QuoteCart = (() => {
     finally { busy = false; button.disabled = false; }
   });
   document.addEventListener('input', event => {
-    if (!event.target.matches || !event.target.matches('[data-crc-name], [data-crc-email]')) return;
+    if (!event.target.matches || !event.target.matches('[data-crc-first], [data-crc-last], [data-crc-email]')) return;
     const cart = read();
-    const index = Number(event.target.dataset.crcName || event.target.dataset.crcEmail);
+    const index = Number(event.target.dataset.crcFirst || event.target.dataset.crcLast || event.target.dataset.crcEmail);
     const seat = Number(event.target.dataset.crcSeat);
     const item = cart.items[index];
     if (!item) return;
     if (!Array.isArray(item.participants)) item.participants = [];
-    while (item.participants.length <= seat) item.participants.push({ name:'', email:'' });
-    if (event.target.matches('[data-crc-name]')) item.participants[seat].name = event.target.value;
+    while (item.participants.length <= seat) item.participants.push({ firstName:'', lastName:'', email:'' });
+    if (event.target.matches('[data-crc-first]')) item.participants[seat].firstName = event.target.value;
+    else if (event.target.matches('[data-crc-last]')) item.participants[seat].lastName = event.target.value;
     else item.participants[seat].email = event.target.value;
     cart.requestId = '';
     write(cart);
@@ -252,7 +258,7 @@ const QuoteCart = (() => {
         const product = products().find(entry => entry.id === item.productId);
         if (!isRedCrossCourse(product)) continue;
         const people = Array.isArray(item.participants) ? item.participants : [];
-        if (people.length !== item.quantity || people.some(person => !String(person.name || '').trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(person.email || '').trim()))) throw new Error('Enter a name and email for each course seat.');
+        if (people.length !== item.quantity || people.some(person => !String(person.firstName || '').trim() || !String(person.lastName || '').trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(person.email || '').trim()))) throw new Error('Enter a first name, last name, and email for each course seat.');
       }
       if (!cart.requestId) { cart.requestId = crypto.randomUUID(); write(cart); }
       const data = Object.fromEntries(new FormData(event.target));

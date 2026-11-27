@@ -93,8 +93,8 @@ const db = { from: () => ({ select: () => ({ order: async () => ({ data: [{ id: 
   assert.equal((await getProductList(db)).some((product) => product.tag === 'Canadian Red Cross'), false);
 
   const lookup = async (id) => courses.find((course) => course.id === id);
-  await assert.rejects(resolveQuoteCart({ items: [{ productId: courses[0].id, quantity: 2, participants: [{ name: 'A', email: 'a@valid.ca' }] }], services: [] }, lookup), /each course seat/);
-  const quote = await resolveQuoteCart({ items: [{ productId: courses[0].id, quantity: 1, participants: [{ name: 'Pat Example', email: 'pat@valid.ca' }] }], services: [] }, lookup);
+  await assert.rejects(resolveQuoteCart({ items: [{ productId: courses[0].id, quantity: 2, participants: [{ firstName: 'A', lastName: 'B', email: 'a@valid.ca' }] }], services: [] }, lookup), /each course seat/);
+  const quote = await resolveQuoteCart({ items: [{ productId: courses[0].id, quantity: 1, participants: [{ firstName: 'Pat', lastName: 'Example', email: 'pat@valid.ca' }] }], services: [] }, lookup);
   const notes = describeQuoteCart(quote);
   assert.match(notes, /First Aid for Dogs & Cats \[crc-online-dogs-cats\] x 1 \(Pat Example <pat@valid\.ca>\)/);
   assert.match(notes, /Online courses are non-refundable/);

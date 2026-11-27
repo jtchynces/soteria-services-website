@@ -74,6 +74,10 @@ var CatalogueSections = {
     var ready = /soteria ready/i.test(String(product && product.category || '') + ' ' + String(product && product.name || ''));
     var discovery = !!product && (product.mode === 'inquiry_only' || product.mode === 'discovery_call');
     var priced = !!product && product.price_verified === true && Number(product.amount) > 0 && !product.contact_for_pricing;
+    var redCross = CatalogueSections.isRedCrossCourse(product);
+    if (redCross) return !discovery && priced && product.mode === 'buy_now' ? 'cart' : 'quote';
+    var heldCourse = CatalogueSections.isTrainingProduct(product) || CatalogueSections.isSupplierTrainingCourse(product);
+    if (heldCourse) return discovery ? 'discovery' : 'quote';
     if (!ready && !discovery && priced) return 'cart';
     if (discovery) return 'discovery';
     return 'quote';

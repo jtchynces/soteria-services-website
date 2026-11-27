@@ -108,7 +108,7 @@ function inStock() {
   assert.ok(sandboxStock.length > 0);
   assert.ok(sandboxStock.every((product) => product.mode === 'buy_now' && product.checkout_verified === true && product.checkout_before_tax_confirmation !== true));
   const { publicCourses } = require('../lib/red-cross-online-courses');
-  assert.ok(publicCourses().every((course) => course.mode === 'request_quote' && course.checkout_verified === false && course.inventory_status === 'quote_required'));
+  assert.ok(publicCourses().every((course) => course.mode === 'buy_now' && course.checkout_verified === true && course.tax_behavior === 'taxable' && course.shippable === false && course.amount === require('../config/red-cross-online-courses.json').prices_cents[course.id]));
   const { courses } = require('../lib/soteria-training');
   assert.ok(courses().filter((course) => course.contact_for_pricing).length > 0);
   assert.ok(courses().every((course) => course.contact_for_pricing || Number.isInteger(course.amount_cents)));
