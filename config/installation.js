@@ -1,27 +1,22 @@
 /**
- * Optional installation at checkout.
+ * Optional AED installation at checkout.
  *
- * Eligibility is a list of country + province + postal-code prefixes.
- * The default is Southwestern Ontario: province ON and a postal code starting with N.
- * AED installation is free. First aid kit installation is off until the owner turns it on
- * and sets a price. A missing price (null) is not offered, even if enabled.
+ * Eligibility is only the postal code: installationEligible() in
+ * installation-eligibility.js. A Canadian postal code that starts with N,
+ * after trimming and ignoring case, is free in-person installation.
+ * Any other code is shipping only.
+ *
+ * The shipping charge for each choice lives in config/shipping.js fulfilment.
+ * AED installation itself is $0. First aid kit installation stays off.
  */
 
 module.exports = {
-  regions: [
-    {
-      id: 'southwestern-ontario',
-      country: 'CA',
-      province: 'ON',
-      postalPrefixes: ['N']
-    }
-  ],
   offers: {
     aed: {
       enabled: true,
       priceCents: 0,
-      label: 'Free installation',
-      description: 'Optional installation for AED orders shipping within Southwestern Ontario. AED pad serial numbers are recorded on site at installation.'
+      label: 'Free in-person installation by Soteria (we deliver and install)',
+      description: 'Free installation by Soteria for postal codes starting with N (Southwestern Ontario). AED pad serial numbers are recorded on site at installation.'
     },
     first_aid_kit: {
       enabled: false,

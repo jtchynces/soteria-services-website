@@ -78,7 +78,7 @@ const QuoteCart = (() => {
     const compatible = !aeds.length || accessories.every(part => aeds.some(aed => AedCatalog.compatible(aed, part)));
     const canCheckout = !legacyError && !cart.services.length && compatible && resolved.length > 0 && resolved.length <= 30 && new Set(cart.items.map(item=>item.productId)).size === cart.items.length && resolved.every(row => eligible(row.product) && Number.isInteger(row.item.quantity) && row.item.quantity >= 1 && row.item.quantity <= 99);
     const hasAed = resolved.some(row => row.product && (row.product.installation_group === 'aed' || AedCatalog.build([row.product]).aeds.length));
-    const installBlock = hasAed ? '<div class="card" id="install-offer"><h2>Free installation</h2><p>Optional for an AED shipping within Southwestern Ontario. AED pad serial numbers are recorded on site at installation. Shipping is a placeholder flat rate of $19.99 CAD per order, added at checkout. Ontario HST of 13% is added on taxable items and on that shipping charge.</p><p>Includes Soteria Ready Bronze: Purchase your AED from us, and we keep track of your pad and battery expiry dates and send you a reorder reminder email. Replacement pads and batteries are not included.</p><div class="form-grid"><div class="field"><label for="install-line1">Shipping address</label><input id="install-line1" autocomplete="address-line1"></div><div class="field"><label for="install-city">City</label><input id="install-city"></div><div class="field"><label for="install-province">Province</label><input id="install-province" value="ON"></div><div class="field"><label for="install-postal">Postal code</label><input id="install-postal" placeholder="N6A 1A1"></div></div><div id="install-choice" hidden><label><input type="checkbox" id="install-requested"> <strong>Free installation</strong></label><p id="install-copy"></p></div></div>' : '';
+    const installBlock = hasAed ? '<div class="card" id="install-offer"><h2>Free installation</h2><p id="install-rule">Free installation by Soteria for postal codes starting with N (Southwestern Ontario)</p><p id="install-status"></p><p>Includes Soteria Ready Bronze: Purchase your AED from us, and we keep track of your pad and battery expiry dates and send you a reorder reminder email. Replacement pads and batteries are not included.</p><div class="form-grid"><div class="field"><label for="install-line1">Shipping address</label><input id="install-line1" autocomplete="address-line1"></div><div class="field"><label for="install-city">City</label><input id="install-city"></div><div class="field"><label for="install-postal">Postal code</label><input id="install-postal" placeholder="N6A 1A1"></div></div><div id="install-choice" hidden><p id="install-copy"></p></div></div>' : '';
     const hasCourse = resolved.some(row => isRedCrossCourse(row.product));
     const rows = cart.items.map((item, index) => {
       const product = catalog.find(entry => entry.id === item.productId);
@@ -95,15 +95,22 @@ const QuoteCart = (() => {
     const province = (document.getElementById('install-province') || {}).value || '';
     const postal = (document.getElementById('install-postal') || {}).value || '';
     const productIds = read().items.map(item => item.productId);
-    if (!province || !postal || !productIds.length) { choice.hidden = true; return; }
+    const rule = document.getElementById('install-rule');
+    const eligibleNow = typeof InstallationEligibility !== 'undefined' && InstallationEligibility.installationEligible(postal);
+    if (rule && typeof InstallationEligibility !== 'undefined') rule.textContent = postal && !eligibleNow ? InstallationEligibility.ineligibleCopy : InstallationEligibility.eligibleCopy;
+    if (!postal || !productIds.length) { choice.hidden = true; return; }
+    if (typeof InstallationEligibility !== 'undefined' && !eligibleNow) { choice.hidden = true; return; }
     try {
       const response = await fetch('/api/installation-preview', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ province, postal, productIds }) });
       const result = await jsonResponse(response);
-      const offer = result && result.installation;
-      if (!response.ok || !offer || !offer.available) { choice.hidden = true; const box = document.getElementById('install-requested'); if (box) box.checked = false; return; }
+      if (!response.ok || !result.eligible) { choice.hidden = true; if (rule && result && result.ineligibleCopy) rule.textContent = result.ineligibleCopy; return; }
       choice.hidden = false;
+      if (rule && result && result.eligibleCopy) rule.textContent = result.eligibleCopy;
       const copy = document.getElementById('install-copy');
-      if (copy) copy.textContent = offer.description || '';
+      const ship = result.fulfilment && result.fulfilment.ship;
+      const install = result.fulfilment && result.fulfilment.install;
+      const previous = (document.querySelector('input[name="fulfilment"]:checked') || {}).value || 'ship';
+      if (copy && ship && install) copy.innerHTML = '<label><input type="radio" name="fulfilment" value="install"'+(previous==='install'?' checked':'')+'> '+esc(install.label)+'</label> <label><input type="radio" name="fulfilment" value="ship"'+(previous==='ship'?' checked':'')+'> '+esc(ship.label)+'</label>';
     } catch (error) { choice.hidden = true; }
   }
   document.addEventListener('click', event => {
@@ -132,8 +139,8 @@ const QuoteCart = (() => {
     try {
       const cart = read();
       if (legacyError || cart.services.length) throw new Error('Please request a quote for this cart.');
-      const province = document.getElementById('install-province'), postal = document.getElementById('install-postal'), requested = document.getElementById('install-requested');
-      const response = await fetch('/api/create-checkout-session', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ items:cart.items, installationRequested: !!(requested && requested.checked), shippingAddress: { country:'CA', line1:(document.getElementById('install-line1')||{}).value||'', city:(document.getElementById('install-city')||{}).value||'', province: province ? province.value : '', postal: postal ? postal.value : '' } }) });
+      const postal = document.getElementById('install-postal'), selected = document.querySelector('input[name="fulfilment"]:checked');
+      const response = await fetch('/api/create-checkout-session', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ items:cart.items, fulfilment: selected ? selected.value : 'ship', installationRequested: !!(selected && selected.value === 'install'), shippingAddress: { country:'CA', line1:(document.getElementById('install-line1')||{}).value||'', city:(document.getElementById('install-city')||{}).value||'', postal: postal ? postal.value : '' } }) });
       const result = await jsonResponse(response);
       if (!response.ok) throw new Error(result.error || 'Checkout is not available.');
       location.href = result.url;
@@ -162,7 +169,7 @@ const QuoteCart = (() => {
       else if (services.includes(service) && !cart.services.includes(service)) cart.services.push(service);
       cart.requestId = ''; write(cart); return;
     }
-    if (event.target.matches('#install-province, #install-postal, #install-line1, #install-city')) { refreshInstallation(); return; }
+    if (event.target.matches('#install-postal, #install-line1, #install-city')) { refreshInstallation(); return; }
     if (!event.target.matches('[data-quote-quantity]')) return;
     const cart = read(), index = Number(event.target.dataset.quoteQuantity), quantity = Number(event.target.value);
     if (cart.items[index] && Number.isInteger(quantity) && quantity >= 1 && quantity <= 99) {
@@ -204,5 +211,5 @@ const QuoteCart = (() => {
   }, true);
   migrateLegacy();
   updateCount();
-  return { read, add, addPackage, renderPage, updateCount };
+  return { read, add, addPackage, renderPage, updateCount, refreshInstallation };
 })();

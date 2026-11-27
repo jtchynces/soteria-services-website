@@ -17,16 +17,30 @@
  * Switch rules by editing this file. Checkout reads it on the server.
  */
 
+const fulfilment = {
+  install: {
+    id: 'install',
+    label: 'Free in-person installation by Soteria (we deliver and install)',
+    shippingCents: 0
+  },
+  ship: {
+    id: 'ship',
+    label: 'Ship it to my address',
+    shippingCents: 1999
+  }
+};
+
 module.exports = {
   country: 'CA',
   currency: 'cad',
+  fulfilment: fulfilment,
   rules: [
     {
       id: 'placeholder-flat-per-order',
       active: true,
       placeholder: true,
       customerPays: 'flat_per_order',
-      amountCents: 1999,
+      amountCents: fulfilment.ship.shippingCents,
       label: 'Canada shipping (placeholder flat rate)',
       description: 'PLACEHOLDER, not a final rate. Flat $19.99 CAD per order, which is SOS\'s current starting shipping charge. Shipping and tax are added at checkout. Tax calculation is not configured yet.'
     },
