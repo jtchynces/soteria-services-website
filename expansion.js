@@ -26,12 +26,22 @@ function businessInquiry(kind) {
 }
 
 function equipmentCategory(category) { return CatalogueSections.isEquipmentCategory(category); }
+function shopCategoryLabels(inventory) {
+  const labels = new Map();
+  for (const product of inventory) {
+    const label = String(product.category || '').trim();
+    if (!label) continue;
+    const key = label.toLowerCase();
+    if (!labels.has(key)) labels.set(key, label);
+  }
+  return [...labels.values()].sort((a, b) => a.localeCompare(b, 'en'));
+}
 function shopEquipment() {
   const inventory = products().filter(p => equipmentCategory(p.category));
-  const categories = [...new Set(['PRESTAN Equipment', ...inventory.map(p => p.category).filter(Boolean)])].sort();
+  const categories = shopCategoryLabels(inventory);
   const requested = new URLSearchParams(location.search).get('category') || '';
   const selected = categories.includes(requested) ? requested : '';
-  const visible = inventory.filter(p => !selected || p.category === selected);
+  const visible = inventory.filter(p => !selected || String(p.category || '').trim().toLowerCase() === selected.toLowerCase());
   return hero('Shop Equipment', 'Explore available AEDs, supplies and safety equipment.', 'Contact Us') + '<section class="section"><div class="form-grid"><div class="field"><label for="shop-search">Search products</label><input id="shop-search" type="search" placeholder="Search equipment"></div><div class="field"><label for="shop-category">Category</label><select id="shop-category"><option value="">All categories</option>' + categories.map(category => '<option value="'+esc(category)+'" '+(category===selected?'selected':'')+'>'+esc(category)+'</option>').join('') + '</select></div></div><div id="shop-results" class="grid three" style="margin-top:24px">' + (visible.length ? visible.map(productCard).join('') : '<p>Contact us for current product availability and a quote.</p>') + '</div></section>';
 }
 
@@ -81,7 +91,7 @@ const expansionRoutes = {
   '/courses': trainingCatalog,
   '/online-courses': onlineCourses,
   '/soteria-ready': soteriaReady,
-  '/soteria-pulse': pulseListingPage,
+  '/soteria-pulse': soteriaReady,
   '/medical-services': () => expansionPage('Medical Services', 'Medical coverage inquiries for events, industrial operations and remote worksites.', [
     ['Event coverage', content('event-medical-services').body || 'Coverage can be discussed for festivals, sporting events, concerts, community gatherings and corporate events.'],
     ['Remote medical coverage', 'Request remote medical coverage for a site away from your main workplace. Share the location, dates and crew size. Sending a request does not confirm that coverage is available.'],
@@ -113,7 +123,7 @@ document.addEventListener('input', event => {
   if (!['shop-search', 'shop-category'].includes(event.target.id)) return;
   const query = document.getElementById('shop-search').value.trim().toLowerCase();
   const category = document.getElementById('shop-category').value;
-  const matches = products().filter(p => equipmentCategory(p.category) && (!category || p.category === category) && [p.name, p.description, p.category].some(value => String(value || '').toLowerCase().includes(query)));
+  const matches = products().filter(p => equipmentCategory(p.category) && (!category || String(p.category || '').trim().toLowerCase() === category.toLowerCase()) && [p.name, p.description, p.category].some(value => String(value || '').toLowerCase().includes(query)));
   document.getElementById('shop-results').innerHTML = matches.length ? matches.map(productCard).join('') : '<p>No matching products. Contact us for assistance.</p>';
 });
 

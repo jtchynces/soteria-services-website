@@ -21,6 +21,7 @@ const db = { from(table) { return { select() {
 const supabasePath = require.resolve('@supabase/supabase-js');
 require.cache[supabasePath] = { id: supabasePath, filename: supabasePath, loaded: true, exports: { createClient: () => db } };
 const { publicSettingsHandler, productsHandler, getProductList } = require('../lib/content');
+const trainingIds = require('../lib/soteria-training').courses().map((course) => course.id);
 
 async function call(handler, options) {
   let status, body;
@@ -36,7 +37,7 @@ async function call(handler, options) {
   assert.equal((await call(publicSettingsHandler, { localPreview: true })).settings.public_site_mode, 'live');
   assert.equal((await call(productsHandler)).products.length, 0);
   const preview = await call(productsHandler, { localPreview: true });
-  assert.ok(preview.products.some(item => item.category === 'PRESTAN Equipment'));
+  assert.ok(preview.products.some(item => item.category === 'Prestan Manikins'));
   assert.ok(preview.products.every(item => item.mode === 'request_quote'));
   process.env.SUPABASE_URL = 'https://valid.test';
   process.env.SUPABASE_SERVICE_ROLE_KEY = 'local-test';
@@ -45,7 +46,7 @@ async function call(handler, options) {
   assert.equal(local.company_logo_url, 'https://valid.test/logo.png');
   assert.equal(rows[0].value, 'coming_soon');
   assert.equal((await call(publicSettingsHandler)).settings.public_site_mode, 'coming_soon');
-  assert.deepEqual((await getProductList(db, false, { localPreview: true })).map(item => item.id), ['saved']);
+  assert.deepEqual((await getProductList(db, false, { localPreview: true })).map(item => item.id), ['saved', ...trainingIds]);
   assert.match(fs.readFileSync('package.json', 'utf8'), /node server\.js --local-preview/);
   assert.match(fs.readFileSync('server.js', 'utf8'), /localPreview \? '127\.0\.0\.1'/);
   console.log('Local preview isolation checks passed.');

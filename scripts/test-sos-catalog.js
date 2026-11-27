@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const catalog = require('../lib/sos-quote-catalog');
 const firstAid = require('../lib/sos-first-aid-catalog');
 const { getProductList } = require('../lib/content');
+const trainingIds = require('../lib/soteria-training').courses().map((course) => course.id);
 
 (async () => {
   assert.equal(new Set(catalog.map(product => product.id)).size, catalog.length);
@@ -21,7 +22,7 @@ const { getProductList } = require('../lib/content');
   assert.ok(firstAid.every(product => product.mode === 'request_quote' && product.inventory_status === 'quote_required'));
   const existing = [{ id: 'saved', category: 'AED Sales', name: 'Saved product', enabled: true }];
   const db = { from: () => ({ select: () => ({ order: async () => ({ data: existing, error: null }) }) }) };
-  assert.deepEqual((await getProductList(db)).map(product => product.id), ['saved']);
+  assert.deepEqual((await getProductList(db)).map(product => product.id), ['saved', ...trainingIds]);
   process.env.NODE_ENV = 'production';
   delete process.env.ENABLE_DEMO_CONTENT;
   delete process.env.PUBLIC_SITE_MODE;
