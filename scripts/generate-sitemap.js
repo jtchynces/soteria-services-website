@@ -42,27 +42,71 @@ function pageLoc(pathname) {
   return pathname === '/' ? SITE + '/' : SITE + pathname;
 }
 
-async function publicProductIds() {
+function indexableProduct(product) {
+  if (!product || product.enabled === false || product.training_suppressed) return false;
+  if (require('../catalogue-sections').isSupplierTrainingCourse(product)) return false;
+  return !!safeProductId(product.id);
+}
+
+function publishedDatabaseRows() {
+  const quote = require('../lib/sos-quote-catalog');
+  const extras = require('../config/published-database-products.json');
+  return [...quote, ...extras];
+}
+
+async function databaseRows() {
+  const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '';
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || '';
+  if (url && key) {
+    try {
+      const { createClient } = require('@supabase/supabase-js');
+      const supabase = createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
+      const { data, error } = await supabase
+        .from('products')
+        .select('id,category,name,description,amount,currency,tax_behavior,inventory_status,image_url,mode,enabled')
+        .order('updated_at', { ascending: false });
+      if (!error && Array.isArray(data)) return data;
+      console.warn('Sitemap could not read published products from Supabase; using the checked-in catalogue.');
+    } catch (error) {
+      console.warn('Sitemap could not read published products from Supabase; using the checked-in catalogue.');
+    }
+  }
+  return publishedDatabaseRows();
+}
+
+async function withPricedCatalogue(run) {
   const previous = process.env.SOS_PRICED_CATALOGUE;
   process.env.SOS_PRICED_CATALOGUE = 'true';
   try {
-    const { getProductList } = require('../lib/content');
-    const products = await getProductList(null);
-    const ids = [];
-    const seen = new Set();
-    for (const product of products) {
-      if (!product || product.enabled === false) continue;
-      const id = safeProductId(product.id);
-      if (!id || seen.has(id)) continue;
-      seen.add(id);
-      ids.push(id);
-    }
-    ids.sort();
-    return ids;
+    return await run();
   } finally {
     if (previous === undefined) delete process.env.SOS_PRICED_CATALOGUE;
     else process.env.SOS_PRICED_CATALOGUE = previous;
   }
+}
+
+async function publicProducts() {
+  return withPricedCatalogue(async () => {
+    const { getProductList } = require('../lib/content');
+    const rows = await databaseRows();
+    const db = { from: () => ({ select: () => ({ order: async () => ({ data: rows, error: null }) }) }) };
+    const products = await getProductList(db);
+    const list = [];
+    const seen = new Set();
+    for (const product of products) {
+      if (!indexableProduct(product)) continue;
+      const id = safeProductId(product.id);
+      if (!id || seen.has(id)) continue;
+      seen.add(id);
+      list.push({ ...product, id });
+    }
+    list.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+    return list;
+  });
+}
+
+async function publicProductIds() {
+  return (await publicProducts()).map((product) => product.id);
 }
 
 function buildSitemapXml(productIds, lastmod) {
@@ -88,13 +132,16 @@ async function writeSitemap(file, lastmod) {
   return xml;
 }
 
-function copyProductShells(distDir, indexFile, ids) {
-  for (const id of ids) {
-    const safe = safeProductId(id);
+function copyProductShells(distDir, indexFile, products) {
+  const { applyProductHtml } = require('../lib/product-page-html');
+  const shell = fs.readFileSync(indexFile, 'utf8');
+  for (const entry of products) {
+    const product = entry && typeof entry === 'object' ? entry : { id: entry, name: entry, description: '' };
+    const safe = safeProductId(product.id);
     if (!safe) continue;
     const target = path.join(distDir, 'products', safe);
     fs.mkdirSync(target, { recursive: true });
-    fs.copyFileSync(indexFile, path.join(target, 'index.html'));
+    fs.writeFileSync(path.join(target, 'index.html'), applyProductHtml(shell, { ...product, id: safe }));
   }
 }
 
@@ -102,6 +149,8 @@ module.exports = {
   SITE,
   PUBLIC_PAGES,
   safeProductId,
+  indexableProduct,
+  publicProducts,
   publicProductIds,
   buildSitemapXml,
   sitemapXml,
