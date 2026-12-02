@@ -84,11 +84,13 @@ function redCrossSection() {
 }
 function trainingCatalog() {
   const courses = products().filter(p => CatalogueSections.isTrainingProduct(p) && p.tag !== 'Canadian Red Cross');
-  return expansionPage('Training & Courses', 'First aid, CPR and workplace training for individuals and organizations.', [
+  const catalog = expansionPage('Training & Courses', 'First aid, CPR and workplace training for individuals and organizations.', [
     ['First aid and CPR', 'Ask about emergency first aid, standard first aid, CPR/AED and basic life support options.'],
     ['Corporate training', 'Discuss group bookings and training at your workplace where appropriate.'],
     ['Workplace safety', 'Ask about available online and in-person safety courses. Course availability, certification and provider details are confirmed before booking.']
-  ], 'Request Corporate Training', '/corporate-training') + '<section class="section"><h2>Online Courses</h2><p>Explore online course availability and enrollment inquiries.</p><a class="btn secondary" href="/online-courses" data-link>Canadian Red Cross Online Courses</a><h2>Available Training</h2><div class="grid three">' + (courses.length ? courses.map(productCard).join('') : '<p>Contact us for current courses and dates.</p>') + '</div></section>';
+  ], 'Request Corporate Training', '/corporate-training');
+  const serviceArea = FirstAidTrainingCopy.cardHtml(esc);
+  return catalog.replace('<section class="section">', serviceArea + '<section class="section"><div class="actions"><a class="btn secondary" href="/first-aid-training" data-link>First Aid and CPR Training</a></div>') + '<section class="section"><h2>Online Courses</h2><p>Explore online course availability and enrollment inquiries.</p><a class="btn secondary" href="/online-courses" data-link>Canadian Red Cross Online Courses</a><h2>Available Training</h2><div class="grid three">' + (courses.length ? courses.map(productCard).join('') : '<p>Contact us for current courses and dates.</p>') + '</div></section>';
 }
 
 function onlineCourses() {

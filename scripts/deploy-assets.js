@@ -7,6 +7,7 @@ const rootFiles = [
   'app.js',
   'featured.js',
   'catalogue-sections.js',
+  'first-aid-training-copy.js',
   'expansion.js',
   'supplier-admin.js',
   'aed-sheet.js',
