@@ -71,6 +71,7 @@ function savedEnv() {
   const hex = crypto.createHmac('sha256', 'sekrit').update(signed.body).digest('hex');
   assert.equal(signed.headers['X-Soteria-Signature'], 'sha256=' + hex);
   assert.equal(signed.headers['X-Webhook-Signature'], 'sha256=' + hex);
+  assert.equal(signed.headers['X-Hub-Signature-256'], 'sha256=' + hex);
   assert.equal(signed.headers.Authorization, undefined);
 
   clearPostedOrders();
