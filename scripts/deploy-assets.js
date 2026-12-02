@@ -15,6 +15,9 @@ const rootFiles = [
   'quote-cart.js',
   'installation-eligibility.js',
   'address-complete.js',
+  'checkout-totals.js',
+  'lib/hst.js',
+  'lib/shipping.js',
   'robots.txt',
   'sitemap.xml'
 ];

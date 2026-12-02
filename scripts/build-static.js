@@ -21,7 +21,9 @@ fs.mkdirSync(dist, { recursive: true });
 const files = rootFiles;
 
 for (const file of files) {
-  fs.copyFileSync(path.join(root, file), path.join(dist, file));
+  const target = path.join(dist, file);
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.copyFileSync(path.join(root, file), target);
 }
 
 function copyDir(source, target) {

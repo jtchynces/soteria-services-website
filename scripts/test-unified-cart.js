@@ -11,7 +11,7 @@ function setup(legacy, quote, products) {
     products:()=>products, AedCatalog:require('../aed-catalog'), hero:()=>'', esc:x=>String(x||''), money:n=>'$'+(n/100).toFixed(2)
   };
   vm.createContext(context);
-  vm.runInContext(fs.readFileSync('quote-cart.js','utf8')+'\nthis.cart=QuoteCart;', context);
+  vm.runInContext(['lib/hst.js','config/shipping.js','lib/shipping.js','checkout-totals.js','quote-cart.js'].map((file)=>fs.readFileSync(file,'utf8')).join('\n')+'\nthis.cart=QuoteCart;', context);
   return { context, data };
 }
 const verified = { id:'one', name:'Verified', enabled:true, mode:'buy_now', currency:'cad', amount:5000, tax_behavior:'non_taxable', checkout_verified:true, price_verified:true, shipping_verified:true, fulfillment_verified:true };

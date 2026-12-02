@@ -32,7 +32,7 @@ const context = {
   jsonResponse:async response => response.payload
 };
 vm.createContext(context);
-vm.runInContext(fs.readFileSync('quote-cart.js', 'utf8') + '\nthis.cart = QuoteCart;', context);
+vm.runInContext(['lib/hst.js', 'config/shipping.js', 'lib/shipping.js', 'checkout-totals.js', 'quote-cart.js'].map((file) => fs.readFileSync(file, 'utf8')).join('\n') + '\nthis.cart = QuoteCart;', context);
 const aed='sos-zoll-aed-3', battery='sos-zoll-aed-3-battery', pads='sos-lifeline-view-adult-pads', kit='sos-ontario-sec9-kit-plastic';
 (async () => {
   context.cart.add([{ productId:aed, quantity:1 }, { productId:battery, quantity:2 }, { productId:kit, quantity:1 }], ['Training inquiry']);
