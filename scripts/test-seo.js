@@ -175,6 +175,40 @@ function locs(xml) {
   assert.equal(elements['meta[property="og:url"]'].attrs.content, 'https://www.soteriaservices.net/products/sos-zoll-aed-plus');
   assert.equal(context.document.title, HOME_TITLE);
 
+  const training = require('../lib/first-aid-training-page');
+  context.meta('/first-aid-training');
+  assert.equal(context.document.title, training.TITLE);
+  assert.equal(elements['meta[name="description"]'].attrs.content, training.DESCRIPTION);
+  assert.equal(elements['meta[property="og:title"]'].attrs.content, training.TITLE);
+  assert.equal(elements['meta[property="og:description"]'].attrs.content, training.DESCRIPTION);
+  assert.equal(elements['meta[property="og:url"]'].attrs.content, training.CANONICAL);
+  assert.equal(elements['link[rel="canonical"]'].attrs.href, training.CANONICAL);
+  assert.equal(context.canonicalUrl('/first-aid-training'), training.CANONICAL);
+  const servicePage = app.slice(app.indexOf('function servicePage('), app.indexOf('function productDetail('));
+  for (const phrase of [training.OFFERING, training.AREA, 'Lambton County (Sarnia)', 'Chatham-Kent (Chatham)', 'Essex County (Windsor)', 'southwestern Ontario across those three counties', 'Soteria can travel further on request']) {
+    assert.match(servicePage, new RegExp(phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  }
+  assert.match(servicePage, /CatalogueSections\.isTrainingProduct/);
+  assert.match(servicePage, /productSection\(m\[2\],sectionList\)/);
+  const stamped = training.applyFirstAidTrainingHtml(html);
+  assert.match(stamped, new RegExp('<title>' + training.TITLE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '</title>'));
+  assert.match(stamped, /rel="canonical" href="https:\/\/www\.soteriaservices\.net\/first-aid-training"/);
+  assert.match(stamped, /property="og:url" content="https:\/\/www\.soteriaservices\.net\/first-aid-training"/);
+  assert.match(stamped, /property="og:title" content="First Aid and CPR Training in Chatham-Kent, Sarnia, Windsor \| Soteria Services"/);
+  assert.match(stamped, new RegExp('name="description" content="' + training.DESCRIPTION.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"'));
+  assert.match(stamped, /property="og:description" content="[^"]*Lambton County \(Sarnia\)/);
+  assert.match(stamped, /id="in-person-corporate-training"/);
+  assert.match(stamped, /in-person First Aid and CPR training on request for companies and workplaces/);
+  assert.match(stamped, /Lambton County \(Sarnia\), Chatham-Kent \(Chatham\), and Essex County \(Windsor\)/);
+  assert.match(stamped, /Soteria can travel further on request/);
+  assert.match(stamped, /<main id="app">/);
+  assert.doesNotMatch(stamped, /<title>AEDs, First Aid Training/);
+  assert.doesNotMatch(stamped, /rel="canonical" href="https:\/\/www\.soteriaservices\.net\/"/);
+  assert.match(buildSource, /applyFirstAidTrainingHtml/);
+  context.meta('/');
+  assert.equal(context.document.title, HOME_TITLE);
+  assert.equal(elements['link[rel="canonical"]'].attrs.href, 'https://www.soteriaservices.net/');
+
   console.log('SEO routing, canonical, and title checks passed.');
 })().catch((error) => {
   console.error(error);
