@@ -23,6 +23,24 @@ if (fs.existsSync(envPath)) {
 const port = process.env.PORT || 3000;
 const localPreview = process.argv.includes('--local-preview');
 const root = __dirname;
+
+function securityHeaders() {
+  const config = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'));
+  const headers = {};
+  for (const group of config.headers || []) {
+    if (group.source !== '/(.*)') continue;
+    for (const header of group.headers || []) {
+      if (header && header.key) headers[header.key] = String(header.value);
+    }
+  }
+  return headers;
+}
+
+const responseSecurityHeaders = securityHeaders();
+
+function applySecurityHeaders(res) {
+  for (const [key, value] of Object.entries(responseSecurityHeaders)) res.setHeader(key, value);
+}
 const mimeTypes = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -38,6 +56,7 @@ const mimeTypes = {
 };
 
 const server = http.createServer(async (req, res) => {
+  applySecurityHeaders(res);
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const permanentRedirects = {
     '/event-medical-services': '/medical-services',
