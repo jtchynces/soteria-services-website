@@ -13,6 +13,7 @@ const rootFiles = [
   'aed-catalog.js',
   'quote-cart.js',
   'installation-eligibility.js',
+  'glove-shipping-test-override.js',
   'address-complete.js',
   'robots.txt',
   'sitemap.xml'
