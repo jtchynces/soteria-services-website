@@ -82,10 +82,12 @@ function inStock() {
   assert.equal(checkoutGate().ok, false);
 
   use({ VERCEL_ENV: 'production', ENABLE_LIVE_CHECKOUT: 'true', ENABLE_STRIPE_SANDBOX_CHECKOUT: 'true', STRIPE_SECRET_KEY: 'sk_live_local_only', VITE_STRIPE_PUBLISHABLE_KEY: 'pk_live_local_only', STRIPE_WEBHOOK_SECRET: 'whsec_local_only' });
-  const liveReady = pricedProducts().filter((product) => product.inventory_status === 'in_stock' && product.price_verified === true && Number(product.amount) >= 50);
+  const sellableInventory = new Set(['in_stock', 'available', 'availability_unknown']);
+  const opened = (product) => sellableInventory.has(String(product.inventory_status || '')) && product.price_verified === true && Number(product.amount) >= 50 && product.category !== 'Supplier training courses (SOS)' && !/soteria ready/i.test(product.name + ' ' + product.category);
+  const liveReady = pricedProducts().filter(opened);
   assert.ok(liveReady.length > 0);
   assert.ok(liveReady.every((product) => product.mode === 'buy_now' && product.checkout_verified === true && product.checkout_before_tax_confirmation !== true && product.tax_behavior === 'confirm_manually'));
-  const liveQuote = pricedProducts().filter((product) => product.inventory_status !== 'in_stock' || product.price_verified !== true || Number(product.amount) < 50);
+  const liveQuote = pricedProducts().filter((product) => !opened(product));
   assert.ok(liveQuote.length > 0);
   assert.ok(liveQuote.every((product) => product.mode === 'request_quote' && product.checkout_verified !== true));
   const serverProduct = { id: 'a', name: 'AED', mode: 'buy_now', amount: 120000, currency: 'cad', tax_behavior: 'confirm_manually', checkout_verified: true, price_verified: true, fulfillment_verified: true, shipping_verified: true };
