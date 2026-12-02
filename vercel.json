@@ -12,51 +12,51 @@
     },
     {
       "source": "/admin",
-      "destination": "/index.html"
+      "destination": "/index"
     },
     {
       "source": "/admin/products",
-      "destination": "/index.html"
+      "destination": "/index"
     },
     {
       "source": "/admin/content",
-      "destination": "/index.html"
+      "destination": "/index"
     },
     {
       "source": "/admin/settings",
-      "destination": "/index.html"
+      "destination": "/index"
     },
     {
       "source": "/admin/orders",
-      "destination": "/index.html"
+      "destination": "/index"
     },
     {
       "source": "/admin/invite",
-      "destination": "/index.html"
+      "destination": "/index"
     },
     {
       "source": "/admin/(.*)",
-      "destination": "/index.html"
+      "destination": "/index"
     },
     {
       "source": "/products/(.*)",
-      "destination": "/index.html"
+      "destination": "/index"
     },
     {
       "source": "/aed-configurator",
-      "destination": "/index.html"
+      "destination": "/index"
     },
     {
       "source": "/cart",
-      "destination": "/index.html"
+      "destination": "/index"
     },
     {
       "source": "/checkout/(.*)",
-      "destination": "/index.html"
+      "destination": "/index"
     },
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/((?!api/)(?!.*\\.).*)",
+      "destination": "/index"
     }
   ],
   "headers": [

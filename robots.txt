@@ -1,3 +1,6 @@
 User-agent: *
 Allow: /
-Sitemap: https://soteriaservices.net/sitemap.xml
+Disallow: /checkout
+Disallow: /cart
+
+Sitemap: https://www.soteriaservices.net/sitemap.xml
