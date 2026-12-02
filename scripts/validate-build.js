@@ -69,14 +69,25 @@ const rewrites = Array.isArray(vercelConfig.rewrites) ? vercelConfig.rewrites : 
 if (!rewrites.some((rewrite) => rewrite.source === '/api/(.*)' && rewrite.destination === '/api?path=$1')) {
   throw new Error('Vercel API rewrite must route all API paths through api/index.js.');
 }
+const spaShell = (destination) => destination === '/index' || destination === '/';
 const catchesAdminRoute = (route) => rewrites.some((rewrite) =>
-  rewrite.destination === '/index.html' &&
+  spaShell(rewrite.destination) &&
   (rewrite.source === route || rewrite.source === '/admin/(.*)' || rewrite.source === '/admin/:path*')
 );
 for (const route of ['/admin/products', '/admin/settings', '/admin/orders']) {
   if (!catchesAdminRoute(route)) {
     throw new Error(`Vercel rewrite fallback missing for ${route}.`);
   }
+}
+if (rewrites[0]?.source !== '/api/(.*)' || rewrites[0]?.destination !== '/api?path=$1') {
+  throw new Error('The /api rewrite must stay first so the SPA fallback cannot capture /api/*.');
+}
+if (vercelConfig.cleanUrls === true && rewrites.some((rewrite) => String(rewrite.destination || '').endsWith('.html'))) {
+  throw new Error('cleanUrls removes .html from the filesystem, so a rewrite to /index.html returns NOT_FOUND. Use /index.');
+}
+const productRewrite = rewrites.find((rewrite) => rewrite.source === '/products/(.*)');
+if (!productRewrite || !spaShell(productRewrite.destination)) {
+  throw new Error('Direct /products/<id> requests must rewrite to the cleanUrls SPA shell (/index).');
 }
 require('./deploy-assets').assertPlannedAssets(process.cwd());
 const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));

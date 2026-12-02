@@ -2,13 +2,17 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { rootFiles, assertOutputAssets } = require('./deploy-assets');
+const { writeSitemap, publicProductIds, copyProductShells } = require('./generate-sitemap');
 
 const root = process.cwd();
 const dist = path.join(root, 'dist');
 
+async function main() {
 execFileSync(process.execPath, [path.join(root, 'scripts', 'validate-build.js')], {
   stdio: 'inherit'
 });
+
+await writeSitemap(path.join(root, 'sitemap.xml'));
 
 fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(dist, { recursive: true });
@@ -77,5 +81,15 @@ for (const route of appRoutes) {
   fs.copyFileSync(path.join(root, 'index.html'), path.join(target, 'index.html'));
 }
 
+// Directory index shells, same file as /shop. cleanUrls serves /products/<id> from these.
+// Not prerendered product HTML: the browser still renders the product view.
+copyProductShells(dist, path.join(root, 'index.html'), await publicProductIds());
+
 assertOutputAssets(dist);
 console.log('Static site built to dist.');
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});
