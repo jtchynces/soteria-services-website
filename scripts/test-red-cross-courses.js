@@ -111,7 +111,7 @@ const db = { from: () => ({ select: () => ({ order: async () => ({ data: [{ id: 
     productCard: (product) => product.name
   };
   vm.createContext(context);
-  vm.runInContext(fs.readFileSync('catalogue-sections.js', 'utf8') + '\n' + fs.readFileSync('expansion.js', 'utf8') + '\nthis.routes = expansionRoutes;', context);
+  vm.runInContext(fs.readFileSync('catalogue-sections.js', 'utf8') + '\n' + fs.readFileSync('first-aid-training-copy.js', 'utf8') + '\n' + fs.readFileSync('expansion.js', 'utf8') + '\nthis.routes = expansionRoutes;', context);
   const online = context.routes['/online-courses']();
   assert.match(online, /Canadian Red Cross Online Courses/);
   assert.match(online, /offered by Soteria Services as an authorized reseller/);

@@ -61,7 +61,7 @@ const expectedParts = ['DCF-E100', 'DCF-100', 'DCF-E2310PCA', 'DCF-E2310CA', 'A1
   assert.doesNotMatch(home, /Pulse/);
   assert.ok((home.match(/data-product="/g) || []).length <= 12);
 
-  vm.runInContext(fs.readFileSync('expansion.js', 'utf8') + '\nthis.routes = expansionRoutes;', context);
+  vm.runInContext(fs.readFileSync('first-aid-training-copy.js', 'utf8') + '\n' + fs.readFileSync('expansion.js', 'utf8') + '\nthis.routes = expansionRoutes;', context);
   const shop = context.routes['/shop']();
   const equipment = context.routes['/shop-equipment']();
   assert.equal(shop, equipment);

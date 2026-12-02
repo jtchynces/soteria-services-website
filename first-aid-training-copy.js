@@ -1,0 +1,15 @@
+// Shared in-person First Aid and CPR service-area copy.
+// Loaded in the browser before expansion.js and app.js, and required by Node.
+var FirstAidTrainingCopy = {
+  TITLE: 'First Aid and CPR Training in Chatham-Kent, Sarnia, Windsor | Soteria Services',
+  DESCRIPTION: 'Soteria Services offers in-person First Aid and CPR training on request for companies and workplaces in Lambton County (Sarnia), Chatham-Kent (Chatham), and Essex County (Windsor), covering southwestern Ontario across those three counties. Soteria can travel further on request.',
+  OFFERING: 'Soteria Services offers in-person First Aid and CPR training on request for companies and workplaces.',
+  AREA: 'Training is available in Lambton County (Sarnia), Chatham-Kent (Chatham), and Essex County (Windsor), covering southwestern Ontario across those three counties. Soteria can travel further on request.',
+  CARD_HEADING: 'In-person First Aid and CPR training',
+  cardHtml: function (esc) {
+    var encode = esc || function (value) { return String(value == null ? '' : value); };
+    return '<section class="section" id="in-person-corporate-training"><div class="card"><h2>' + encode(FirstAidTrainingCopy.CARD_HEADING) + '</h2><p>' + encode(FirstAidTrainingCopy.OFFERING) + '</p><p>' + encode(FirstAidTrainingCopy.AREA) + '</p></div></section>';
+  }
+};
+
+if (typeof module !== 'undefined') module.exports = FirstAidTrainingCopy;
