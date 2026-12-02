@@ -9,9 +9,11 @@ const expansionSeo = {
   '/shop': ['Shop AEDs and First Aid Equipment | Soteria Services', 'Browse available AEDs, first aid equipment and workplace safety products.'],
   '/shop-equipment': ['Shop AEDs and First Aid Equipment | Soteria Services', 'Browse available AEDs, first aid equipment and workplace safety products.'],
   '/soteria-ready': ['Soteria Ready | Preparedness Service Packages', 'Request a tailored Soteria Ready equipment inspection and preparedness service quote.'],
-  '/online-courses': ['Online Courses | Soteria Services', 'Explore online training inquiries through Soteria Services.'],
-  '/courses': ['First Aid and Workplace Safety Training | Soteria Services', 'Explore first aid, CPR and workplace safety training inquiries for your organization.']
+  '/online-courses': ['Online Courses | Soteria Services', 'Explore online training inquiries through Soteria Services.']
 };
+if (typeof FirstAidTrainingCopy !== 'undefined') {
+  expansionSeo['/courses'] = [FirstAidTrainingCopy.TITLE, FirstAidTrainingCopy.DESCRIPTION];
+}
 
 function expansionPage(title, summary, sections, cta, href) {
   return hero(esc(title), esc(summary), 'Contact Us') + '<section class="section"><div class="grid two">' + sections.map(section => '<article><h2>' + esc(section[0]) + '</h2><p>' + esc(section[1]) + '</p></article>').join('') + '</div><div class="actions"><a class="btn" href="' + href + '" data-link>' + esc(cta) + '</a></div></section>';
@@ -90,7 +92,7 @@ function trainingCatalog() {
     ['Workplace safety', 'Ask about available online and in-person safety courses. Course availability, certification and provider details are confirmed before booking.']
   ], 'Request Corporate Training', '/corporate-training');
   const serviceArea = FirstAidTrainingCopy.cardHtml(esc);
-  return catalog.replace('<section class="section">', serviceArea + '<section class="section"><div class="actions"><a class="btn secondary" href="/first-aid-training" data-link>First Aid and CPR Training</a></div>') + '<section class="section"><h2>Online Courses</h2><p>Explore online course availability and enrollment inquiries.</p><a class="btn secondary" href="/online-courses" data-link>Canadian Red Cross Online Courses</a><h2>Available Training</h2><div class="grid three">' + (courses.length ? courses.map(productCard).join('') : '<p>Contact us for current courses and dates.</p>') + '</div></section>';
+  return catalog.replace('<section class="section">', serviceArea + '<section class="section">') + '<section class="section"><h2>Online Courses</h2><p>Explore online course availability and enrollment inquiries.</p><a class="btn secondary" href="/online-courses" data-link>Canadian Red Cross Online Courses</a><h2>Available Training</h2><div class="grid three">' + (courses.length ? courses.map(productCard).join('') : '<p>Contact us for current courses and dates.</p>') + '</div></section>';
 }
 
 function onlineCourses() {

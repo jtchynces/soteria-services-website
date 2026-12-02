@@ -27,7 +27,9 @@ function locs(xml) {
   assert.equal(vercel.outputDirectory, 'dist');
   assert.deepEqual(vercel.redirects, [
     { source: '/event-medical-services', destination: '/medical-services', permanent: true },
-    { source: '/remote-medical-services', destination: '/medical-services', permanent: true }
+    { source: '/remote-medical-services', destination: '/medical-services', permanent: true },
+    { source: '/first-aid-training', destination: '/courses', permanent: true },
+    { source: '/first-aid-training/', destination: '/courses', permanent: true }
   ]);
   assert.equal(vercel.rewrites[0].source, '/api/(.*)');
   assert.equal(vercel.rewrites[0].destination, '/api?path=$1');
@@ -109,6 +111,7 @@ function locs(xml) {
   assert.ok(urls.includes('https://www.soteriaservices.net/products/sos-zoll-aed-plus'));
   assert.ok(urls.includes('https://www.soteriaservices.net/shop'));
   assert.ok(urls.includes('https://www.soteriaservices.net/courses'));
+  assert.equal(urls.includes('https://www.soteriaservices.net/first-aid-training'), false);
   assert.ok(urls.includes('https://www.soteriaservices.net/soteria-ready'));
   assert.ok(urls.includes('https://www.soteriaservices.net/soteria-pulse'));
   assert.equal(urls.includes('https://www.soteriaservices.net/shop-equipment'), false);
@@ -128,6 +131,7 @@ function locs(xml) {
   assert.doesNotMatch(onDisk, /\/checkout/);
   assert.doesNotMatch(onDisk, /\/cart</);
   assert.doesNotMatch(onDisk, /shop-equipment/);
+  assert.doesNotMatch(onDisk, /<loc>https:\/\/www\.soteriaservices\.net\/first-aid-training<\/loc>/);
   assert.doesNotMatch(onDisk, /https:\/\/soteriaservices\.net\//);
 
   const lines = app.split(/\r?\n/);
@@ -177,13 +181,15 @@ function locs(xml) {
   assert.equal(context.document.title, HOME_TITLE);
 
   const training = require('../lib/first-aid-training-page');
-  context.meta('/first-aid-training');
+  context.meta('/courses');
   assert.equal(context.document.title, training.TITLE);
   assert.equal(elements['meta[name="description"]'].attrs.content, training.DESCRIPTION);
   assert.equal(elements['meta[property="og:title"]'].attrs.content, training.TITLE);
   assert.equal(elements['meta[property="og:description"]'].attrs.content, training.DESCRIPTION);
   assert.equal(elements['meta[property="og:url"]'].attrs.content, training.CANONICAL);
   assert.equal(elements['link[rel="canonical"]'].attrs.href, training.CANONICAL);
+  assert.equal(context.canonicalUrl('/courses'), training.CANONICAL);
+  assert.equal(training.CANONICAL, 'https://www.soteriaservices.net/courses');
   assert.equal(context.canonicalUrl('/first-aid-training'), training.CANONICAL);
   const servicePage = app.slice(app.indexOf('function servicePage('), app.indexOf('function productDetail('));
   assert.match(servicePage, /FirstAidTrainingCopy\.cardHtml\(esc\)/);
@@ -197,7 +203,13 @@ function locs(xml) {
   assert.match(fs.readFileSync('index.html', 'utf8'), /src="\/first-aid-training-copy\.js"/);
   assert.match(fs.readFileSync('index.html', 'utf8'), /href="\/courses" data-link>Training/);
   assert.match(fs.readFileSync('expansion.js', 'utf8'), /FirstAidTrainingCopy\.cardHtml\(esc\)/);
-  assert.match(fs.readFileSync('expansion.js', 'utf8'), /href="\/first-aid-training" data-link>First Aid and CPR Training/);
+  assert.match(fs.readFileSync('expansion.js', 'utf8'), /FirstAidTrainingCopy\.TITLE/);
+  assert.match(fs.readFileSync('expansion.js', 'utf8'), /Request Corporate Training/);
+  assert.match(fs.readFileSync('expansion.js', 'utf8'), /'\/corporate-training'/);
+  assert.doesNotMatch(fs.readFileSync('expansion.js', 'utf8'), /href="\/first-aid-training"/);
+  assert.match(app, /history\.replaceState\(null,'','\/courses'/);
+  assert.match(app, /replace\(\/\^\\\/first-aid-training\/,'\/courses'\)/);
+  assert.doesNotMatch(app, /'\/first-aid-training':\(\)=>servicePage/);
   const pageContext = {
     FirstAidTrainingCopy: training,
     CatalogueSections: {
@@ -228,9 +240,10 @@ function locs(xml) {
     assert.match(pageContext.courses, new RegExp(phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   }
   const cardAt = pageContext.courses.indexOf('id="in-person-corporate-training"');
-  const linkAt = pageContext.courses.indexOf('href="/first-aid-training" data-link>First Aid and CPR Training');
   const listAt = pageContext.courses.indexOf('Available Training');
-  assert.ok(cardAt >= 0 && linkAt > cardAt && listAt > linkAt);
+  assert.ok(cardAt >= 0 && listAt > cardAt);
+  assert.doesNotMatch(pageContext.courses, /href="\/first-aid-training"/);
+  assert.match(pageContext.courses, /href="\/corporate-training" data-link>Request Corporate Training/);
   assert.match(pageContext.courses, /Basic First Aid/);
   assert.match(pageContext.firstAid, /data-filter="First Aid Training"/);
   assert.match(pageContext.firstAid, /Basic First Aid/);
@@ -238,8 +251,9 @@ function locs(xml) {
   assert.equal(serviceAreaCard(training.visibleHtml()), training.cardHtml((value) => String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')));
   const stamped = training.applyFirstAidTrainingHtml(html);
   assert.match(stamped, new RegExp('<title>' + training.TITLE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '</title>'));
-  assert.match(stamped, /rel="canonical" href="https:\/\/www\.soteriaservices\.net\/first-aid-training"/);
-  assert.match(stamped, /property="og:url" content="https:\/\/www\.soteriaservices\.net\/first-aid-training"/);
+  assert.match(stamped, /rel="canonical" href="https:\/\/www\.soteriaservices\.net\/courses"/);
+  assert.match(stamped, /property="og:url" content="https:\/\/www\.soteriaservices\.net\/courses"/);
+  assert.doesNotMatch(stamped, /rel="canonical" href="https:\/\/www\.soteriaservices\.net\/first-aid-training"/);
   assert.match(stamped, /property="og:title" content="First Aid and CPR Training in Chatham-Kent, Sarnia, Windsor \| Soteria Services"/);
   assert.match(stamped, new RegExp('name="description" content="' + training.DESCRIPTION.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"'));
   assert.match(stamped, /property="og:description" content="[^"]*Lambton County \(Sarnia\)/);
@@ -250,7 +264,8 @@ function locs(xml) {
   assert.match(stamped, /<main id="app">/);
   assert.doesNotMatch(stamped, /<title>AEDs, First Aid Training/);
   assert.doesNotMatch(stamped, /rel="canonical" href="https:\/\/www\.soteriaservices\.net\/"/);
-  assert.match(buildSource, /applyFirstAidTrainingHtml/);
+  assert.match(buildSource, /route === 'courses' \? applyFirstAidTrainingHtml/);
+  assert.doesNotMatch(buildSource, /'first-aid-training'/);
   context.meta('/');
   assert.equal(context.document.title, HOME_TITLE);
   assert.equal(elements['link[rel="canonical"]'].attrs.href, 'https://www.soteriaservices.net/');

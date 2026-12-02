@@ -39,8 +39,14 @@ const mimeTypes = {
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-  if (['GET', 'HEAD'].includes(req.method) && ['/event-medical-services', '/remote-medical-services'].includes(url.pathname.replace(/\/$/, ''))) {
-    res.writeHead(308, { Location: '/medical-services' + url.search });
+  const permanentRedirects = {
+    '/event-medical-services': '/medical-services',
+    '/remote-medical-services': '/medical-services',
+    '/first-aid-training': '/courses'
+  };
+  const requestPath = url.pathname.replace(/\/$/, '') || '/';
+  if (['GET', 'HEAD'].includes(req.method) && permanentRedirects[requestPath]) {
+    res.writeHead(308, { Location: permanentRedirects[requestPath] + url.search });
     res.end();
     return;
   }
@@ -81,7 +87,7 @@ const server = http.createServer(async (req, res) => {
 
   const ext = path.extname(filePath).toLowerCase();
   const pathname = url.pathname.replace(/\/+$/, '') || '/';
-  if (ext === '.html' && pathname === '/first-aid-training') {
+  if (ext === '.html' && pathname === '/courses') {
     const html = applyFirstAidTrainingHtml(fs.readFileSync(filePath, 'utf8'));
     res.writeHead(200, { 'Content-Type': mimeTypes['.html'] });
     res.end(html);

@@ -3,7 +3,9 @@
   "trailingSlash": false,
   "redirects": [
     { "source": "/event-medical-services", "destination": "/medical-services", "permanent": true },
-    { "source": "/remote-medical-services", "destination": "/medical-services", "permanent": true }
+    { "source": "/remote-medical-services", "destination": "/medical-services", "permanent": true },
+    { "source": "/first-aid-training", "destination": "/courses", "permanent": true },
+    { "source": "/first-aid-training/", "destination": "/courses", "permanent": true }
   ],
   "rewrites": [
     {
