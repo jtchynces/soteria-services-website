@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const { rootFiles, assertOutputAssets } = require('./deploy-assets');
 
 const root = process.cwd();
 const dist = path.join(root, 'dist');
@@ -12,13 +13,7 @@ execFileSync(process.execPath, [path.join(root, 'scripts', 'validate-build.js')]
 fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(dist, { recursive: true });
 
-const files = [
-  'index.html',
-  'styles.css',
-  'app.js',
-  'robots.txt',
-  'sitemap.xml'
-];
+const files = rootFiles;
 
 for (const file of files) {
   fs.copyFileSync(path.join(root, file), path.join(dist, file));
@@ -44,17 +39,31 @@ const appRoutes = [
   'admin/orders',
   'admin/settings',
   'admin/invite',
+  'admin/supplier',
   'products',
   'checkout/success',
   'checkout/cancel',
   'request-quote',
   'first-aid-training',
+  'corporate-training',
+  'courses',
+  'online-courses',
+  'shop',
+  'shop-equipment',
+  'remote-medical-services',
+  'medical-services',
+  'medical-coverage-request',
+  'emergency-management',
+  'health-safety',
+  'about',
   'aed-sales-programs',
   'aed-configurator',
   'cart',
+  'quote-cart',
   'event-medical-services',
   'mask-fit-testing',
   'soteria-pulse',
+  'soteria-ready',
   'why-soteria',
   'contact',
   'privacy-policy',
@@ -68,4 +77,5 @@ for (const route of appRoutes) {
   fs.copyFileSync(path.join(root, 'index.html'), path.join(target, 'index.html'));
 }
 
+assertOutputAssets(dist);
 console.log('Static site built to dist.');

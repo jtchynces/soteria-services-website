@@ -4,6 +4,11 @@ const required = [
   'index.html',
   'styles.css',
   'app.js',
+  'catalogue-sections.js',
+  'expansion.js',
+  'supplier-admin.js',
+  'aed-catalog.js',
+  'quote-cart.js',
   'server.js',
   'robots.txt',
   'sitemap.xml',
@@ -12,6 +17,9 @@ const required = [
   'assets/favicon.svg',
   'config/aed-configurator.json',
   'lib/products.js',
+  'lib/sos-quote-catalog.js',
+  'lib/sos-first-aid-catalog.js',
+  'lib/supplier-import.js',
   'lib/pulse.js',
   'lib/commerce.js',
   'lib/auth.js',
@@ -24,11 +32,11 @@ const required = [
 for (const file of required) {
   if (!fs.existsSync(file)) throw new Error('Missing required launch file: ' + file);
 }
-for (const file of ['app.js','server.js','lib/products.js','lib/pulse.js','lib/commerce.js','api/index.js','lib/auth.js','lib/content.js']) {
+for (const file of ['app.js','catalogue-sections.js','expansion.js','supplier-admin.js','aed-catalog.js','quote-cart.js','installation-eligibility.js','server.js','lib/products.js','lib/sos-quote-catalog.js','lib/sos-first-aid-catalog.js','lib/pulse.js','lib/commerce.js','lib/installation.js','lib/order-notification.js','lib/order-chat.js','lib/supplier.js','lib/supplier-import.js','api/index.js','lib/auth.js','lib/content.js','lib/red-cross-online-courses.js','lib/catalogue-categories.js','lib/aed-included.js','lib/soteria-training.js','lib/env-flag.js','lib/hst.js','lib/quote-notification.js','lib/checkout-summary.js','lib/canada-post.js','address-complete.js']) {
   new vm.Script(fs.readFileSync(file, 'utf8'), { filename: file });
 }
 const apiSource = fs.readFileSync('api/index.js', 'utf8');
-for (const route of ['/api/auth-config','/api/invite-user','/api/site-settings','/api/content','/api/products','/api/admin/products','/api/admin/products/archive','/api/admin/content','/api/admin/site-settings','/api/admin/orders','/api/create-checkout-session','/api/stripe-webhook','/api/quote-request']) {
+for (const route of ['/api/auth-config','/api/invite-user','/api/site-settings','/api/content','/api/products','/api/admin/products','/api/admin/products/archive','/api/admin/content','/api/admin/site-settings','/api/admin/orders','/api/admin/supplier-import','/api/create-checkout-session','/api/stripe-webhook','/api/quote-request','/api/checkout-session','/api/installation-preview','/api/shipping-rates']) {
   if (!apiSource.includes(route)) throw new Error(`API dispatcher missing route ${route}.`);
 }
 const appSource = fs.readFileSync('app.js', 'utf8');
@@ -70,6 +78,7 @@ for (const route of ['/admin/products', '/admin/settings', '/admin/orders']) {
     throw new Error(`Vercel rewrite fallback missing for ${route}.`);
   }
 }
+require('./deploy-assets').assertPlannedAssets(process.cwd());
 const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
 if (!pkg.dependencies || !pkg.dependencies.stripe) throw new Error('Stripe package dependency is missing');
 if (!pkg.dependencies['@supabase/supabase-js']) throw new Error('Supabase package dependency is missing');

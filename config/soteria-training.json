@@ -1,0 +1,50 @@
+{
+  "currency": "cad",
+  "session_checkout_note": "Pay now, Soteria will contact you to book your session date",
+  "courses": [
+    {
+      "id": "soteria-training-basic-first-aid",
+      "name": "Basic First Aid (formerly Emergency First Aid)",
+      "description": "A first aid course. Formerly called Emergency First Aid.",
+      "amount_cents": 9000
+    },
+    {
+      "id": "soteria-training-intermediate-first-aid",
+      "name": "Intermediate First Aid (formerly Standard First Aid)",
+      "description": "A first aid course. Formerly called Standard First Aid.",
+      "amount_cents": 13000
+    },
+    {
+      "id": "soteria-training-blended-first-aid",
+      "name": "Blended First Aid (for Standard/Intermediate)",
+      "description": "A blended first aid course for Standard or Intermediate first aid.",
+      "contact_for_pricing": true
+    },
+    {
+      "id": "soteria-training-basic-life-support",
+      "name": "Basic Life Support",
+      "description": "A basic life support course.",
+      "contact_for_pricing": true
+    },
+    {
+      "id": "soteria-training-oxygen-and-airways",
+      "name": "Oxygen and Airways",
+      "description": "An oxygen and airways course.",
+      "contact_for_pricing": true
+    },
+    {
+      "id": "soteria-training-first-responder",
+      "name": "First Responder",
+      "description": "A first responder course.",
+      "amount_cents": 57500,
+      "show_hst": true
+    },
+    {
+      "id": "soteria-training-emr",
+      "name": "EMR (Emergency Medical Responder)",
+      "description": "An emergency medical responder course.",
+      "amount_cents": 100000,
+      "show_hst": true
+    }
+  ]
+}
