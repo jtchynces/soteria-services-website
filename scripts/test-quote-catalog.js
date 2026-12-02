@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 
 const source = fs.readFileSync('app.js', 'utf8').split(/\r?\n/);
-const definitions = ['function productImage(', 'function productDescription(', 'function productAction(', 'function productPriceMarkup(', 'function productCard(', 'function productDetail('].map(prefix => {
+const definitions = ['function productImage(', 'function productDescription(', 'function productAction(', 'function productPriceMarkup(', 'function onlineUnknown(', 'function availabilityMarkup(', 'function stockPill(', 'function productCard(', 'function productDetail('].map(prefix => {
   const line = source.find(item => item.startsWith(prefix));
   assert.ok(line, `Missing ${prefix}`);
   return line;

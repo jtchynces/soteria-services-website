@@ -30,7 +30,7 @@ const expected = [
 ];
 
 const source = fs.readFileSync('app.js', 'utf8').split(/\r?\n/);
-const productDetail = source.find((line) => line.startsWith('function productDetail('));
+const productDetail = ['function onlineUnknown(', 'function availabilityMarkup(', 'function stockPill(', 'function productDetail('].map((prefix) => source.find((line) => line.startsWith(prefix))).join('\n');
 const listeners = {};
 const storage = new Map();
 let posted;
