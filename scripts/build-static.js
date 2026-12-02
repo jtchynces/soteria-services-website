@@ -3,6 +3,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const { rootFiles, assertOutputAssets } = require('./deploy-assets');
 const { writeSitemap, publicProductIds, copyProductShells } = require('./generate-sitemap');
+const { applyFirstAidTrainingHtml } = require('../lib/first-aid-training-page');
 
 const root = process.cwd();
 const dist = path.join(root, 'dist');
@@ -75,10 +76,14 @@ const appRoutes = [
   'accessibility-statement'
 ];
 
+const shell = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 for (const route of appRoutes) {
   const target = path.join(dist, route);
   fs.mkdirSync(target, { recursive: true });
-  fs.copyFileSync(path.join(root, 'index.html'), path.join(target, 'index.html'));
+  // cleanUrls serves route/index.html before the SPA rewrite, same as products/<id>/index.html.
+  // This route keeps its own title, canonical, and visible copy instead of the homepage shell.
+  const html = route === 'first-aid-training' ? applyFirstAidTrainingHtml(shell) : shell;
+  fs.writeFileSync(path.join(target, 'index.html'), html);
 }
 
 // Directory index shells, same file as /shop. cleanUrls serves /products/<id> from these.
