@@ -17,6 +17,7 @@
  * Switch rules by editing this file. Checkout reads it on the server.
  */
 
+var ShippingConfig = (function () {
 const fulfilment = {
   install: {
     id: 'install',
@@ -30,7 +31,7 @@ const fulfilment = {
   }
 };
 
-module.exports = {
+return {
   country: 'CA',
   currency: 'cad',
   fulfilment: fulfilment,
@@ -42,7 +43,7 @@ module.exports = {
       customerPays: 'flat_per_order',
       amountCents: fulfilment.ship.shippingCents,
       label: 'Canada shipping (placeholder flat rate)',
-      description: 'PLACEHOLDER, not a final rate. Flat $19.99 CAD per order, which is SOS\'s current starting shipping charge. Shipping and tax are added at checkout. Tax calculation is not configured yet.'
+      description: 'PLACEHOLDER, not a final rate. Flat $19.99 CAD per order, which is SOS\'s current starting shipping charge. Shipping and Ontario HST are included in the cart total and charged at checkout.'
     },
     {
       id: 'example-aed-free-to-customer',
@@ -80,3 +81,5 @@ module.exports = {
     }
   ]
 };
+})();
+if (typeof module !== 'undefined') module.exports = ShippingConfig;

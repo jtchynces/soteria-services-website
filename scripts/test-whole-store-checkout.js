@@ -123,7 +123,7 @@ const { AVAILABILITY_NOTE } = require('../lib/priced-catalogue');
     money: (cents) => '$' + (Number(cents) / 100).toFixed(2)
   };
   vm.createContext(cartContext);
-  vm.runInContext(fs.readFileSync('quote-cart.js', 'utf8') + '\nthis.page = QuoteCart.renderPage();', cartContext);
+  vm.runInContext(['lib/hst.js', 'config/shipping.js', 'lib/shipping.js', 'checkout-totals.js', 'quote-cart.js'].map((file) => fs.readFileSync(file, 'utf8')).join('\n') + '\nthis.page = QuoteCart.renderPage();', cartContext);
   assert.match(cartContext.page, /data-availability-note/);
   assert.match(cartContext.page, /Availability confirmed after order; we'll contact you if there's a delay/);
   assert.doesNotMatch(cartContext.page, /call to order/i);
