@@ -32,7 +32,7 @@ const required = [
 for (const file of required) {
   if (!fs.existsSync(file)) throw new Error('Missing required launch file: ' + file);
 }
-for (const file of ['app.js','catalogue-sections.js','expansion.js','supplier-admin.js','aed-catalog.js','quote-cart.js','installation-eligibility.js','glove-shipping-test-override.js','server.js','lib/products.js','lib/sos-quote-catalog.js','lib/sos-first-aid-catalog.js','lib/pulse.js','lib/commerce.js','lib/installation.js','lib/order-notification.js','lib/order-chat.js','lib/supplier.js','lib/supplier-import.js','api/index.js','lib/auth.js','lib/content.js','lib/first-aid-training-page.js','lib/red-cross-online-courses.js','lib/catalogue-categories.js','lib/aed-included.js','lib/soteria-training.js','lib/env-flag.js','lib/hst.js','lib/quote-notification.js','lib/checkout-summary.js','lib/canada-post.js','address-complete.js']) {
+for (const file of ['app.js','catalogue-sections.js','expansion.js','supplier-admin.js','aed-catalog.js','quote-cart.js','installation-eligibility.js','server.js','lib/products.js','lib/sos-quote-catalog.js','lib/sos-first-aid-catalog.js','lib/pulse.js','lib/commerce.js','lib/installation.js','lib/order-notification.js','lib/order-chat.js','lib/supplier.js','lib/supplier-import.js','api/index.js','lib/auth.js','lib/content.js','lib/first-aid-training-page.js','lib/red-cross-online-courses.js','lib/catalogue-categories.js','lib/aed-included.js','lib/soteria-training.js','lib/env-flag.js','lib/hst.js','lib/quote-notification.js','lib/checkout-summary.js','lib/canada-post.js','address-complete.js']) {
   new vm.Script(fs.readFileSync(file, 'utf8'), { filename: file });
 }
 const apiSource = fs.readFileSync('api/index.js', 'utf8');
