@@ -6,7 +6,10 @@ const { handleAuthApi } = require('./lib/auth');
 const { handleContentApi, publicSettingsHandler, productsHandler } = require('./lib/content');
 const { supplierReviewsHandler } = require('./lib/supplier');
 const { supplierImportHandler } = require('./lib/supplier-import');
-const { applyFirstAidTrainingHtml } = require('./lib/first-aid-training-page');
+const { isPrerenderedPath, prerenderPublicHtml } = require('./lib/prerender');
+const { normalizePathname, isNormalizedSpaPath } = require('./lib/site-routes');
+const { applyProductHtml } = require('./lib/product-page-html');
+const { publicProducts } = require('./scripts/generate-sitemap');
 
 const envPath = path.join(__dirname, '.env');
 if (fs.existsSync(envPath)) {
@@ -55,6 +58,15 @@ const mimeTypes = {
   '.xml': 'application/xml; charset=utf-8'
 };
 
+let publishedProducts;
+async function publishedProduct(id) {
+  if (!publishedProducts) {
+    publishedProducts = new Map();
+    for (const product of await publicProducts()) publishedProducts.set(product.id, product);
+  }
+  return publishedProducts.get(id) || null;
+}
+
 const server = http.createServer(async (req, res) => {
   applySecurityHeaders(res);
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
@@ -88,7 +100,10 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  const safeUrl = decodeURIComponent(url.pathname).replace(/^\/+/, '');
+  const pathname = normalizePathname(url.pathname);
+  if (!pathname) return serveNotFound(res);
+
+  const safeUrl = pathname === '/' ? '' : pathname.replace(/^\/+/, '');
   const publicFiles = new Set(['index.html', 'app.js', 'featured.js', 'catalogue-sections.js', 'first-aid-training-copy.js', 'expansion.js', 'supplier-admin.js', 'aed-sheet.js', 'aed-catalog.js', 'quote-cart.js', 'installation-eligibility.js', 'address-complete.js', 'checkout-totals.js', 'lib/hst.js', 'lib/shipping.js', 'styles.css', 'robots.txt', 'sitemap.xml']);
   const allowedAsset = /^(assets|config)\/[a-zA-Z0-9_./-]+$/.test(safeUrl) && !safeUrl.split('/').includes('..');
   if (safeUrl && !publicFiles.has(safeUrl) && !allowedAsset && path.extname(safeUrl)) {
@@ -96,25 +111,60 @@ const server = http.createServer(async (req, res) => {
     res.end('Forbidden');
     return;
   }
-  let filePath = publicFiles.has(safeUrl) || allowedAsset ? path.join(root, safeUrl) : path.join(root, 'index.html');
-  if (!filePath.startsWith(root + path.sep)) { res.writeHead(403); res.end('Forbidden'); return; }
 
-  if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
-    if (allowedAsset) { res.writeHead(404); res.end('Not found'); return; }
-    filePath = path.join(root, 'index.html');
+  if (publicFiles.has(safeUrl) || allowedAsset) {
+    const filePath = path.join(root, safeUrl);
+    if (!filePath.startsWith(root + path.sep)) { res.writeHead(403); res.end('Forbidden'); return; }
+    if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Not found');
+      return;
+    }
+    const ext = path.extname(filePath).toLowerCase();
+    res.writeHead(200, { 'Content-Type': mimeTypes[ext] || 'application/octet-stream' });
+    fs.createReadStream(filePath).pipe(res);
+    return;
   }
 
-  const ext = path.extname(filePath).toLowerCase();
-  const pathname = url.pathname.replace(/\/+$/, '') || '/';
-  if (ext === '.html' && pathname === '/courses') {
-    const html = applyFirstAidTrainingHtml(fs.readFileSync(filePath, 'utf8'));
+  if (isNormalizedSpaPath(pathname)) {
+    await serveSpaShell(res, pathname);
+    return;
+  }
+  return serveNotFound(res);
+});
+
+async function serveSpaShell(res, pathname) {
+  const filePath = path.join(root, 'index.html');
+  const shell = fs.readFileSync(filePath, 'utf8');
+  if (isPrerenderedPath(pathname)) {
+    const html = await prerenderPublicHtml(shell, pathname);
     res.writeHead(200, { 'Content-Type': mimeTypes['.html'] });
     res.end(html);
     return;
   }
-  res.writeHead(200, { 'Content-Type': mimeTypes[ext] || 'application/octet-stream' });
+  const productMatch = /^\/products\/([^/]+)$/.exec(pathname);
+  if (productMatch) {
+    const product = await publishedProduct(productMatch[1]);
+    if (product) {
+      const html = applyProductHtml(fs.readFileSync(filePath, 'utf8'), product);
+      res.writeHead(200, { 'Content-Type': mimeTypes['.html'] });
+      res.end(html);
+      return;
+    }
+  }
+  res.writeHead(200, { 'Content-Type': mimeTypes['.html'] });
   fs.createReadStream(filePath).pipe(res);
-});
+}
+
+function serveNotFound(res) {
+  const filePath = path.join(root, '404.html');
+  res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+  if (!fs.existsSync(filePath)) {
+    res.end('Not found');
+    return;
+  }
+  fs.createReadStream(filePath).pipe(res);
+}
 
 server.listen(port, localPreview ? '127.0.0.1' : undefined, () => {
   console.log(`Soteria Services site running at http://localhost:${port}${localPreview ? ' (local preview)' : ''}`);

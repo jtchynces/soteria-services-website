@@ -8,6 +8,7 @@ const { resolveFulfilment } = require('../lib/installation');
 const shipping = require('../config/shipping');
 
 const flat = shipping.fulfilment.ship.shippingCents;
+const small = shipping.fulfilment.ship.smallOrderCents;
 const runtime = ['lib/hst.js', 'config/shipping.js', 'lib/shipping.js', 'checkout-totals.js', 'quote-cart.js'].map((file) => fs.readFileSync(file, 'utf8')).join('\n');
 
 function verified(extra) {
@@ -132,11 +133,13 @@ function boot(catalog) {
   const one = Object.assign({}, supply, { quantity: 1 });
   const gloveCharge = await stripeBreakdown([one], { fulfilment: 'ship', postal: '' });
   assert.equal(flat, 1999);
+  assert.equal(small, 599);
   assert.equal(gloveCharge.itemSubtotal, 50);
-  assert.equal(gloveCharge.shippingCents, flat);
+  assert.equal(gloveCharge.shippingCents, small);
   assert.equal(gloveCharge.itemTax, 7);
-  assert.equal(gloveCharge.shippingTax, 260);
-  assert.equal(gloveCharge.total, 2316);
+  assert.equal(gloveCharge.shippingTax, Hst.on(small));
+  assert.equal(gloveCharge.shippingTax, 78);
+  assert.equal(gloveCharge.total, 734);
 
   const gloveCart = boot([supply]);
   gloveCart.cart.add([{ productId: supply.id, quantity: 1 }]);
@@ -147,35 +150,37 @@ function boot(catalog) {
   assert.match(glovePage, />Total</);
   assertBreakdown(glovePage, gloveCharge);
   assert.match(glovePage, /\$0\.50/);
-  assert.match(glovePage, /\$19\.99/);
+  assert.match(glovePage, /\$5\.99/);
   assert.match(glovePage, /\$0\.07/);
-  assert.match(glovePage, /\$2\.60/);
-  assert.match(glovePage, /\$23\.16/);
+  assert.match(glovePage, /\$0\.78/);
+  assert.match(glovePage, /\$7\.34/);
+  assert.match(glovePage, /data-shipping-note>Orders under \$20 ship at the \$5\.99 small-parcel rate\./);
+  assert.doesNotMatch(glovePage, /\$19\.99/);
 
   gloveCart.listeners.change[0]({ target: { matches: (selector) => selector === '[data-quote-quantity]', dataset: { quoteQuantity: '0' }, value: '3' } });
   assert.equal(gloveCart.cart.read().items[0].quantity, 3);
   const triple = await stripeBreakdown([Object.assign({}, supply, { quantity: 3 })], { fulfilment: 'ship' });
   assert.equal(triple.itemSubtotal, 150);
-  assert.equal(triple.shippingCents, flat);
+  assert.equal(triple.shippingCents, small);
   assert.equal(triple.itemTax, Hst.on(150));
   assertBreakdown(gloveCart.cart.renderPage(), triple);
   assertBreakdown(gloveCart.elements['cart-checkout-summary'].innerHTML, triple);
 
   const gloveChargeOnly = await stripeBreakdown([Object.assign({}, gloves, { quantity: 1 })], { fulfilment: 'ship', postal: 'N7M5J5' });
   assert.equal(gloveChargeOnly.itemSubtotal, 50);
-  assert.equal(gloveChargeOnly.shippingCents, flat);
+  assert.equal(gloveChargeOnly.shippingCents, small);
   assert.equal(gloveChargeOnly.itemTax, 7);
-  assert.equal(gloveChargeOnly.shippingTax, 260);
-  assert.equal(gloveChargeOnly.total, 2316);
+  assert.equal(gloveChargeOnly.shippingTax, 78);
+  assert.equal(gloveChargeOnly.total, 734);
   const onlyGloves = boot([gloves]);
   onlyGloves.cart.add([{ productId: gloves.id, quantity: 1 }]);
   const gloveOnlyPage = onlyGloves.cart.renderPage();
   assert.match(gloveOnlyPage, /Pair Cotton Knit Gloves w\/Dots/);
   assert.match(gloveOnlyPage, /\$0\.50/);
-  assert.match(gloveOnlyPage, /\$19\.99/);
+  assert.match(gloveOnlyPage, /\$5\.99/);
   assert.match(gloveOnlyPage, /\$0\.07/);
-  assert.match(gloveOnlyPage, /\$2\.60/);
-  assert.match(gloveOnlyPage, /\$23\.16/);
+  assert.match(gloveOnlyPage, /\$0\.78/);
+  assert.match(gloveOnlyPage, /\$7\.34/);
   assertBreakdown(gloveOnlyPage, gloveChargeOnly);
 
   const courseCharge = await stripeBreakdown([Object.assign({}, course, { quantity: 2 })], { fulfilment: 'ship', postal: 'N6A 1A1' });
@@ -237,6 +242,7 @@ function boot(catalog) {
   assert.equal(cents(plainPage, 'subtotal'), 10000);
   assert.equal(cents(plainPage, 'shipping'), flat);
   assert.equal(cents(plainPage, 'total'), plainCharge.total);
+  assert.match(plainPage, /data-shipping-note>Orders of \$20 or more ship at the standard \$19\.99 rate\. Items without weights use this rate\./);
   assert.doesNotMatch(plainPage, /data-summary="item-hst"|data-summary="shipping-hst"/);
 
   const commerce = fs.readFileSync('lib/commerce.js', 'utf8');

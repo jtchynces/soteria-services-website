@@ -37,7 +37,7 @@
       "destination": "/index"
     },
     {
-      "source": "/admin/(.*)",
+      "source": "/admin/supplier",
       "destination": "/index"
     },
     {
@@ -53,11 +53,15 @@
       "destination": "/index"
     },
     {
-      "source": "/checkout/(.*)",
+      "source": "/quote-cart",
       "destination": "/index"
     },
     {
-      "source": "/((?!api/)(?!.*\\.).*)",
+      "source": "/checkout/success",
+      "destination": "/index"
+    },
+    {
+      "source": "/checkout/cancel",
       "destination": "/index"
     }
   ],
