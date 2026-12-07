@@ -133,6 +133,7 @@ async function writeSitemap(file, lastmod) {
 
 function copyProductShells(distDir, indexFile, products) {
   const { applyProductHtml } = require('../lib/product-page-html');
+  const TrustStrip = require('../config/trust-strip');
   const shell = fs.readFileSync(indexFile, 'utf8');
   for (const entry of products) {
     const product = entry && typeof entry === 'object' ? entry : { id: entry, name: entry, description: '' };
@@ -140,7 +141,8 @@ function copyProductShells(distDir, indexFile, products) {
     if (!safe) continue;
     const target = path.join(distDir, 'products', safe);
     fs.mkdirSync(target, { recursive: true });
-    fs.writeFileSync(path.join(target, 'index.html'), applyProductHtml(shell, { ...product, id: safe }));
+    const stamped = applyProductHtml(shell, { ...product, id: safe });
+    fs.writeFileSync(path.join(target, 'index.html'), TrustStrip.injectIntoMain(stamped, TrustStrip.html()));
   }
 }
 
