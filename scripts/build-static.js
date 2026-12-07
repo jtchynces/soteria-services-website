@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { rootFiles, assertOutputAssets } = require('./deploy-assets');
-const { writeSitemap, publicProductIds, copyProductShells } = require('./generate-sitemap');
+const { writeSitemap, publicProducts, copyProductShells } = require('./generate-sitemap');
 const { applyFirstAidTrainingHtml } = require('../lib/first-aid-training-page');
 
 const root = process.cwd();
@@ -87,9 +87,10 @@ for (const route of appRoutes) {
   fs.writeFileSync(path.join(target, 'index.html'), html);
 }
 
-// Directory index shells, same file as /shop. cleanUrls serves /products/<id> from these.
-// Not prerendered product HTML: the browser still renders the product view.
-copyProductShells(dist, path.join(root, 'index.html'), await publicProductIds());
+// cleanUrls serves /products/<id> from these shells. Each file has that product's title,
+// description, and canonical URL so the first HTML response is not the homepage shell.
+const products = await publicProducts();
+copyProductShells(dist, path.join(root, 'index.html'), products);
 
 assertOutputAssets(dist);
 console.log('Static site built to dist.');

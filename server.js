@@ -7,6 +7,8 @@ const { handleContentApi, publicSettingsHandler, productsHandler } = require('./
 const { supplierReviewsHandler } = require('./lib/supplier');
 const { supplierImportHandler } = require('./lib/supplier-import');
 const { applyFirstAidTrainingHtml } = require('./lib/first-aid-training-page');
+const { applyProductHtml } = require('./lib/product-page-html');
+const { publicProducts } = require('./scripts/generate-sitemap');
 
 const envPath = path.join(__dirname, '.env');
 if (fs.existsSync(envPath)) {
@@ -54,6 +56,15 @@ const mimeTypes = {
   '.txt': 'text/plain; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8'
 };
+
+let publishedProducts;
+async function publishedProduct(id) {
+  if (!publishedProducts) {
+    publishedProducts = new Map();
+    for (const product of await publicProducts()) publishedProducts.set(product.id, product);
+  }
+  return publishedProducts.get(id) || null;
+}
 
 const server = http.createServer(async (req, res) => {
   applySecurityHeaders(res);
@@ -111,6 +122,16 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': mimeTypes['.html'] });
     res.end(html);
     return;
+  }
+  const productMatch = ext === '.html' && /^\/products\/([^/]+)$/.exec(pathname);
+  if (productMatch) {
+    const product = await publishedProduct(decodeURIComponent(productMatch[1]));
+    if (product) {
+      const html = applyProductHtml(fs.readFileSync(filePath, 'utf8'), product);
+      res.writeHead(200, { 'Content-Type': mimeTypes['.html'] });
+      res.end(html);
+      return;
+    }
   }
   res.writeHead(200, { 'Content-Type': mimeTypes[ext] || 'application/octet-stream' });
   fs.createReadStream(filePath).pipe(res);
