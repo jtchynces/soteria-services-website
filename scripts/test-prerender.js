@@ -114,7 +114,7 @@ function jsonLd(html) {
       '/corporate-training': 'id="business-inquiry"',
       '/online-courses': 'Canadian Red Cross Online Courses',
       '/about': 'Established in 2017',
-      '/contact': 'mailto:info@soteriaservices.net',
+      '/contact': 'mailto:josh@soteriaservices.net',
       '/aed-configurator': 'id="aed-configurator-form"',
       '/aed-sales-programs': 'AED Sales Ontario',
       '/emergency-management': 'authorization',
