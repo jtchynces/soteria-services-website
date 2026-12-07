@@ -18,6 +18,7 @@ const rootFiles = [
   'checkout-totals.js',
   'lib/hst.js',
   'lib/shipping.js',
+  'lib/structured-data.js',
   'robots.txt',
   'sitemap.xml',
   '404.html'
