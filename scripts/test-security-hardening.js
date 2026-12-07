@@ -46,7 +46,7 @@ assert.match(migration, /drop policy if exists "Public can submit quote requests
 assert.match(migration, /drop policy if exists marketing_quote_requests_public_insert on public\.quote_requests;/i);
 assert.doesNotMatch(migration, /create policy/i);
 const numbered = fs.readdirSync('supabase/migrations').filter((name) => /^\d+_/.test(name)).sort();
-assert.equal(numbered[numbered.length - 1], '013_first_aid_quote_only_courses.sql');
+assert.equal(numbered[numbered.length - 1], '014_order_idempotency.sql');
 const quoteOnlyCourses = fs.readFileSync('supabase/migrations/013_first_aid_quote_only_courses.sql', 'utf8');
 assert.match(quoteOnlyCourses, /mode = 'request_quote'/);
 assert.doesNotMatch(quoteOnlyCourses, /create policy|grant |amount\s*=/i);
