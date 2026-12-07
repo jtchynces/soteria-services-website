@@ -6,7 +6,7 @@ const { handleAuthApi } = require('./lib/auth');
 const { handleContentApi, publicSettingsHandler, productsHandler } = require('./lib/content');
 const { supplierReviewsHandler } = require('./lib/supplier');
 const { supplierImportHandler } = require('./lib/supplier-import');
-const { applyFirstAidTrainingHtml } = require('./lib/first-aid-training-page');
+const { isPrerenderedPath, prerenderPublicHtml } = require('./lib/prerender');
 
 const envPath = path.join(__dirname, '.env');
 if (fs.existsSync(envPath)) {
@@ -106,8 +106,8 @@ const server = http.createServer(async (req, res) => {
 
   const ext = path.extname(filePath).toLowerCase();
   const pathname = url.pathname.replace(/\/+$/, '') || '/';
-  if (ext === '.html' && pathname === '/courses') {
-    const html = applyFirstAidTrainingHtml(fs.readFileSync(filePath, 'utf8'));
+  if (ext === '.html' && isPrerenderedPath(pathname)) {
+    const html = await prerenderPublicHtml(fs.readFileSync(filePath, 'utf8'), pathname);
     res.writeHead(200, { 'Content-Type': mimeTypes['.html'] });
     res.end(html);
     return;

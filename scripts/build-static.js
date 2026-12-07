@@ -4,6 +4,7 @@ const { execFileSync } = require('child_process');
 const { rootFiles, assertOutputAssets } = require('./deploy-assets');
 const { writeSitemap, publicProductIds, copyProductShells } = require('./generate-sitemap');
 const { applyFirstAidTrainingHtml } = require('../lib/first-aid-training-page');
+const { prerenderPublicHtml } = require('../lib/prerender');
 
 const root = process.cwd();
 const dist = path.join(root, 'dist');
@@ -83,9 +84,12 @@ for (const route of appRoutes) {
   fs.mkdirSync(target, { recursive: true });
   // cleanUrls serves route/index.html before the SPA rewrite, same as products/<id>/index.html.
   // /courses keeps the First Aid and CPR title, canonical, and visible service-area card.
-  const html = route === 'courses' ? applyFirstAidTrainingHtml(shell) : shell;
+  const prepared = route === 'courses' ? applyFirstAidTrainingHtml(shell) : shell;
+  const html = await prerenderPublicHtml(prepared, '/' + route);
   fs.writeFileSync(path.join(target, 'index.html'), html);
 }
+
+fs.writeFileSync(path.join(dist, 'index.html'), await prerenderPublicHtml(shell, '/'));
 
 // Directory index shells, same file as /shop. cleanUrls serves /products/<id> from these.
 // Not prerendered product HTML: the browser still renders the product view.
