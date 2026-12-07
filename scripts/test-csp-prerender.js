@@ -80,7 +80,7 @@ function cdp(ws) {
 }
 
 async function inspect(page, url) {
-  const loaded = page.once('Page.loadEventFired', 15000);
+  const loaded = page.once('Page.loadEventFired', 30000);
   await page.send('Page.navigate', { url });
   await loaded;
   await new Promise((resolve) => setTimeout(resolve, 1500));

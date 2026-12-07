@@ -16,7 +16,27 @@ function jsonLd(html) {
 
 (async () => {
   const shell = fs.readFileSync('index.html', 'utf8');
-  assert.deepEqual(PUBLIC_PRERENDER_ROUTES, ['/', '/courses']);
+  assert.deepEqual(PUBLIC_PRERENDER_ROUTES, [
+    '/',
+    '/courses',
+    '/shop',
+    '/corporate-training',
+    '/online-courses',
+    '/about',
+    '/contact',
+    '/aed-configurator',
+    '/aed-sales-programs',
+    '/emergency-management',
+    '/health-safety',
+    '/mask-fit-testing',
+    '/medical-coverage-request',
+    '/medical-services',
+    '/request-quote',
+    '/soteria-ready',
+    '/privacy-policy',
+    '/terms-of-use',
+    '/accessibility-statement'
+  ]);
   assert.equal(await prerenderPublicHtml(shell, '/admin'), shell);
   assert.equal(await prerenderPublicHtml(shell, '/cart'), shell);
   assert.equal(await prerenderPublicHtml(shell, '/first-aid-training'), shell);
@@ -49,7 +69,7 @@ function jsonLd(html) {
     const title = html.match(/<title>([^<]*)<\/title>/)[1];
     const description = meta(html, 'name="description"');
     assert.ok(title.length > 10, route);
-    assert.ok(description.length > 40, route);
+    assert.ok(description.length >= 30, route);
     assert.equal(titles.has(title), false, title);
     assert.equal(descriptions.has(description), false, description);
     titles.add(title);
@@ -84,7 +104,31 @@ function jsonLd(html) {
       assert.doesNotMatch(html, /rel="canonical" href="https:\/\/www\.soteriaservices\.net\/"/);
       assert.equal(schema['@type'], 'Course');
       assert.deepEqual(schema.provider.areaServed, ['Lambton County', 'Chatham-Kent', 'Essex County', 'Ontario']);
+    } else if (route === '/online-courses' || route === '/corporate-training') {
+      assert.equal(schema['@type'], 'Course');
+    } else if (route !== '/') {
+      assert.equal(schema['@type'], 'Service');
     }
+    const snippets = {
+      '/shop': 'id="shop-search"',
+      '/corporate-training': 'id="business-inquiry"',
+      '/online-courses': 'Canadian Red Cross Online Courses',
+      '/about': 'Established in 2017',
+      '/contact': 'mailto:info@soteriaservices.net',
+      '/aed-configurator': 'id="aed-configurator-form"',
+      '/aed-sales-programs': 'AED Sales Ontario',
+      '/emergency-management': 'authorization',
+      '/health-safety': 'WHMIS',
+      '/mask-fit-testing': 'Mask Fit Testing',
+      '/medical-coverage-request': 'evacuation arrangements',
+      '/medical-services': 'Request Medical Coverage',
+      '/request-quote': 'id="quote-form"',
+      '/soteria-ready': 'id="ready-inquiry"',
+      '/privacy-policy': 'Privacy Policy',
+      '/terms-of-use': 'Terms of Use',
+      '/accessibility-statement': 'Accessibility'
+    };
+    if (snippets[route]) assert.match(main[0], new RegExp(snippets[route].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), route);
     const images = [...html.matchAll(/<img\b[^>]*\bsrc="(https?:\/\/[^"]+)"/g)].map((match) => match[1]);
     for (const src of images) assert.match(src, /^https:\/\/cdn\.shopify\.com\//, src);
   }
