@@ -8,6 +8,8 @@ const { supplierReviewsHandler } = require('./lib/supplier');
 const { supplierImportHandler } = require('./lib/supplier-import');
 const { applyFirstAidTrainingHtml } = require('./lib/first-aid-training-page');
 const { normalizePathname, isNormalizedSpaPath } = require('./lib/site-routes');
+const { applyProductHtml } = require('./lib/product-page-html');
+const { publicProducts } = require('./scripts/generate-sitemap');
 
 const envPath = path.join(__dirname, '.env');
 if (fs.existsSync(envPath)) {
@@ -55,6 +57,15 @@ const mimeTypes = {
   '.txt': 'text/plain; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8'
 };
+
+let publishedProducts;
+async function publishedProduct(id) {
+  if (!publishedProducts) {
+    publishedProducts = new Map();
+    for (const product of await publicProducts()) publishedProducts.set(product.id, product);
+  }
+  return publishedProducts.get(id) || null;
+}
 
 const server = http.createServer(async (req, res) => {
   applySecurityHeaders(res);
@@ -115,17 +126,30 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  if (isNormalizedSpaPath(pathname)) return serveSpaShell(res, pathname);
+  if (isNormalizedSpaPath(pathname)) {
+    await serveSpaShell(res, pathname);
+    return;
+  }
   return serveNotFound(res);
 });
 
-function serveSpaShell(res, pathname) {
+async function serveSpaShell(res, pathname) {
   const filePath = path.join(root, 'index.html');
   if (pathname === '/courses') {
     const html = applyFirstAidTrainingHtml(fs.readFileSync(filePath, 'utf8'));
     res.writeHead(200, { 'Content-Type': mimeTypes['.html'] });
     res.end(html);
     return;
+  }
+  const productMatch = /^\/products\/([^/]+)$/.exec(pathname);
+  if (productMatch) {
+    const product = await publishedProduct(productMatch[1]);
+    if (product) {
+      const html = applyProductHtml(fs.readFileSync(filePath, 'utf8'), product);
+      res.writeHead(200, { 'Content-Type': mimeTypes['.html'] });
+      res.end(html);
+      return;
+    }
   }
   res.writeHead(200, { 'Content-Type': mimeTypes['.html'] });
   fs.createReadStream(filePath).pipe(res);

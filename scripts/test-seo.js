@@ -3,7 +3,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const vm = require('node:vm');
-const { PUBLIC_PAGES, buildSitemapXml, publicProductIds, copyProductShells, SITE } = require('./generate-sitemap');
+const { PUBLIC_PAGES, buildSitemapXml, publicProductIds, publicProducts, copyProductShells, SITE } = require('./generate-sitemap');
+const { applyProductHtml, productTitle, productMetaDescription, productCanonical } = require('../lib/product-page-html');
 
 const HOME_TITLE = 'AEDs, First Aid Training & Safety Services in Ontario | Soteria Services';
 const OLD_TITLE = 'Stripe Checkout for Training, AEDs & Safety Services';
@@ -67,10 +68,27 @@ function locs(xml) {
     fs.mkdirSync(path.join(shellRoot, route));
     fs.copyFileSync(path.join(shellRoot, 'index.html'), path.join(shellRoot, route, 'index.html'));
   }
-  copyProductShells(shellRoot, path.join(shellRoot, 'index.html'), ['sos-zoll-aed-plus']);
+  const shellProduct = { id: 'sos-zoll-aed-plus', name: 'ZOLL AED Plus', description: 'An AED from ZOLL. Contact Soteria for a quotation and configuration details.' };
+  copyProductShells(shellRoot, path.join(shellRoot, 'index.html'), [shellProduct, 'not a safe id']);
   const productFile = cleanUrlFile(shellRoot, '/products/sos-zoll-aed-plus');
   assert.ok(productFile, 'direct /products/<id> must resolve to an HTML file');
-  assert.equal(fs.readFileSync(productFile, 'utf8'), fs.readFileSync(path.join(shellRoot, 'index.html'), 'utf8'));
+  const productHtml = fs.readFileSync(productFile, 'utf8');
+  assert.notEqual(productHtml, fs.readFileSync(path.join(shellRoot, 'index.html'), 'utf8'));
+  assert.match(productHtml, /<title>ZOLL AED Plus \| Soteria Services<\/title>/);
+  assert.match(productHtml, /name="description" content="An AED from ZOLL\. Contact Soteria for a quotation and configuration details\."/);
+  assert.match(productHtml, /rel="canonical" href="https:\/\/www\.soteriaservices\.net\/products\/sos-zoll-aed-plus"/);
+  assert.match(productHtml, /property="og:url" content="https:\/\/www\.soteriaservices\.net\/products\/sos-zoll-aed-plus"/);
+  assert.match(productHtml, /property="og:title" content="ZOLL AED Plus \| Soteria Services"/);
+  assert.doesNotMatch(productHtml, /<title>AEDs, First Aid Training/);
+  assert.doesNotMatch(productHtml, /rel="canonical" href="https:\/\/www\.soteriaservices\.net\/"/);
+  const ampersand = applyProductHtml(fs.readFileSync(path.join(shellRoot, 'index.html'), 'utf8'), { id: 'kit&pack', name: 'Kit & Pack', description: 'A "quoted" kit <sample>.' });
+  assert.match(ampersand, /<title>Kit &amp; Pack \| Soteria Services<\/title>/);
+  assert.match(ampersand, /content="A &quot;quoted&quot; kit &lt;sample>."/);
+  assert.equal(productTitle(shellProduct), 'ZOLL AED Plus | Soteria Services');
+  assert.equal(productCanonical('sos-zoll-aed-plus'), 'https://www.soteriaservices.net/products/sos-zoll-aed-plus');
+  const longDescription = 'Word '.repeat(50).trim();
+  assert.equal(productMetaDescription({ name: 'Long', description: longDescription }).length <= 160, true);
+  assert.match(productMetaDescription({ name: 'Long', description: longDescription }), /…$/);
   assert.equal(path.basename(cleanUrlFile(shellRoot, '/app.js')), 'app.js');
   for (const route of ['/shop', '/courses', '/soteria-ready', '/soteria-pulse']) {
     assert.ok(cleanUrlFile(shellRoot, route));
@@ -96,8 +114,56 @@ function locs(xml) {
   assert.match(robots, /^Sitemap: https:\/\/www\.soteriaservices\.net\/sitemap\.xml$/m);
   assert.doesNotMatch(robots, /https:\/\/soteriaservices\.net\//);
 
-  const ids = await publicProductIds();
+  delete process.env.SUPABASE_URL;
+  delete process.env.VITE_SUPABASE_URL;
+  delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+  delete process.env.SUPABASE_ANON_KEY;
+  delete process.env.VITE_SUPABASE_ANON_KEY;
+  const catalogue = await publicProducts();
+  const ids = catalogue.map((product) => product.id);
+  assert.deepEqual(ids, await publicProductIds());
   assert.ok(ids.includes('sos-zoll-aed-plus'));
+  const zoll = catalogue.find((product) => product.id === 'sos-zoll-aed-plus');
+  assert.equal(zoll.name, 'ZOLL AED Plus');
+  assert.match(zoll.description, /An AED from ZOLL/);
+  const removedIds = [
+    'soteria-training-basic-first-aid',
+    'soteria-training-basic-life-support',
+    'soteria-training-blended-first-aid',
+    'soteria-training-intermediate-first-aid',
+    'sos-web-ert',
+    'sos-web-whmis',
+    'sos-web-sfarec',
+    'sos-web-on-line',
+    'sos-web-fr',
+    'sos-web-fire',
+    'sos-web-emr',
+    'sos-web-efa',
+    'sos-web-cpr',
+    'sos-web-280-sv-s21bls'
+  ];
+  const addedIds = [
+    'sos-prestan-adult-2000',
+    'sos-prestan-trainer-pads',
+    'sos-prestan-replacement-faces',
+    'sos-prestan-infant-lungs',
+    'sos-prestan-adult-lungs',
+    'sos-prestan-ultratrainer-four',
+    'sos-prestan-family-pack',
+    'sos-prestan-infant-2000',
+    'sos-prestan-child-monitor',
+    'sos-prestan-adult-2000-four',
+    'athletic-standard-utility-box-plastic-medium',
+    'trauma-crisis-standard-nylon-small',
+    'basic-life-support',
+    'blended-intermediate-standard-first-aid',
+    'basic-emergency-first-aid',
+    'intermediate-standard-first-aid-cpr'
+  ];
+  const keptTraining = ['soteria-training-oxygen-and-airways', 'soteria-training-first-responder', 'soteria-training-emr'];
+  for (const id of removedIds) assert.equal(ids.includes(id), false, id);
+  for (const id of addedIds) assert.ok(ids.includes(id), id);
+  for (const id of keptTraining) assert.ok(ids.includes(id), id);
   const xml = buildSitemapXml(ids, '2026-12-02');
   assert.match(xml, /^<\?xml version="1\.0" encoding="UTF-8"\?>/);
   assert.match(xml, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
@@ -128,16 +194,22 @@ function locs(xml) {
   assert.doesNotMatch(blocked, /secret/);
 
   const onDisk = fs.readFileSync('sitemap.xml', 'utf8');
+  const onDiskLocs = locs(onDisk);
   assert.match(onDisk, /<loc>https:\/\/www\.soteriaservices\.net\/products\/sos-zoll-aed-plus<\/loc><lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
   assert.doesNotMatch(onDisk, /\/checkout/);
   assert.doesNotMatch(onDisk, /\/cart</);
   assert.doesNotMatch(onDisk, /shop-equipment/);
   assert.doesNotMatch(onDisk, /<loc>https:\/\/www\.soteriaservices\.net\/first-aid-training<\/loc>/);
   assert.doesNotMatch(onDisk, /https:\/\/soteriaservices\.net\//);
+  assert.equal(onDiskLocs.length, urls.length);
+  for (const id of removedIds) assert.equal(onDiskLocs.includes(SITE + '/products/' + id), false, id);
+  for (const id of addedIds) assert.ok(onDiskLocs.includes(SITE + '/products/' + id), id);
 
   const lines = app.split(/\r?\n/);
   const seoLine = lines.find((line) => line.startsWith('const seo='));
   const metaLine = lines.find((line) => line.startsWith('function meta('));
+  const productSeoLine = lines.find((line) => line.startsWith('function productSeo('));
+  assert.ok(productSeoLine);
   const canonicalLines = lines.filter((line) => line.startsWith('function canonical')).join('\n');
   const elements = {};
   function element() {
@@ -155,6 +227,7 @@ function locs(xml) {
     },
     absoluteUrl: (value) => value || '',
     brandLogo: () => '/assets/soteria-logo.svg',
+    products: () => [{ id: 'sos-zoll-aed-plus', name: 'ZOLL AED Plus', description: 'An AED from ZOLL. Contact Soteria for a quotation and configuration details. What\'s included: 1 AED, 1 battery, and 1 set of pads.', enabled: true }],
     FirstAidTrainingCopy: require('../lib/first-aid-training-page'),
     document: {
       title: '',
@@ -165,7 +238,7 @@ function locs(xml) {
     }
   };
   vm.createContext(context);
-  vm.runInContext(seoLine + '\n' + canonicalLines + '\n' + metaLine + '\nthis.meta = meta; this.canonicalUrl = canonicalUrl;', context);
+  vm.runInContext(seoLine + '\n' + canonicalLines + '\n' + productSeoLine + '\n' + metaLine + '\nthis.meta = meta; this.canonicalUrl = canonicalUrl; this.productSeo = productSeo;', context);
   context.meta('/');
   assert.equal(context.document.title, HOME_TITLE);
   assert.equal(elements['meta[property="og:title"]'].attrs.content, HOME_TITLE);
@@ -179,7 +252,16 @@ function locs(xml) {
   context.meta('/products/sos-zoll-aed-plus');
   assert.equal(elements['link[rel="canonical"]'].attrs.href, 'https://www.soteriaservices.net/products/sos-zoll-aed-plus');
   assert.equal(elements['meta[property="og:url"]'].attrs.content, 'https://www.soteriaservices.net/products/sos-zoll-aed-plus');
+  assert.equal(context.document.title, 'ZOLL AED Plus | Soteria Services');
+  assert.equal(elements['meta[name="description"]'].attrs.content, productMetaDescription(context.products()[0]));
+  assert.equal(elements['meta[property="og:title"]'].attrs.content, 'ZOLL AED Plus | Soteria Services');
+  assert.equal(elements['meta[property="og:description"]'].attrs.content, productMetaDescription(context.products()[0]));
+  const productHead = context.productSeo('/products/sos-zoll-aed-plus');
+  assert.equal(productHead[0], 'ZOLL AED Plus | Soteria Services');
+  assert.equal(productHead[1], productMetaDescription(context.products()[0]));
+  context.meta('/products/not-published');
   assert.equal(context.document.title, HOME_TITLE);
+  assert.equal(elements['link[rel="canonical"]'].attrs.href, 'https://www.soteriaservices.net/products/not-published');
 
   const training = require('../lib/first-aid-training-page');
   context.meta('/courses');

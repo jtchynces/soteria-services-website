@@ -147,9 +147,17 @@ async function textResponse(url, options) {
     assert.match(unknownProduct.body, /<main id="app">/);
     assert.doesNotMatch(unknownProduct.body, /id="not-found"/);
 
-    const knownProduct = await fetch(base + '/products/sos-zoll-aed-plus');
-    assert.equal(knownProduct.status, 200);
-    await knownProduct.arrayBuffer();
+    const knownProduct = await textResponse(base + '/products/sos-zoll-aed-plus');
+    assert.equal(knownProduct.response.status, 200);
+    assert.match(knownProduct.body, /<title>ZOLL AED Plus \| Soteria Services<\/title>/);
+    assert.match(knownProduct.body, /rel="canonical" href="https:\/\/www\.soteriaservices\.net\/products\/sos-zoll-aed-plus"/);
+    assert.match(knownProduct.body, /<main id="app">/);
+    assert.doesNotMatch(knownProduct.body, /<h1>Page not found<\/h1>/);
+    const kit = await textResponse(base + '/products/athletic-standard-utility-box-plastic-medium');
+    assert.equal(kit.response.status, 200);
+    assert.match(kit.body, /<title>Athletic Standard - Utility Box \(Plastic\) Medium \| Soteria Services<\/title>/);
+    assert.match(kit.body, /rel="canonical" href="https:\/\/www\.soteriaservices\.net\/products\/athletic-standard-utility-box-plastic-medium"/);
+    assert.doesNotMatch(kit.body, /<h1>Page not found<\/h1>/);
 
     const asset = await fetch(base + '/styles.css');
     assert.equal(asset.status, 200);
