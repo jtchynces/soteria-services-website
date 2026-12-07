@@ -9,6 +9,7 @@ const { supplierImportHandler } = require('./lib/supplier-import');
 const { isPrerenderedPath, prerenderPublicHtml } = require('./lib/prerender');
 const { normalizePathname, isNormalizedSpaPath } = require('./lib/site-routes');
 const { applyProductHtml } = require('./lib/product-page-html');
+const TrustStrip = require('./config/trust-strip');
 const { publicProducts } = require('./scripts/generate-sitemap');
 
 const envPath = path.join(__dirname, '.env');
@@ -146,7 +147,7 @@ async function serveSpaShell(res, pathname) {
   if (productMatch) {
     const product = await publishedProduct(productMatch[1]);
     if (product) {
-      const html = applyProductHtml(fs.readFileSync(filePath, 'utf8'), product);
+      const html = TrustStrip.injectIntoMain(applyProductHtml(fs.readFileSync(filePath, 'utf8'), product), TrustStrip.html());
       res.writeHead(200, { 'Content-Type': mimeTypes['.html'] });
       res.end(html);
       return;
