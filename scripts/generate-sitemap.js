@@ -17,7 +17,6 @@ const PUBLIC_PAGES = [
   '/aed-sales-programs',
   '/aed-configurator',
   '/mask-fit-testing',
-  '/soteria-pulse',
   '/soteria-ready',
   '/why-soteria',
   '/contact',
@@ -44,6 +43,8 @@ function pageLoc(pathname) {
 function indexableProduct(product) {
   if (!product || product.enabled === false || product.training_suppressed) return false;
   if (require('../catalogue-sections').isSupplierTrainingCourse(product)) return false;
+  // Keep Soteria Pulse inquiry rows out of the public sitemap. Pulse oximeters stay.
+  if (/soteria[-\s]?pulse/i.test([product.id, product.name, product.category].join(' '))) return false;
   return !!safeProductId(product.id);
 }
 

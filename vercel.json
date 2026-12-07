@@ -5,7 +5,13 @@
     { "source": "/event-medical-services", "destination": "/medical-services", "permanent": true },
     { "source": "/remote-medical-services", "destination": "/medical-services", "permanent": true },
     { "source": "/first-aid-training", "destination": "/courses", "permanent": true },
-    { "source": "/first-aid-training/", "destination": "/courses", "permanent": true }
+    { "source": "/first-aid-training/", "destination": "/courses", "permanent": true },
+    { "source": "/soteria-pulse", "destination": "/soteria-ready", "permanent": true },
+    { "source": "/soteria-pulse/", "destination": "/soteria-ready", "permanent": true },
+    { "source": "/shop-equipment", "destination": "/shop", "permanent": true },
+    { "source": "/shop-equipment/", "destination": "/shop", "permanent": true },
+    { "source": "/products", "destination": "/shop", "permanent": true },
+    { "source": "/products/", "destination": "/shop", "permanent": true }
   ],
   "rewrites": [
     {

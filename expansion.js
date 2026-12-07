@@ -131,7 +131,6 @@ const expansionRoutes = {
   '/courses': trainingCatalog,
   '/online-courses': onlineCourses,
   '/soteria-ready': soteriaReady,
-  '/soteria-pulse': soteriaReady,
   '/medical-services': () => expansionPage('Medical Services', 'Medical coverage inquiries for events, industrial operations and remote worksites.', [
     ['Event coverage', content('event-medical-services').body || 'Coverage can be discussed for festivals, sporting events, concerts, community gatherings and corporate events.'],
     ['Remote medical coverage', 'Request remote medical coverage for a site away from your main workplace. Share the location, dates and crew size. Sending a request does not confirm that coverage is available.'],
@@ -204,21 +203,6 @@ document.addEventListener('change', event => {
 });
 
 document.addEventListener('submit', async event => {
-  if (event.target.id === 'pulse-demo-form') {
-    event.preventDefault();
-    const form = event.target, data = Object.fromEntries(new FormData(form)), button = form.querySelector('button[type="submit"]');
-    button.disabled = true;
-    try {
-      const response = await fetch('/api/quote-request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, serviceInterest: 'Soteria Ready', message: ['Sites: ' + (data.sites || ''), 'AEDs: ' + (data.aeds || ''), data.message || ''].filter(Boolean).join('\n') }) });
-      const result = await jsonResponse(response);
-      if (!response.ok) throw new Error(result.error || 'Your request could not be saved.');
-      setMessage('pulse-demo-message', '<p class="notice">Request received. Soteria will follow up.</p>');
-      form.reset();
-    } catch (error) {
-      setMessage('pulse-demo-message', '<p class="notice" role="alert">' + esc(error.message || 'Your request could not be saved.') + '</p>');
-    } finally { button.disabled = false; }
-    return;
-  }
   if (event.target.id !== 'business-inquiry') return;
   event.preventDefault();
   const form = event.target, data = Object.fromEntries(new FormData(form)), button = form.querySelector('button[type="submit"]');

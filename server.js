@@ -73,7 +73,10 @@ const server = http.createServer(async (req, res) => {
   const permanentRedirects = {
     '/event-medical-services': '/medical-services',
     '/remote-medical-services': '/medical-services',
-    '/first-aid-training': '/courses'
+    '/first-aid-training': '/courses',
+    '/soteria-pulse': '/soteria-ready',
+    '/shop-equipment': '/shop',
+    '/products': '/shop'
   };
   const requestPath = url.pathname.replace(/\/$/, '') || '/';
   if (['GET', 'HEAD'].includes(req.method) && permanentRedirects[requestPath]) {
