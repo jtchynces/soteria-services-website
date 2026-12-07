@@ -39,6 +39,19 @@ async function verify(preview) {
         assert.equal(redirect.status, 308);
         assert.equal(redirect.headers.get('location'), '/medical-services?source=check');
       }
+      const coursesPage = await fetch(base + '/courses');
+      assert.equal(coursesPage.status, 200);
+      const coursesHtml = await coursesPage.text();
+      assert.match(coursesHtml, /id="in-person-corporate-training"/);
+      assert.match(coursesHtml, /Lambton County \(Sarnia\), Chatham-Kent \(Chatham\), and Essex County \(Windsor\)/);
+      assert.match(coursesHtml, /rel="canonical" href="https:\/\/www\.soteriaservices\.net\/courses"/);
+      assert.match(coursesHtml, /First Aid and CPR Training in Chatham-Kent, Sarnia, Windsor/);
+      assert.doesNotMatch(coursesHtml, /href="\/first-aid-training"/);
+      for (const oldPath of ['/first-aid-training', '/first-aid-training/']) {
+        const redirect = await fetch(base + oldPath + '?source=check', { redirect: 'manual' });
+        assert.equal(redirect.status, 308, oldPath);
+        assert.equal(redirect.headers.get('location'), '/courses?source=check');
+      }
       const admin = await fetch(base + '/api/admin/products');
       assert.notEqual(admin.status, 200);
     }

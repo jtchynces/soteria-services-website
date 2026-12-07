@@ -3,7 +3,9 @@
   "trailingSlash": false,
   "redirects": [
     { "source": "/event-medical-services", "destination": "/medical-services", "permanent": true },
-    { "source": "/remote-medical-services", "destination": "/medical-services", "permanent": true }
+    { "source": "/remote-medical-services", "destination": "/medical-services", "permanent": true },
+    { "source": "/first-aid-training", "destination": "/courses", "permanent": true },
+    { "source": "/first-aid-training/", "destination": "/courses", "permanent": true }
   ],
   "rewrites": [
     {
@@ -64,12 +66,28 @@
       "source": "/(.*)",
       "headers": [
         {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://ws1.postescanada-canadapost.ca 'unsafe-hashes' 'sha256-bIaVlZ7HW75i+4zDNl56Yw9HwpygUnHJpF9pk6Cbmjs='; style-src 'self' 'unsafe-inline' https://ws1.postescanada-canadapost.ca; img-src 'self' https://cdn.shopify.com https://*.supabase.co https://ws1.postescanada-canadapost.ca https://services.postcodeanywhere.co.uk; font-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://ws1.postescanada-canadapost.ca; frame-src 'self' https://ws1.postescanada-canadapost.ca; form-action 'self' https://checkout.stripe.com https://ws1.postescanada-canadapost.ca; base-uri 'self'; object-src 'none'; frame-ancestors 'none'"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
           "key": "X-Content-Type-Options",
           "value": "nosniff"
         },
         {
           "key": "Referrer-Policy",
           "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000"
         }
       ]
     }

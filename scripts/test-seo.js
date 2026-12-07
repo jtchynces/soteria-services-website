@@ -28,7 +28,9 @@ function locs(xml) {
   assert.equal(vercel.outputDirectory, 'dist');
   assert.deepEqual(vercel.redirects, [
     { source: '/event-medical-services', destination: '/medical-services', permanent: true },
-    { source: '/remote-medical-services', destination: '/medical-services', permanent: true }
+    { source: '/remote-medical-services', destination: '/medical-services', permanent: true },
+    { source: '/first-aid-training', destination: '/courses', permanent: true },
+    { source: '/first-aid-training/', destination: '/courses', permanent: true }
   ]);
   assert.equal(vercel.rewrites[0].source, '/api/(.*)');
   assert.equal(vercel.rewrites[0].destination, '/api?path=$1');
@@ -175,6 +177,7 @@ function locs(xml) {
   assert.ok(urls.includes('https://www.soteriaservices.net/products/sos-zoll-aed-plus'));
   assert.ok(urls.includes('https://www.soteriaservices.net/shop'));
   assert.ok(urls.includes('https://www.soteriaservices.net/courses'));
+  assert.equal(urls.includes('https://www.soteriaservices.net/first-aid-training'), false);
   assert.ok(urls.includes('https://www.soteriaservices.net/soteria-ready'));
   assert.ok(urls.includes('https://www.soteriaservices.net/soteria-pulse'));
   assert.equal(urls.includes('https://www.soteriaservices.net/shop-equipment'), false);
@@ -195,6 +198,7 @@ function locs(xml) {
   assert.doesNotMatch(onDisk, /\/checkout/);
   assert.doesNotMatch(onDisk, /\/cart</);
   assert.doesNotMatch(onDisk, /shop-equipment/);
+  assert.doesNotMatch(onDisk, /<loc>https:\/\/www\.soteriaservices\.net\/first-aid-training<\/loc>/);
   assert.doesNotMatch(onDisk, /https:\/\/soteriaservices\.net\//);
   assert.equal(onDiskLocs.length, urls.length);
   for (const id of removedIds) assert.equal(onDiskLocs.includes(SITE + '/products/' + id), false, id);
@@ -223,6 +227,7 @@ function locs(xml) {
     absoluteUrl: (value) => value || '',
     brandLogo: () => '/assets/soteria-logo.svg',
     products: () => [{ id: 'sos-zoll-aed-plus', name: 'ZOLL AED Plus', description: 'An AED from ZOLL. Contact Soteria for a quotation and configuration details. What\'s included: 1 AED, 1 battery, and 1 set of pads.', enabled: true }],
+    FirstAidTrainingCopy: require('../lib/first-aid-training-page'),
     document: {
       title: '',
       head: { appendChild(node) { elements['link[rel="canonical"]'] = node; } },
@@ -258,24 +263,79 @@ function locs(xml) {
   assert.equal(elements['link[rel="canonical"]'].attrs.href, 'https://www.soteriaservices.net/products/not-published');
 
   const training = require('../lib/first-aid-training-page');
-  context.meta('/first-aid-training');
+  context.meta('/courses');
   assert.equal(context.document.title, training.TITLE);
   assert.equal(elements['meta[name="description"]'].attrs.content, training.DESCRIPTION);
   assert.equal(elements['meta[property="og:title"]'].attrs.content, training.TITLE);
   assert.equal(elements['meta[property="og:description"]'].attrs.content, training.DESCRIPTION);
   assert.equal(elements['meta[property="og:url"]'].attrs.content, training.CANONICAL);
   assert.equal(elements['link[rel="canonical"]'].attrs.href, training.CANONICAL);
+  assert.equal(context.canonicalUrl('/courses'), training.CANONICAL);
+  assert.equal(training.CANONICAL, 'https://www.soteriaservices.net/courses');
   assert.equal(context.canonicalUrl('/first-aid-training'), training.CANONICAL);
   const servicePage = app.slice(app.indexOf('function servicePage('), app.indexOf('function productDetail('));
-  for (const phrase of [training.OFFERING, training.AREA, 'Lambton County (Sarnia)', 'Chatham-Kent (Chatham)', 'Essex County (Windsor)', 'southwestern Ontario across those three counties', 'Soteria can travel further on request']) {
-    assert.match(servicePage, new RegExp(phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-  }
+  assert.match(servicePage, /FirstAidTrainingCopy\.cardHtml\(esc\)/);
   assert.match(servicePage, /CatalogueSections\.isTrainingProduct/);
   assert.match(servicePage, /productSection\(m\[2\],sectionList\)/);
+  assert.doesNotMatch(servicePage, /Lambton County/);
+  assert.doesNotMatch(fs.readFileSync('expansion.js', 'utf8'), /Lambton County/);
+  assert.doesNotMatch(fs.readFileSync('lib/content.js', 'utf8'), /Lambton County/);
+  assert.doesNotMatch(fs.readFileSync('lib/first-aid-training-page.js', 'utf8'), /Lambton County/);
+  assert.match(fs.readFileSync('first-aid-training-copy.js', 'utf8'), /Lambton County \(Sarnia\), Chatham-Kent \(Chatham\), and Essex County \(Windsor\)/);
+  assert.match(fs.readFileSync('index.html', 'utf8'), /src="\/first-aid-training-copy\.js"/);
+  assert.match(fs.readFileSync('index.html', 'utf8'), /href="\/courses" data-link>Training/);
+  assert.match(fs.readFileSync('expansion.js', 'utf8'), /FirstAidTrainingCopy\.cardHtml\(esc\)/);
+  assert.match(fs.readFileSync('expansion.js', 'utf8'), /FirstAidTrainingCopy\.TITLE/);
+  assert.match(fs.readFileSync('expansion.js', 'utf8'), /Request Corporate Training/);
+  assert.match(fs.readFileSync('expansion.js', 'utf8'), /'\/corporate-training'/);
+  assert.doesNotMatch(fs.readFileSync('expansion.js', 'utf8'), /href="\/first-aid-training"/);
+  assert.match(app, /history\.replaceState\(null,'','\/courses'/);
+  assert.match(app, /replace\(\/\^\\\/first-aid-training\/,'\/courses'\)/);
+  assert.doesNotMatch(app, /'\/first-aid-training':\(\)=>servicePage/);
+  const pageContext = {
+    FirstAidTrainingCopy: training,
+    CatalogueSections: {
+      isAedPageProduct() { return false; },
+      isTrainingProduct(product) { return !!(product && product.training); }
+    },
+    products() { return [{ id: 'basic-first-aid', name: 'Basic First Aid', training: true }]; },
+    content() { return { title: 'First Aid and CPR Training', summary: training.OFFERING, body: training.AREA }; },
+    hero(title, summary) { return '<h1>' + title + '</h1><p class="hero-summary">' + summary + '</p>'; },
+    esc(value) { return String(value || ''); },
+    productCard(product) { return '<article>' + product.name + '</article>'; },
+    productSection(filter, list) { return '<section class="course-list" data-filter="' + filter + '">' + (list || []).map((product) => product.name).join(',') + '</section>'; },
+    document: { addEventListener() {} }
+  };
+  vm.createContext(pageContext);
+  vm.runInContext(servicePage + '\nthis.firstAid = servicePage("first-aid-training");', pageContext);
+  vm.runInContext(fs.readFileSync('expansion.js', 'utf8') + '\nthis.courses = expansionRoutes["/courses"]();', pageContext);
+  function serviceAreaCard(html) {
+    const match = String(html).match(/<section class="section" id="in-person-corporate-training"><div class="card">[\s\S]*?<\/div><\/section>/);
+    assert.ok(match, 'missing in-person service-area card');
+    return match[0];
+  }
+  const sharedCard = training.cardHtml((value) => String(value || ''));
+  assert.equal(serviceAreaCard(pageContext.firstAid), sharedCard);
+  assert.equal(serviceAreaCard(pageContext.courses), sharedCard);
+  for (const phrase of [training.OFFERING, training.AREA, 'Lambton County (Sarnia)', 'Chatham-Kent (Chatham)', 'Essex County (Windsor)', 'southwestern Ontario across those three counties', 'Soteria can travel further on request']) {
+    assert.match(pageContext.firstAid, new RegExp(phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    assert.match(pageContext.courses, new RegExp(phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  }
+  const cardAt = pageContext.courses.indexOf('id="in-person-corporate-training"');
+  const listAt = pageContext.courses.indexOf('Available Training');
+  assert.ok(cardAt >= 0 && listAt > cardAt);
+  assert.doesNotMatch(pageContext.courses, /href="\/first-aid-training"/);
+  assert.match(pageContext.courses, /href="\/corporate-training" data-link>Request Corporate Training/);
+  assert.match(pageContext.courses, /Basic First Aid/);
+  assert.match(pageContext.firstAid, /data-filter="First Aid Training"/);
+  assert.match(pageContext.firstAid, /Basic First Aid/);
+  assert.match(training.visibleHtml(), /id="in-person-corporate-training"/);
+  assert.equal(serviceAreaCard(training.visibleHtml()), training.cardHtml((value) => String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')));
   const stamped = training.applyFirstAidTrainingHtml(html);
   assert.match(stamped, new RegExp('<title>' + training.TITLE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '</title>'));
-  assert.match(stamped, /rel="canonical" href="https:\/\/www\.soteriaservices\.net\/first-aid-training"/);
-  assert.match(stamped, /property="og:url" content="https:\/\/www\.soteriaservices\.net\/first-aid-training"/);
+  assert.match(stamped, /rel="canonical" href="https:\/\/www\.soteriaservices\.net\/courses"/);
+  assert.match(stamped, /property="og:url" content="https:\/\/www\.soteriaservices\.net\/courses"/);
+  assert.doesNotMatch(stamped, /rel="canonical" href="https:\/\/www\.soteriaservices\.net\/first-aid-training"/);
   assert.match(stamped, /property="og:title" content="First Aid and CPR Training in Chatham-Kent, Sarnia, Windsor \| Soteria Services"/);
   assert.match(stamped, new RegExp('name="description" content="' + training.DESCRIPTION.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"'));
   assert.match(stamped, /property="og:description" content="[^"]*Lambton County \(Sarnia\)/);
@@ -286,7 +346,8 @@ function locs(xml) {
   assert.match(stamped, /<main id="app">/);
   assert.doesNotMatch(stamped, /<title>AEDs, First Aid Training/);
   assert.doesNotMatch(stamped, /rel="canonical" href="https:\/\/www\.soteriaservices\.net\/"/);
-  assert.match(buildSource, /applyFirstAidTrainingHtml/);
+  assert.match(buildSource, /route === 'courses' \? applyFirstAidTrainingHtml/);
+  assert.doesNotMatch(buildSource, /'first-aid-training'/);
   context.meta('/');
   assert.equal(context.document.title, HOME_TITLE);
   assert.equal(elements['link[rel="canonical"]'].attrs.href, 'https://www.soteriaservices.net/');

@@ -101,7 +101,7 @@ function pageContext(catalog, id) {
     location: { href: '' }
   };
   vm.createContext(context);
-  vm.runInContext(fs.readFileSync('quote-cart.js', 'utf8') + '\nthis.cart = QuoteCart;', context);
+  vm.runInContext(['lib/hst.js', 'config/shipping.js', 'lib/shipping.js', 'checkout-totals.js', 'quote-cart.js'].map((file) => fs.readFileSync(file, 'utf8')).join('\n') + '\nthis.cart = QuoteCart;', context);
 
   for (const product of devices) {
     storage.clear();

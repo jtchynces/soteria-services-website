@@ -21,7 +21,9 @@ fs.mkdirSync(dist, { recursive: true });
 const files = rootFiles;
 
 for (const file of files) {
-  fs.copyFileSync(path.join(root, file), path.join(dist, file));
+  const target = path.join(dist, file);
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.copyFileSync(path.join(root, file), target);
 }
 
 function copyDir(source, target) {
@@ -49,7 +51,6 @@ const appRoutes = [
   'checkout/success',
   'checkout/cancel',
   'request-quote',
-  'first-aid-training',
   'corporate-training',
   'courses',
   'online-courses',
@@ -81,8 +82,8 @@ for (const route of appRoutes) {
   const target = path.join(dist, route);
   fs.mkdirSync(target, { recursive: true });
   // cleanUrls serves route/index.html before the SPA rewrite, same as products/<id>/index.html.
-  // This route keeps its own title, canonical, and visible copy instead of the homepage shell.
-  const html = route === 'first-aid-training' ? applyFirstAidTrainingHtml(shell) : shell;
+  // /courses keeps the First Aid and CPR title, canonical, and visible service-area card.
+  const html = route === 'courses' ? applyFirstAidTrainingHtml(shell) : shell;
   fs.writeFileSync(path.join(target, 'index.html'), html);
 }
 

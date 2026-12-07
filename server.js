@@ -25,6 +25,24 @@ if (fs.existsSync(envPath)) {
 const port = process.env.PORT || 3000;
 const localPreview = process.argv.includes('--local-preview');
 const root = __dirname;
+
+function securityHeaders() {
+  const config = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'));
+  const headers = {};
+  for (const group of config.headers || []) {
+    if (group.source !== '/(.*)') continue;
+    for (const header of group.headers || []) {
+      if (header && header.key) headers[header.key] = String(header.value);
+    }
+  }
+  return headers;
+}
+
+const responseSecurityHeaders = securityHeaders();
+
+function applySecurityHeaders(res) {
+  for (const [key, value] of Object.entries(responseSecurityHeaders)) res.setHeader(key, value);
+}
 const mimeTypes = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -49,9 +67,16 @@ async function publishedProduct(id) {
 }
 
 const server = http.createServer(async (req, res) => {
+  applySecurityHeaders(res);
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-  if (['GET', 'HEAD'].includes(req.method) && ['/event-medical-services', '/remote-medical-services'].includes(url.pathname.replace(/\/$/, ''))) {
-    res.writeHead(308, { Location: '/medical-services' + url.search });
+  const permanentRedirects = {
+    '/event-medical-services': '/medical-services',
+    '/remote-medical-services': '/medical-services',
+    '/first-aid-training': '/courses'
+  };
+  const requestPath = url.pathname.replace(/\/$/, '') || '/';
+  if (['GET', 'HEAD'].includes(req.method) && permanentRedirects[requestPath]) {
+    res.writeHead(308, { Location: permanentRedirects[requestPath] + url.search });
     res.end();
     return;
   }
@@ -75,7 +100,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   const safeUrl = decodeURIComponent(url.pathname).replace(/^\/+/, '');
-  const publicFiles = new Set(['index.html', 'app.js', 'featured.js', 'catalogue-sections.js', 'expansion.js', 'supplier-admin.js', 'aed-sheet.js', 'aed-catalog.js', 'quote-cart.js', 'installation-eligibility.js', 'address-complete.js', 'styles.css', 'robots.txt', 'sitemap.xml']);
+  const publicFiles = new Set(['index.html', 'app.js', 'featured.js', 'catalogue-sections.js', 'first-aid-training-copy.js', 'expansion.js', 'supplier-admin.js', 'aed-sheet.js', 'aed-catalog.js', 'quote-cart.js', 'installation-eligibility.js', 'address-complete.js', 'checkout-totals.js', 'lib/hst.js', 'lib/shipping.js', 'styles.css', 'robots.txt', 'sitemap.xml']);
   const allowedAsset = /^(assets|config)\/[a-zA-Z0-9_./-]+$/.test(safeUrl) && !safeUrl.split('/').includes('..');
   if (safeUrl && !publicFiles.has(safeUrl) && !allowedAsset && path.extname(safeUrl)) {
     res.writeHead(403);
@@ -92,7 +117,7 @@ const server = http.createServer(async (req, res) => {
 
   const ext = path.extname(filePath).toLowerCase();
   const pathname = url.pathname.replace(/\/+$/, '') || '/';
-  if (ext === '.html' && pathname === '/first-aid-training') {
+  if (ext === '.html' && pathname === '/courses') {
     const html = applyFirstAidTrainingHtml(fs.readFileSync(filePath, 'utf8'));
     res.writeHead(200, { 'Content-Type': mimeTypes['.html'] });
     res.end(html);

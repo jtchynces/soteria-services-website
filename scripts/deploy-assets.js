@@ -7,6 +7,7 @@ const rootFiles = [
   'app.js',
   'featured.js',
   'catalogue-sections.js',
+  'first-aid-training-copy.js',
   'expansion.js',
   'supplier-admin.js',
   'aed-sheet.js',
@@ -14,6 +15,9 @@ const rootFiles = [
   'quote-cart.js',
   'installation-eligibility.js',
   'address-complete.js',
+  'checkout-totals.js',
+  'lib/hst.js',
+  'lib/shipping.js',
   'robots.txt',
   'sitemap.xml'
 ];

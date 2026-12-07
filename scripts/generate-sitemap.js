@@ -5,7 +5,6 @@ const SITE = 'https://www.soteriaservices.net';
 
 const PUBLIC_PAGES = [
   '/',
-  '/first-aid-training',
   '/corporate-training',
   '/courses',
   '/online-courses',
