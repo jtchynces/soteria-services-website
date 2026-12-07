@@ -4,6 +4,7 @@ const { execFileSync } = require('child_process');
 const { rootFiles, assertOutputAssets } = require('./deploy-assets');
 const { writeSitemap, publicProductIds, copyProductShells } = require('./generate-sitemap');
 const { applyFirstAidTrainingHtml } = require('../lib/first-aid-training-page');
+const { APP_ROUTES } = require('../lib/site-routes');
 
 const root = process.cwd();
 const dist = path.join(root, 'dist');
@@ -39,49 +40,12 @@ function copyDir(source, target) {
 copyDir(path.join(root, 'assets'), path.join(dist, 'assets'));
 copyDir(path.join(root, 'config'), path.join(dist, 'config'));
 
-const appRoutes = [
-  'admin',
-  'admin/products',
-  'admin/content',
-  'admin/orders',
-  'admin/settings',
-  'admin/invite',
-  'admin/supplier',
-  'products',
-  'checkout/success',
-  'checkout/cancel',
-  'request-quote',
-  'corporate-training',
-  'courses',
-  'online-courses',
-  'shop',
-  'shop-equipment',
-  'remote-medical-services',
-  'medical-services',
-  'medical-coverage-request',
-  'emergency-management',
-  'health-safety',
-  'about',
-  'aed-sales-programs',
-  'aed-configurator',
-  'cart',
-  'quote-cart',
-  'event-medical-services',
-  'mask-fit-testing',
-  'soteria-pulse',
-  'soteria-ready',
-  'why-soteria',
-  'contact',
-  'privacy-policy',
-  'terms-of-use',
-  'accessibility-statement'
-];
-
 const shell = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-for (const route of appRoutes) {
+for (const route of APP_ROUTES) {
   const target = path.join(dist, route);
   fs.mkdirSync(target, { recursive: true });
-  // cleanUrls serves route/index.html before the SPA rewrite, same as products/<id>/index.html.
+  // cleanUrls serves route/index.html before rewrites. Unknown paths have no file
+  // and no catch-all rewrite, so Vercel serves dist/404.html with HTTP 404.
   // /courses keeps the First Aid and CPR title, canonical, and visible service-area card.
   const html = route === 'courses' ? applyFirstAidTrainingHtml(shell) : shell;
   fs.writeFileSync(path.join(target, 'index.html'), html);
