@@ -32,7 +32,7 @@ const required = [
 for (const file of required) {
   if (!fs.existsSync(file)) throw new Error('Missing required launch file: ' + file);
 }
-for (const file of ['app.js','catalogue-sections.js','expansion.js','supplier-admin.js','aed-catalog.js','quote-cart.js','installation-eligibility.js','server.js','lib/products.js','lib/sos-quote-catalog.js','lib/sos-first-aid-catalog.js','lib/pulse.js','lib/commerce.js','lib/installation.js','lib/order-notification.js','lib/order-chat.js','lib/supplier.js','lib/supplier-import.js','api/index.js','lib/auth.js','lib/content.js','first-aid-training-copy.js','lib/first-aid-training-page.js','lib/red-cross-online-courses.js','lib/catalogue-categories.js','lib/aed-included.js','lib/soteria-training.js','lib/env-flag.js','lib/hst.js','lib/quote-notification.js','lib/checkout-summary.js','lib/canada-post.js','address-complete.js','checkout-totals.js','config/shipping.js']) {
+for (const file of ['app.js','catalogue-sections.js','expansion.js','supplier-admin.js','aed-catalog.js','quote-cart.js','installation-eligibility.js','server.js','lib/products.js','lib/sos-quote-catalog.js','lib/sos-first-aid-catalog.js','lib/pulse.js','lib/commerce.js','lib/installation.js','lib/order-notification.js','lib/order-chat.js','lib/supplier.js','lib/supplier-import.js','api/index.js','lib/auth.js','lib/content.js','first-aid-training-copy.js','lib/first-aid-training-page.js','lib/product-page-html.js','lib/red-cross-online-courses.js','lib/catalogue-categories.js','lib/aed-included.js','lib/soteria-training.js','lib/env-flag.js','lib/hst.js','lib/quote-notification.js','lib/checkout-summary.js','lib/canada-post.js','address-complete.js','checkout-totals.js','config/shipping.js']) {
   new vm.Script(fs.readFileSync(file, 'utf8'), { filename: file });
 }
 const apiSource = fs.readFileSync('api/index.js', 'utf8');
@@ -88,6 +88,26 @@ if (vercelConfig.cleanUrls === true && rewrites.some((rewrite) => String(rewrite
 const productRewrite = rewrites.find((rewrite) => rewrite.source === '/products/(.*)');
 if (!productRewrite || !spaShell(productRewrite.destination)) {
   throw new Error('Direct /products/<id> requests must rewrite to the cleanUrls SPA shell (/index).');
+}
+const { APP_ROUTES, hasSoft404Rewrite } = require('../lib/site-routes');
+const { PUBLIC_PAGES } = require('./generate-sitemap');
+if (hasSoft404Rewrite(rewrites)) {
+  throw new Error('A catch-all rewrite serves unknown URLs as the homepage with HTTP 200. Remove it so 404.html can return 404.');
+}
+if (!fs.existsSync('404.html')) throw new Error('Missing 404.html. Unknown URLs need a branded 404 page.');
+const notFoundHtml = fs.readFileSync('404.html', 'utf8');
+for (const href of ['href="/"', 'href="/shop"', 'href="/courses"']) {
+  if (!notFoundHtml.includes(href)) throw new Error('404 page is missing a link: ' + href);
+}
+if (/src="\/app\.js"|data-link/.test(notFoundHtml)) {
+  throw new Error('404.html must stay static. The SPA router would replace it with the homepage.');
+}
+for (const page of PUBLIC_PAGES) {
+  if (page === '/') continue;
+  if (!APP_ROUTES.includes(page.slice(1))) throw new Error('Public page missing a static shell route: ' + page);
+}
+for (const route of ['admin', 'admin/products', 'admin/content', 'admin/orders', 'admin/settings', 'admin/invite', 'admin/supplier', 'cart', 'quote-cart', 'checkout/success', 'checkout/cancel', 'aed-configurator', 'products']) {
+  if (!APP_ROUTES.includes(route)) throw new Error('Route missing a static shell: /' + route);
 }
 require('./deploy-assets').assertPlannedAssets(process.cwd());
 const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
