@@ -89,10 +89,18 @@ function jsonLd(html) {
     assert.equal(schema['@context'], 'https://schema.org');
     if (route === '/') {
       assert.equal(html.includes('AEDs, First Aid Training &amp; Safety Services in Ontario | Soteria Services'), true);
-      const types = schema['@graph'].map((node) => node['@type']);
-      assert.ok(types.includes('Organization'));
-      assert.ok(types.includes('LocalBusiness'));
-      assert.equal(schema['@graph'].find((node) => node['@type'] === 'LocalBusiness').areaServed.includes('Chatham-Kent'), true);
+      const business = schema['@graph'].find((node) => node['@type'] === 'MedicalBusiness');
+      const names = business.areaServed.map((area) => area.name || area);
+      assert.ok(schema['@graph'].some((node) => node['@type'] === 'Organization'));
+      assert.ok(schema['@graph'].some((node) => node['@type'] === 'WebSite'));
+      assert.equal(business.email, 'josh@soteriaservices.net');
+      assert.equal(business.telephone, undefined);
+      assert.equal(business.address.addressLocality, 'Wallaceburg');
+      assert.equal(business.address.streetAddress, undefined);
+      for (const name of ['Chatham-Kent', 'Windsor-Essex', 'Sarnia-Lambton', 'London', 'southwestern Ontario']) {
+        assert.ok(names.includes(name), name);
+      }
+      assert.doesNotMatch(JSON.stringify(schema), /Soteria Pulse|pulse\.soteriaservices\.net|"telephone"/);
     }
     if (route === '/courses') {
       assert.match(html, /First Aid and CPR Training in Chatham-Kent, Sarnia, Windsor \| Soteria Services/);
@@ -107,6 +115,10 @@ function jsonLd(html) {
       assert.deepEqual(schema.provider.areaServed, ['Lambton County', 'Chatham-Kent', 'Essex County', 'Ontario']);
     } else if (route === '/online-courses' || route === '/corporate-training') {
       assert.equal(schema['@type'], 'Course');
+    } else if (['/about', '/contact', '/privacy-policy', '/terms-of-use', '/accessibility-statement'].includes(route)) {
+      assert.equal(schema['@type'], 'WebPage');
+      assert.notEqual(schema['@type'], 'Service');
+      assert.notEqual(schema['@type'], 'Course');
     } else if (route !== '/') {
       assert.equal(schema['@type'], 'Service');
     }
@@ -115,7 +127,7 @@ function jsonLd(html) {
       '/corporate-training': 'id="business-inquiry"',
       '/online-courses': 'Canadian Red Cross Online Courses',
       '/about': 'Established in 2017',
-      '/contact': 'mailto:info@soteriaservices.net',
+      '/contact': 'mailto:josh@soteriaservices.net',
       '/aed-configurator': 'id="aed-configurator-form"',
       '/aed-sales-programs': 'AED Sales Ontario',
       '/emergency-management': 'authorization',

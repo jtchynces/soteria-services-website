@@ -61,6 +61,7 @@ fs.writeFileSync(path.join(dist, 'index.html'), await prerenderPublicHtml(shell,
 const products = await publicProducts();
 copyProductShells(dist, path.join(root, 'index.html'), products);
 
+require('./validate-structured-data').validateDist(dist, products);
 assertOutputAssets(dist);
 console.log('Static site built to dist.');
 }

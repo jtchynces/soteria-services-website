@@ -9,6 +9,7 @@ const { supplierImportHandler } = require('./lib/supplier-import');
 const { isPrerenderedPath, prerenderPublicHtml } = require('./lib/prerender');
 const { normalizePathname, isNormalizedSpaPath } = require('./lib/site-routes');
 const { applyProductHtml } = require('./lib/product-page-html');
+const TrustStrip = require('./config/trust-strip');
 const { publicProducts } = require('./scripts/generate-sitemap');
 
 const envPath = path.join(__dirname, '.env');
@@ -107,7 +108,7 @@ const server = http.createServer(async (req, res) => {
   if (!pathname) return serveNotFound(res);
 
   const safeUrl = pathname === '/' ? '' : pathname.replace(/^\/+/, '');
-  const publicFiles = new Set(['index.html', 'app.js', 'featured.js', 'catalogue-sections.js', 'first-aid-training-copy.js', 'expansion.js', 'supplier-admin.js', 'aed-sheet.js', 'aed-catalog.js', 'quote-cart.js', 'installation-eligibility.js', 'address-complete.js', 'checkout-totals.js', 'lib/hst.js', 'lib/shipping.js', 'styles.css', 'robots.txt', 'sitemap.xml']);
+  const publicFiles = new Set(['index.html', 'app.js', 'featured.js', 'catalogue-sections.js', 'first-aid-training-copy.js', 'expansion.js', 'supplier-admin.js', 'aed-sheet.js', 'aed-catalog.js', 'quote-cart.js', 'installation-eligibility.js', 'address-complete.js', 'checkout-totals.js', 'lib/hst.js', 'lib/shipping.js', 'lib/structured-data.js', 'styles.css', 'robots.txt', 'sitemap.xml']);
   const allowedAsset = /^(assets|config)\/[a-zA-Z0-9_./-]+$/.test(safeUrl) && !safeUrl.split('/').includes('..');
   if (safeUrl && !publicFiles.has(safeUrl) && !allowedAsset && path.extname(safeUrl)) {
     res.writeHead(403);
@@ -149,7 +150,7 @@ async function serveSpaShell(res, pathname) {
   if (productMatch) {
     const product = await publishedProduct(productMatch[1]);
     if (product) {
-      const html = applyProductHtml(fs.readFileSync(filePath, 'utf8'), product);
+      const html = TrustStrip.injectIntoMain(applyProductHtml(fs.readFileSync(filePath, 'utf8'), product), TrustStrip.html());
       res.writeHead(200, { 'Content-Type': mimeTypes['.html'] });
       res.end(html);
       return;
