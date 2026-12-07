@@ -91,14 +91,6 @@ function roster(list) {
   assert.equal(plain.length, 7);
   assert.deepEqual(plain.map((product) => product.id), courses().map((course) => course.id));
   assert.ok(plain.every((product) => product.training_source === 'config'));
-  const unpriced = ['soteria-training-blended-first-aid', 'soteria-training-basic-life-support', 'soteria-training-oxygen-and-airways'];
-  for (const course of plain) {
-    const html = context.markup(course);
-    assert.match(html, /<p><strong>.+<\/strong>/);
-    assert.doesNotMatch(html, /<strong>\s*<\/strong>/);
-    if (unpriced.includes(course.id)) assert.equal(html, '<p><strong>Price on request</strong></p>');
-    else assert.match(html, /\$\d/);
-  }
 
   const app = fs.readFileSync('app.js', 'utf8');
   const index = fs.readFileSync('index.html', 'utf8');
@@ -113,6 +105,14 @@ function roster(list) {
   vm.createContext(context);
   vm.runInContext(priceFn + '\nthis.markup = productPriceMarkup;', context);
   assert.equal(context.markup({ contact_for_pricing: true, amount: 9000, price_verified: true }), '<p><strong>Price on request</strong></p>');
+  const unpriced = ['soteria-training-blended-first-aid', 'soteria-training-basic-life-support', 'soteria-training-oxygen-and-airways'];
+  for (const course of plain) {
+    const html = context.markup(course);
+    assert.match(html, /<p><strong>.+<\/strong>/);
+    assert.doesNotMatch(html, /<strong>\s*<\/strong>/);
+    if (unpriced.includes(course.id)) assert.equal(html, '<p><strong>Price on request</strong></p>');
+    else assert.match(html, /\$\d/);
+  }
   assert.match(context.markup({ price_verified: true, amount: 57500, tax_behavior: 'taxable' }), /\$575\.00/);
   assert.match(context.markup({ price_verified: true, amount: 57500, tax_behavior: 'taxable' }), /HST \(13%\) \$74\.75/);
   assert.equal(context.markup({ price_verified: true, amount: 9000 }), '<p><strong>$90.00</strong></p>');
