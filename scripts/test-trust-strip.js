@@ -1,0 +1,174 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const vm = require('node:vm');
+const TrustStrip = require('../config/trust-strip');
+const { prerenderPublicHtml } = require('../lib/prerender');
+const { copyProductShells } = require('./generate-sitemap');
+
+const LIVE = [
+  ['stripe-checkout', 'Secure checkout by Stripe'],
+  ['since-2017', 'Since 2017'],
+  ['ontario', 'Canadian company in Ontario'],
+  ['sos-supplier', 'Products supplied through SOS Emergency Response Technologies'],
+  ['red-cross-reseller', 'Authorized reseller of Canadian Red Cross online courses']
+];
+const DISABLED = ['google-reviews', 'satisfaction-guarantee', 'clients-served', 'aeds-deployed', 'training-partner'];
+
+function item(id) {
+  return TrustStrip.items.find((entry) => entry.id === id);
+}
+
+function indexHtml() {
+  return fs.readFileSync('index.html', 'utf8');
+}
+
+(async () => {
+  assert.deepEqual(TrustStrip.items.map((entry) => entry.id), LIVE.map((entry) => entry[0]).concat(DISABLED));
+  for (const [id, label] of LIVE) {
+    assert.equal(item(id).enabled, true, id);
+    assert.equal(item(id).label, label);
+  }
+  for (const id of DISABLED) assert.equal(item(id).enabled, false, id);
+  assert.equal(item('google-reviews').linkRequired, true);
+  assert.equal(item('google-reviews').href, '');
+  assert.equal(item('satisfaction-guarantee').label, '');
+  assert.equal(item('clients-served').label, '');
+  assert.equal(item('aeds-deployed').label, '');
+  assert.equal(item('training-partner').label, '');
+
+  const html = TrustStrip.html();
+  assert.match(html, /<section class="trust-strip" id="trust-strip" aria-label="Company highlights">/);
+  assert.match(html, /<ul>/);
+  for (const [, label] of LIVE) assert.match(html, new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.match(html, /href="\/online-courses" data-link/);
+  assert.equal((html.match(/<svg /g) || []).length, LIVE.length);
+  assert.equal((html.match(/aria-hidden="true"/g) || []).length, LIVE.length);
+  assert.equal((html.match(/class="trust-strip-label"/g) || []).length, LIVE.length);
+  assert.doesNotMatch(html, /<img\b|<script\b|stripe\.com|google\.com|Wallaceburg|Training Partner|money-back|guarantee|clients served|AEDs deployed/i);
+  assert.doesNotMatch(html, /Google reviews|pulse|tel:|phone|@/i);
+  for (const entry of TrustStrip.items) {
+    const fields = [entry.id, entry.label, entry.href, entry.icon].join(' ');
+    assert.doesNotMatch(fields, /pulse/i, entry.id);
+    assert.doesNotMatch(fields, /tel:|\bphone\b/i, entry.id);
+    const emails = fields.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/ig) || [];
+    for (const email of emails) assert.equal(email.toLowerCase(), 'josh@soteriaservices.net');
+  }
+
+  const hidden = TrustStrip.htmlFrom([
+    { id: 'google-reviews', enabled: true, label: 'Google reviews', icon: 'star', href: '', linkRequired: true },
+    { id: 'blank', enabled: true, label: '   ', icon: 'shield', href: '' },
+    { id: 'off', enabled: false, label: 'Should stay hidden', icon: 'people', href: '' },
+    { id: 'bad-link', enabled: true, label: 'Bad link', icon: 'lock', href: 'javascript:alert(1)' },
+    { id: 'markup', enabled: true, label: '<script>alert(1)</script>', icon: 'badge', href: '' },
+    { id: 'pulse-item', enabled: true, label: 'Soteria Pulse included', icon: 'badge', href: '/soteria-pulse' },
+    { id: 'phone-item', enabled: true, label: 'Call 519-555-0100', icon: 'pin', href: 'tel:+15195550100' },
+    { id: 'other-email', enabled: true, label: 'Email info@soteriaservices.net', icon: 'badge', href: 'mailto:info@soteriaservices.net' }
+  ]);
+  assert.match(hidden, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+  assert.doesNotMatch(hidden, /<script>alert/);
+  assert.doesNotMatch(hidden, /Google reviews|Should stay hidden|Bad link|javascript:|Pulse|519-555-0100|info@soteriaservices\.net/);
+  const joshMail = TrustStrip.htmlFrom([{ id: 'mail', enabled: true, label: 'Email josh@soteriaservices.net', icon: 'badge', href: 'mailto:josh@soteriaservices.net' }]);
+  assert.match(joshMail, /href="mailto:josh@soteriaservices\.net"/);
+  assert.match(joshMail, /josh@soteriaservices\.net/);
+  assert.doesNotMatch(html, /mailto:|@soteriaservices\.net|[0-9]{3}[-.\s][0-9]{3}/);
+
+  const linked = TrustStrip.htmlFrom([
+    { id: 'google-reviews', enabled: true, label: 'Google reviews', icon: 'star', href: 'https://maps.google.com/example', linkRequired: true }
+  ]);
+  assert.match(linked, /href="https:\/\/maps\.google\.com\/example" target="_blank" rel="noopener noreferrer"/);
+  assert.match(linked, /opens in a new tab/);
+
+  const shell = indexHtml();
+  assert.match(shell, /src="\/config\/trust-strip\.js"/);
+  assert.equal(shell.includes('<main id="app"></main>'), true);
+  const withStrip = TrustStrip.injectIntoMain(shell, html);
+  assert.match(withStrip, /<main id="app"><section class="trust-strip"/);
+  assert.equal(TrustStrip.injectIntoMain(withStrip, html), withStrip);
+  assert.throws(() => TrustStrip.injectIntoMain('<main id="app"><p>kept</p></main>', html), /empty <main id="app">/);
+
+  const app = fs.readFileSync('app.js', 'utf8');
+  assert.match(app, /Book a Discovery Call'\)\+\(typeof TrustStrip!=='undefined'\?TrustStrip\.html\(\):''\)\+'<section class="section" id="featured">/);
+  assert.match(app, /product-detail">'\+purchase\+\(typeof TrustStrip!=='undefined'\?TrustStrip\.html\(\):''\)\+'<div class="product-follow">/);
+  const expansion = fs.readFileSync('expansion.js', 'utf8');
+  assert.match(expansion, /medical\?'':trustStripMarkup\(\)/);
+  assert.match(expansion, /page\.replace\('<\/section>', '<\/section>' \+ trustStripMarkup\(\)\)/);
+  assert.match(expansion, /trustStripMarkup\(\)\+redCrossSection\(\)/);
+  assert.match(fs.readFileSync('lib/prerender.js', 'utf8'), /config\/trust-strip\.js/);
+  assert.match(fs.readFileSync('styles.css', 'utf8'), /\.trust-strip ul\{display:flex;flex-wrap:wrap/);
+
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'soteria-trust-'));
+  fs.writeFileSync(path.join(root, 'index.html'), shell);
+  copyProductShells(root, path.join(root, 'index.html'), [{ id: 'sos-zoll-aed-plus', name: 'ZOLL AED Plus', description: 'An AED.' }]);
+  const productHtml = fs.readFileSync(path.join(root, 'products', 'sos-zoll-aed-plus', 'index.html'), 'utf8');
+  assert.match(productHtml, /<title>ZOLL AED Plus \| Soteria Services<\/title>/);
+  assert.match(productHtml, /<main id="app"><section class="trust-strip"/);
+  assert.match(productHtml, /Secure checkout by Stripe/);
+  assert.doesNotMatch(productHtml, /Google reviews|Training Partner|Wallaceburg/);
+
+  const context = { TrustStrip, document: { addEventListener() {} }, location: { search: '' }, URLSearchParams };
+  vm.createContext(context);
+  const productLine = app.split(/\r?\n/).find((line) => line.startsWith('function productDetail('));
+  vm.runInContext(productLine + '\nthis.detail = productDetail();', Object.assign(context, {
+    route: () => '/products/widget',
+    products: () => [{ id: 'widget', name: 'Widget AED', description: 'A device', category: 'Kits', category_id: 'kits', tag: '', amount: 100 }],
+    hero: (title) => '<section class="hero"><h1>' + title + '</h1></section>',
+    esc: (value) => String(value || ''),
+    productImage: () => '',
+    stockPill: () => '',
+    productPriceMarkup: () => '<p class="price">PRICE</p>',
+    availabilityMarkup: () => '',
+    productAction: () => '<button class="btn">Add to cart</button>',
+    productDescription: () => '<p>DESC</p>',
+    CatalogueSections: { productActionKind: () => 'cart' }
+  }));
+  const detail = context.detail;
+  const purchaseAt = detail.indexOf('class="product-purchase"');
+  const priceAt = detail.indexOf('PRICE');
+  const buttonAt = detail.indexOf('Add to cart');
+  const stripAt = detail.indexOf('id="trust-strip"');
+  const followAt = detail.indexOf('class="product-follow"');
+  assert.ok(purchaseAt >= 0 && priceAt > purchaseAt && buttonAt > priceAt && stripAt > buttonAt && followAt > stripAt);
+
+  const home = await prerenderPublicHtml(shell, '/');
+  const courses = await prerenderPublicHtml(shell, '/courses');
+  const online = await prerenderPublicHtml(shell, '/online-courses');
+  const corporate = await prerenderPublicHtml(shell, '/corporate-training');
+  const about = await prerenderPublicHtml(shell, '/about');
+  const shop = await prerenderPublicHtml(shell, '/shop');
+  function main(html) {
+    const match = html.match(/<main id="app">([\s\S]*?)<\/main>/);
+    assert.ok(match);
+    return match[1];
+  }
+  function placedBelowHero(body) {
+    const heroEnd = body.indexOf('</section>');
+    const strip = body.indexOf('id="trust-strip"');
+    assert.ok(heroEnd > 0 && strip > heroEnd, body.slice(0, 400));
+  }
+  for (const page of [home, courses, online, corporate]) {
+    const body = main(page);
+    assert.match(body, /id="trust-strip"/);
+    assert.match(body, /Secure checkout by Stripe/);
+    assert.match(body, /Since 2017/);
+    assert.match(body, /Canadian company in Ontario/);
+    assert.match(body, /Products supplied through SOS Emergency Response Technologies/);
+    assert.match(body, /Authorized reseller of Canadian Red Cross online courses/);
+    assert.doesNotMatch(body, /Google reviews|Training Partner|Wallaceburg|money-back/);
+    placedBelowHero(body);
+  }
+  const homeBody = main(home);
+  assert.ok(homeBody.indexOf('id="trust-strip"') < homeBody.indexOf('id="featured"'));
+  const courseBody = main(courses);
+  assert.ok(courseBody.indexOf('id="trust-strip"') < courseBody.indexOf('id="in-person-corporate-training"'));
+  assert.match(courseBody, /Lambton County \(Sarnia\)/);
+  assert.doesNotMatch(main(about), /id="trust-strip"/);
+  assert.doesNotMatch(main(shop), /id="trust-strip"/);
+  assert.match(fs.readFileSync('lib/first-aid-training-page.js', 'utf8'), /TrustStrip\.html\(\)/);
+
+  console.log('Trust strip checks passed.');
+})().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});
