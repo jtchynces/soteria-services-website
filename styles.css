@@ -15,3 +15,16 @@
 .product-purchase .actions{margin-top:16px}
 .product-follow{border-top:1px solid var(--line);padding-top:28px}.shop-category{margin-top:32px}.shop-category h2{margin-bottom:12px}.availability-note{margin:0 0 12px;font-size:13px;line-height:1.45;color:var(--ink)}
 @media(max-width:640px){.product-purchase{padding:16px;margin-bottom:32px}.product-purchase .actions .btn,.product-purchase .quote-quantity,.product-purchase .quote-quantity input{display:block;width:100%}.product-follow{padding-top:22px}}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.footer-cookie-settings{background:transparent;border:0;color:#fff;font-weight:750;text-decoration:underline;text-underline-offset:3px;padding:8px 0;min-height:44px;cursor:pointer}
+.footer-cookie-settings:hover,.footer-cookie-settings:focus-visible{color:#b9dcff}
+.footer-cookie-settings:focus-visible,.cookie-banner :focus-visible{outline:3px solid #b9dcff;outline-offset:3px}
+.cookie-banner{position:fixed;z-index:40;left:0;right:0;bottom:16px;width:min(440px,calc(100% - 32px));margin:0 auto;color:var(--ink)}
+.cookie-banner-inner{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 18px 45px rgba(0,18,43,.22);padding:20px}
+.cookie-banner h2{font-size:22px;color:var(--blue);margin:0 0 8px}
+.cookie-banner p{margin:0 0 14px;color:#213247}
+.cookie-banner-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.cookie-banner .btn{min-height:44px}
+.cookie-privacy{color:var(--blue);font-weight:750;text-decoration:underline;text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center}
+@media(max-width:640px){.cookie-banner{max-width:none}body.cookie-banner-open{padding-bottom:240px}.cookie-banner-actions .btn{flex:1 1 100%}}
+@media(prefers-reduced-motion:reduce){.cookie-banner{scroll-behavior:auto}}

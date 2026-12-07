@@ -16,6 +16,7 @@ const rootFiles = [
   'installation-eligibility.js',
   'address-complete.js',
   'checkout-totals.js',
+  'analytics.js',
   'lib/hst.js',
   'lib/shipping.js',
   'robots.txt',

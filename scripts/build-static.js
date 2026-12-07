@@ -4,6 +4,7 @@ const { execFileSync } = require('child_process');
 const { rootFiles, assertOutputAssets } = require('./deploy-assets');
 const { writeSitemap, publicProducts, copyProductShells } = require('./generate-sitemap');
 const { applyFirstAidTrainingHtml } = require('../lib/first-aid-training-page');
+const { applyPublicAnalyticsHtml } = require('../lib/public-analytics');
 
 const root = process.cwd();
 const dist = path.join(root, 'dist');
@@ -77,7 +78,8 @@ const appRoutes = [
   'accessibility-statement'
 ];
 
-const shell = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const shell = applyPublicAnalyticsHtml(fs.readFileSync(path.join(root, 'index.html'), 'utf8'));
+fs.writeFileSync(path.join(dist, 'index.html'), shell);
 for (const route of appRoutes) {
   const target = path.join(dist, route);
   fs.mkdirSync(target, { recursive: true });
@@ -90,7 +92,7 @@ for (const route of appRoutes) {
 // cleanUrls serves /products/<id> from these shells. Each file has that product's title,
 // description, and canonical URL so the first HTML response is not the homepage shell.
 const products = await publicProducts();
-copyProductShells(dist, path.join(root, 'index.html'), products);
+copyProductShells(dist, path.join(dist, 'index.html'), products);
 
 assertOutputAssets(dist);
 console.log('Static site built to dist.');

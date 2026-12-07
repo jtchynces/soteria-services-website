@@ -22,7 +22,11 @@ VITE_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
 ENABLE_DEMO_CONTENT=false
 ENABLE_STRIPE_SANDBOX_CHECKOUT=false
+VITE_GA_MEASUREMENT_ID=
+GOOGLE_SITE_VERIFICATION=
 ```
+
+`VITE_GA_MEASUREMENT_ID` and `GOOGLE_SITE_VERIFICATION` are optional and public. Leave them unset until the Analytics and Search Console properties exist. Setup steps are in [docs/analytics.md](docs/analytics.md).
 
 `ENABLE_LIVE_CHECKOUT` is not listed above because local and Preview must leave it unset. It is read only when `VERCEL_ENV` is exactly `production`. The value must be `true` after trimming and ignoring letter case. `"true"` with quote characters stays off. Live mode then requires `STRIPE_SECRET_KEY=sk_live_...`, `VITE_STRIPE_PUBLISHABLE_KEY=pk_live_...`, and `STRIPE_WEBHOOK_SECRET`. A test key is refused while that switch is on. A live key is refused on Preview, locally, and in production when the switch is off.
 
@@ -145,6 +149,17 @@ Codex migrations 005–011 stay as they are. They do not change `handle_new_user
 `config/shipping.js` is the shipping rule file. The active rule is a placeholder flat $19.99 CAD per order, and that amount is `fulfilment.ship.shippingCents` in the same file. `fulfilment.install.shippingCents` is `0`. When the customer chooses shipping and the parcel has a weight and dimensions, checkout asks Canada Post Get Rates (`POST /rs/ship/price` on `ct.soa-gw.canadapost.ca` in development and `soa-gw.canadapost.ca` in production) and charges the re-rated service. The username, password, customer number, origin postal code, environment, and optional contract id are server-only (`CANADA_POST_API_USERNAME`, `CANADA_POST_API_PASSWORD`, `CANADA_POST_CUSTOMER_NUMBER`, `CANADA_POST_ORIGIN_POSTAL_CODE`, `CANADA_POST_ENV`, `CANADA_POST_CONTRACT_ID`). `ADDRESSCOMPLETE_API_KEY` is public and is returned by `/api/site-settings` for the cart address fields. If Canada Post is unset, errors, times out, or a line has no weight or dimensions, checkout uses that flat rate. An active quote or weight-and-size rule still asks for a shipping quote instead. Free in-person installation does not call Canada Post. Installation is free only when `installationEligible` in `installation-eligibility.js` accepts the postal code: a Canadian code that starts with N after trimming and ignoring case. An N code chooses free in-person installation or shipping. Any other code is shipping only, and a requested installation is rejected. The paid-order email states `Fulfilment: Free in-person installation (postal code N..)` or `Fulfilment: Shipped`. If installation was requested and the Stripe shipping postal code does not start with N, the order notes and the email include `installation requested but address not eligible, review`. Kit installation is off.
 
 Set `ENABLE_STRIPE_SANDBOX_CHECKOUT=true`, `STRIPE_SECRET_KEY=sk_test_...`, and `VITE_STRIPE_PUBLISHABLE_KEY=pk_test_...` before test checkout. Live keys (`sk_live_` and `pk_live_`) are accepted only when `VERCEL_ENV=production` and `ENABLE_LIVE_CHECKOUT=true`. That live switch also requires `STRIPE_WEBHOOK_SECRET`. While it is on, test keys are refused. Live keys are refused on Preview, locally, and when the switch is off. A valid live path marks the same confirmed in-stock catalogue items checkout-ready as sandbox does, and still does not set `checkout_before_tax_confirmation`. Order email is sent only after a signature-verified `checkout.session.completed` webhook, to `ORDER_NOTIFICATION_EMAIL` or `josh@soteriaservices.net`. The same event posts a paid-order summary to `ORDER_CHAT_WEBHOOK_URL` when that server-only value is a valid http(s) URL. An empty or invalid URL skips the post. `ORDER_CHAT_WEBHOOK_SECRET`, also server-only, signs the raw JSON body with HMAC-SHA256. The headers are `X-Soteria-Signature: sha256=<hex>`, `X-Webhook-Signature: sha256=<hex>`, and `X-Hub-Signature-256: sha256=<hex>`. A chat timeout or HTTP error does not fail the Stripe webhook. The secret and any URL query token are not logged.
+
+## Google Analytics and Search Console
+
+The website reads analytics configuration from the environment at build time and when the local server renders HTML. No measurement ID or verification token is stored in git. Full steps for Joshua are in [docs/analytics.md](docs/analytics.md).
+
+Set these in the Vercel project for Production (and Preview, if you want to test there):
+
+- `VITE_GA_MEASUREMENT_ID`: the GA4 web stream measurement ID, shaped like `G-` plus letters and numbers. Unset means the Google tag is not loaded and the cookie banner stays hidden.
+- `GOOGLE_SITE_VERIFICATION`: the Search Console HTML-tag token only. It is rendered as `<meta name="google-site-verification">` on every page, including prerendered routes. Unset means the tag is omitted.
+
+After the variables are saved, redeploy so the build can stamp them into the HTML. Do not paste a real ID into the repository.
 
 ## Deploy to Vercel
 

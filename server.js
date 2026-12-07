@@ -8,6 +8,7 @@ const { supplierReviewsHandler } = require('./lib/supplier');
 const { supplierImportHandler } = require('./lib/supplier-import');
 const { applyFirstAidTrainingHtml } = require('./lib/first-aid-training-page');
 const { applyProductHtml } = require('./lib/product-page-html');
+const { applyPublicAnalyticsHtml } = require('./lib/public-analytics');
 const { publicProducts } = require('./scripts/generate-sitemap');
 
 const envPath = path.join(__dirname, '.env');
@@ -100,7 +101,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   const safeUrl = decodeURIComponent(url.pathname).replace(/^\/+/, '');
-  const publicFiles = new Set(['index.html', 'app.js', 'featured.js', 'catalogue-sections.js', 'first-aid-training-copy.js', 'expansion.js', 'supplier-admin.js', 'aed-sheet.js', 'aed-catalog.js', 'quote-cart.js', 'installation-eligibility.js', 'address-complete.js', 'checkout-totals.js', 'lib/hst.js', 'lib/shipping.js', 'styles.css', 'robots.txt', 'sitemap.xml']);
+  const publicFiles = new Set(['index.html', 'app.js', 'featured.js', 'catalogue-sections.js', 'first-aid-training-copy.js', 'expansion.js', 'supplier-admin.js', 'aed-sheet.js', 'aed-catalog.js', 'quote-cart.js', 'installation-eligibility.js', 'address-complete.js', 'checkout-totals.js', 'analytics.js', 'lib/hst.js', 'lib/shipping.js', 'styles.css', 'robots.txt', 'sitemap.xml']);
   const allowedAsset = /^(assets|config)\/[a-zA-Z0-9_./-]+$/.test(safeUrl) && !safeUrl.split('/').includes('..');
   if (safeUrl && !publicFiles.has(safeUrl) && !allowedAsset && path.extname(safeUrl)) {
     res.writeHead(403);
@@ -117,21 +118,18 @@ const server = http.createServer(async (req, res) => {
 
   const ext = path.extname(filePath).toLowerCase();
   const pathname = url.pathname.replace(/\/+$/, '') || '/';
-  if (ext === '.html' && pathname === '/courses') {
-    const html = applyFirstAidTrainingHtml(fs.readFileSync(filePath, 'utf8'));
+  if (ext === '.html') {
+    let html = fs.readFileSync(filePath, 'utf8');
+    if (pathname === '/courses') html = applyFirstAidTrainingHtml(html);
+    const productMatch = /^\/products\/([^/]+)$/.exec(pathname);
+    if (productMatch) {
+      const product = await publishedProduct(decodeURIComponent(productMatch[1]));
+      if (product) html = applyProductHtml(html, product);
+    }
+    html = applyPublicAnalyticsHtml(html);
     res.writeHead(200, { 'Content-Type': mimeTypes['.html'] });
     res.end(html);
     return;
-  }
-  const productMatch = ext === '.html' && /^\/products\/([^/]+)$/.exec(pathname);
-  if (productMatch) {
-    const product = await publishedProduct(decodeURIComponent(productMatch[1]));
-    if (product) {
-      const html = applyProductHtml(fs.readFileSync(filePath, 'utf8'), product);
-      res.writeHead(200, { 'Content-Type': mimeTypes['.html'] });
-      res.end(html);
-      return;
-    }
   }
   res.writeHead(200, { 'Content-Type': mimeTypes[ext] || 'application/octet-stream' });
   fs.createReadStream(filePath).pipe(res);
