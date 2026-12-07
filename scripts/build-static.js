@@ -4,6 +4,7 @@ const { execFileSync } = require('child_process');
 const { rootFiles, assertOutputAssets } = require('./deploy-assets');
 const { writeSitemap, publicProducts, copyProductShells } = require('./generate-sitemap');
 const { applyFirstAidTrainingHtml } = require('../lib/first-aid-training-page');
+const { prerenderPublicHtml } = require('../lib/prerender');
 const { APP_ROUTES } = require('../lib/site-routes');
 
 const root = process.cwd();
@@ -47,12 +48,16 @@ for (const route of APP_ROUTES) {
   // cleanUrls serves route/index.html before rewrites. Unknown paths have no file
   // and no catch-all rewrite, so Vercel serves dist/404.html with HTTP 404.
   // /courses keeps the First Aid and CPR title, canonical, and visible service-area card.
-  const html = route === 'courses' ? applyFirstAidTrainingHtml(shell) : shell;
+  const prepared = route === 'courses' ? applyFirstAidTrainingHtml(shell) : shell;
+  const html = await prerenderPublicHtml(prepared, '/' + route);
   fs.writeFileSync(path.join(target, 'index.html'), html);
 }
 
+fs.writeFileSync(path.join(dist, 'index.html'), await prerenderPublicHtml(shell, '/'));
+
 // cleanUrls serves /products/<id> from these shells. Each file has that product's title,
-// description, and canonical URL so the first HTML response is not the homepage shell.
+// description, and canonical URL. The source shell is used so the homepage prerender
+// does not become the product body. The browser still renders the product view.
 const products = await publicProducts();
 copyProductShells(dist, path.join(root, 'index.html'), products);
 

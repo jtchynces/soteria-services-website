@@ -6,7 +6,7 @@ const { handleAuthApi } = require('./lib/auth');
 const { handleContentApi, publicSettingsHandler, productsHandler } = require('./lib/content');
 const { supplierReviewsHandler } = require('./lib/supplier');
 const { supplierImportHandler } = require('./lib/supplier-import');
-const { applyFirstAidTrainingHtml } = require('./lib/first-aid-training-page');
+const { isPrerenderedPath, prerenderPublicHtml } = require('./lib/prerender');
 const { normalizePathname, isNormalizedSpaPath } = require('./lib/site-routes');
 const { applyProductHtml } = require('./lib/product-page-html');
 const { publicProducts } = require('./scripts/generate-sitemap');
@@ -135,8 +135,9 @@ const server = http.createServer(async (req, res) => {
 
 async function serveSpaShell(res, pathname) {
   const filePath = path.join(root, 'index.html');
-  if (pathname === '/courses') {
-    const html = applyFirstAidTrainingHtml(fs.readFileSync(filePath, 'utf8'));
+  const shell = fs.readFileSync(filePath, 'utf8');
+  if (isPrerenderedPath(pathname)) {
+    const html = await prerenderPublicHtml(shell, pathname);
     res.writeHead(200, { 'Content-Type': mimeTypes['.html'] });
     res.end(html);
     return;
