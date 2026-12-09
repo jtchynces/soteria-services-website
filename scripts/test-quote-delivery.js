@@ -7,7 +7,7 @@ require.cache[contentPath] = { id: contentPath, filename: contentPath, loaded: t
   productsHandler: () => {}, getProductById: () => {}, saveOrderRecord: () => {}
 } };
 const { quoteRequest } = require('../lib/commerce');
-const req = Readable.from([JSON.stringify({ name: 'Customer', email: 'customer@valid.ca', serviceInterest: 'AED Sales', message: 'AED model', deliveryPreference: 'Local delivery inquiry', deliveryLocation: 'Wallaceburg' })]);
+const req = Readable.from([JSON.stringify({ name: 'Customer', email: 'customer@valid.ca', serviceInterest: 'AED Sales', message: 'AED model', deliveryPreference: 'Local delivery inquiry', deliveryLocation: 'Wallaceburg', formRenderedAt: Date.now() - 10000 })]);
 req.method = 'POST'; req.headers = {};
 let status;
 const res = { writeHead(code) { status = code; }, end() {} };

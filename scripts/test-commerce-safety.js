@@ -25,7 +25,7 @@ async function call(handler, body, headers = {}) {
 (async () => {
   const invalid = await call(quoteRequest, { name: '', email: 'bad' });
   assert.equal(invalid.status, 400);
-  const unsaved = await call(quoteRequest, { name: 'Client', email: 'client@valid.ca' });
+  const unsaved = await call(quoteRequest, { name: 'Client', email: 'client@valid.ca', formRenderedAt: Date.now() - 10000 });
   assert.equal(unsaved.status, 503);
   assert.match(unsaved.payload.error, /could not be saved/i);
   const unsigned = await call(stripeWebhook, { type: 'checkout.session.completed', data: { object: {} } });

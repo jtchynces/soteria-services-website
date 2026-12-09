@@ -56,6 +56,7 @@ const context = {
   FormData: class { constructor(form) { this.form = form; } get() { return selectedAed; } [Symbol.iterator]() { return (this.form.fields || [])[Symbol.iterator](); } },
   document:{ getElementById: id => id === 'aed-configurator-form' ? configForm : null, querySelectorAll: () => [], addEventListener: (type, fn) => { submit = fn; } },
   esc:value => String(value || ''), money:cents => '$' + (cents / 100).toFixed(2), productPath:item => '/products/' + item.id,
+  quoteGuardMarkup: (id) => '<div class="quote-hp"><label for="'+id+'">Website</label><input id="'+id+'" name="company_website" value=""><input type="hidden" name="formRenderedAt" value="1"></div>',
   hero:title => '<h1>' + title + '</h1>', setMessage: (id, html) => { message = html; },
   fetch: async (url, options) => { sent = JSON.parse(options.body); return { ok:true }; }, jsonResponse:async () => ({ ok:true })
 };
