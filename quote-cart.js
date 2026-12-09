@@ -34,6 +34,11 @@ const QuoteCart = (() => {
     if (badge) badge.textContent = String(read().items.reduce((sum, item) => sum + (Number.isInteger(item.quantity) ? item.quantity : 0), 0));
   }
   function isRedCrossCourse(product) { return !!(product && product.category === 'Online Courses' && product.tag === 'Canadian Red Cross'); }
+  function stockBlocksPurchase(product) {
+    if (typeof CatalogueSections !== 'undefined' && typeof CatalogueSections.knownOutOfStock === 'function') return CatalogueSections.knownOutOfStock(product);
+    const text = (String(product && product.inventory_status || '') + ' ' + String(product && product.stock_label || '')).toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+    return /\bout of stock\b|\bunavailable\b|\bsold out\b/.test(text);
+  }
   function participantFields(index, quantity, participants) {
     const people = Array.isArray(participants) ? participants : [];
     let html = '';
@@ -71,7 +76,7 @@ const QuoteCart = (() => {
   }
   function pricedRows(cart) {
     const catalog = products();
-    const eligible = product => !!product && product.enabled !== false && product.checkout_verified === true && product.price_verified === true && product.fulfillment_verified === true && product.shipping_verified === true && ['buy_now','deposit_only'].includes(product.mode) && product.currency === 'cad' && Number.isSafeInteger(product.amount) && product.amount >= 50 && !['out_of_stock','unavailable','sold_out'].includes(String(product.inventory_status || '').toLowerCase());
+    const eligible = product => !!product && product.enabled !== false && product.checkout_verified === true && product.price_verified === true && product.fulfillment_verified === true && product.shipping_verified === true && ['buy_now','deposit_only'].includes(product.mode) && product.currency === 'cad' && Number.isSafeInteger(product.amount) && product.amount >= 50 && !stockBlocksPurchase(product);
     const resolved = cart.items.map(item => ({ item, product:catalog.find(entry => entry.id === item.productId) }));
     const quantityOk = row => Number.isInteger(row.item.quantity) && row.item.quantity >= 1 && row.item.quantity <= 99;
     const devices = resolved.filter(row => row.product && AedCatalog.build([row.product]).aeds.length);
@@ -217,6 +222,7 @@ const QuoteCart = (() => {
       const input = button.closest('article, .card')?.querySelector('[data-quote-card-quantity]');
       try {
         if (!product) throw new Error('This product is no longer available.');
+        if (stockBlocksPurchase(product)) throw new Error('This item is out of stock. Please request a quote.');
         add([{ productId:product.id, quantity:Number(input?.value || 1) }]);
         button.textContent = 'Added to Cart';
       } catch (error) { button.textContent = error.message; }
@@ -238,7 +244,7 @@ const QuoteCart = (() => {
       if (legacyError) throw new Error('Please request a quote for this cart.');
       const catalog = products();
       const rows = cart.items.map(item => ({ item, product: catalog.find(entry => entry.id === item.productId) }));
-      const ok = product => !!product && product.enabled !== false && product.checkout_verified === true && product.price_verified === true && product.fulfillment_verified === true && product.shipping_verified === true && ['buy_now','deposit_only'].includes(product.mode) && product.currency === 'cad' && Number.isSafeInteger(product.amount) && product.amount >= 50 && !['out_of_stock','unavailable','sold_out'].includes(String(product.inventory_status || '').toLowerCase());
+      const ok = product => !!product && product.enabled !== false && product.checkout_verified === true && product.price_verified === true && product.fulfillment_verified === true && product.shipping_verified === true && ['buy_now','deposit_only'].includes(product.mode) && product.currency === 'cad' && Number.isSafeInteger(product.amount) && product.amount >= 50 && !stockBlocksPurchase(product);
       const devices = rows.filter(row => row.product && AedCatalog.build([row.product]).aeds.length);
       const buy = rows.filter(row => ok(row.product) && Number.isInteger(row.item.quantity) && row.item.quantity >= 1 && row.item.quantity <= 99 && !(AedCatalog.build([row.product]).accessories.length && devices.length && !devices.some(device => AedCatalog.compatible(device.product, row.product))));
       if (!buy.length) throw new Error('Please request a quote for this cart.');
