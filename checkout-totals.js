@@ -26,12 +26,13 @@ var CheckoutTotals = (function () {
         quoteRequired: false,
         label: config.fulfilment.install.label,
         source: 'install',
-        placeholder: false
+        placeholder: false,
+        note: ''
       };
     }
     const shippable = (items || []).filter((item) => item && item.shippable !== false);
     if (!shippable.length) {
-      return { amountCents: 0, quoteRequired: false, label: '', source: 'none', placeholder: false };
+      return { amountCents: 0, quoteRequired: false, label: '', source: 'none', placeholder: false, note: '' };
     }
     const quoted = quoteShippingFn()(items, { country: 'CA' });
     if (quoted.status === 'quote_required') {
@@ -41,7 +42,8 @@ var CheckoutTotals = (function () {
         label: quoted.label || 'Shipping quote required',
         source: 'quote',
         placeholder: false,
-        message: quoted.note || ''
+        message: quoted.note || '',
+        note: ''
       };
     }
     const configuredFlat = Number(config.fulfilment.ship.shippingCents) || 0;
@@ -52,7 +54,8 @@ var CheckoutTotals = (function () {
       quoteRequired: false,
       label: quoted.label || config.fulfilment.ship.label,
       source: 'flat',
-      placeholder: Boolean(quoted.placeholder)
+      placeholder: Boolean(quoted.placeholder),
+      note: quoted.status === 'priced' ? (quoted.note || '') : ''
     };
   }
 
@@ -72,11 +75,13 @@ var CheckoutTotals = (function () {
     let shippingCents = preview.amountCents;
     let shippingLabel = settings.shippingLabel || preview.label || '';
     let shippingSource = preview.source;
+    let shippingNote = preview.note || '';
     const quoteRequired = preview.quoteRequired;
     if (choice !== 'install' && !quoteRequired && Number.isInteger(settings.shippingCents) && settings.shippingCents >= 0) {
       shippingCents = settings.shippingCents;
       shippingSource = settings.shippingSource || 'selected';
       if (settings.shippingLabel) shippingLabel = settings.shippingLabel;
+      if (shippingSource !== 'flat') shippingNote = '';
     }
     const installationCents = Number(settings.installationCents) || 0;
     const lines = linesOf(items);
@@ -89,6 +94,7 @@ var CheckoutTotals = (function () {
       shippingLabel,
       shippingQuoteRequired: quoteRequired,
       shippingSource,
+      shippingNote: quoteRequired ? '' : shippingNote,
       shippingPlaceholder: shippingSource === 'flat' ? preview.placeholder : false,
       itemTax: tax.itemTax,
       shippingTax: quoteRequired ? 0 : tax.shippingTax,
@@ -123,13 +129,17 @@ var CheckoutTotals = (function () {
       ? 'Shipping (' + escapeText(summary.shippingLabel) + ')'
       : 'Shipping';
     const showShippingTax = summary.shippingTaxable || (summary.shippingCents === 0 && summary.taxableItems);
+    const shippingNote = summary.shippingNote
+      ? '<p class="summary-note" data-shipping-note>' + escapeText(summary.shippingNote) + '</p>'
+      : '';
     return '<div class="summary-list" data-cart-summary>'
       + row('subtotal', 'Item subtotal', summary.itemSubtotal, format)
       + row('shipping', shippingLabel, summary.shippingCents, format)
       + itemTax
       + (showShippingTax ? row('shipping-hst', 'HST on shipping (13%)', summary.shippingTax, format) : '')
       + '<p class="summary-total" data-summary="total" data-cents="' + summary.total + '"><span>Total</span><strong>' + moneyText(summary.total, format) + '</strong></p>'
-      + '</div>';
+      + '</div>'
+      + shippingNote;
   }
 
   return { previewShipping, summarizeCheckout, markup };

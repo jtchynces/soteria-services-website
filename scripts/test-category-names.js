@@ -27,6 +27,8 @@ assert.equal(canonicalCategory({ category: 'FIRST AID KITS' }), 'First Aid Kits 
 assert.equal(canonicalCategory({ category: 'PPE', product_type: 'Gloves', name: 'Nitrile gloves' }), 'Gloves');
 assert.equal(canonicalCategory({ category: 'AED Sales', name: 'Admin renamed AED' }), 'AED Sales');
 assert.equal(canonicalCategory({ category: 'aed devices' }), 'AED Devices');
+assert.equal(canonicalCategory({ id: 'sos-web-ert', category: 'Supplier training courses (SOS)' }), 'Training courses');
+assert.doesNotMatch(canonicalCategory({ id: 'sos-web-cpr', category: 'Supplier training courses (SOS)' }), /supplier|\bSOS\b|sostor/i);
 assert.equal(canonicalCategory({ name: 'Athletic Standard Utility Box', category: 'Miscellaneous', product_type: 'Miscellaneous' }), 'First Aid Kits & Refills');
 assert.equal(canonicalCategory({ name: 'Athletic Standard - Utility Box (Plastic) Medium', category: 'First Aid Training' }), 'First Aid Kits & Refills');
 assert.notEqual(canonicalCategory({ name: 'Athletic Standard Kit, Refill', category: 'First Aid Supplies' }), 'First Aid Kits & Refills');

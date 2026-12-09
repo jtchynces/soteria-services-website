@@ -70,19 +70,37 @@ var CatalogueSections = {
     if (CatalogueSections.isSupplierTrainingCourse(product)) return false;
     return CatalogueSections.isEquipmentCategory(product && product.category);
   },
+  // Known out of stock only. Unknown, missing, and in-stock text do not match.
+  // app.js cart() and quote-cart.js repeat this pattern where this object may be absent.
+  knownOutOfStock(product) {
+    var text = (String(product && product.inventory_status || '') + ' ' + String(product && product.stock_label || ''))
+      .toLowerCase()
+      .replace(/[_-]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return /\bout of stock\b|\bunavailable\b|\bsold out\b/.test(text);
+  },
   productActionKind(product) {
     var ready = /soteria ready/i.test(String(product && product.category || '') + ' ' + String(product && product.name || ''));
     var discovery = !!product && (product.mode === 'inquiry_only' || product.mode === 'discovery_call');
     var priced = !!product && product.price_verified === true && Number(product.amount) > 0 && !product.contact_for_pricing;
     var redCross = CatalogueSections.isRedCrossCourse(product);
-    if (redCross) return !discovery && priced && product.mode === 'buy_now' ? 'cart' : 'quote';
+    var blocked = CatalogueSections.knownOutOfStock(product);
+    if (redCross) return !discovery && priced && product.mode === 'buy_now' && !blocked ? 'cart' : 'quote';
     var heldCourse = CatalogueSections.isTrainingProduct(product) || CatalogueSections.isSupplierTrainingCourse(product);
     if (heldCourse) return discovery ? 'discovery' : 'quote';
-    if (!ready && !discovery && priced) return 'cart';
+    if (!ready && !discovery && priced && !blocked) return 'cart';
     if (discovery) return 'discovery';
     return 'quote';
   },
   DESCRIPTION_FOLD: 240,
+  imageBox(product) {
+    var width = Number(product && product.image_width);
+    var height = Number(product && product.image_height);
+    if (!Number.isInteger(width) || width < 1) width = 640;
+    if (!Number.isInteger(height) || height < 1) height = 480;
+    return { width: width, height: height };
+  },
   productImageMarkup(product, esc) {
     var encode = esc || function (value) { return String(value || ''); };
     var kind = product && product.image_placeholder || '';
@@ -91,9 +109,54 @@ var CatalogueSections = {
       src = '/assets/placeholders/default.svg';
       kind = kind || 'default';
     }
-    var alt = kind ? ((product && (product.image_alt || product.name)) || 'Product') + ' placeholder' : (product && product.name || '');
+    var alt = kind ? ((product && (product.image_alt || product.name)) || 'Product') + ' placeholder' : (product && (product.name || 'Product'));
     var mark = kind ? ' data-image-placeholder="' + encode(kind) + '"' : '';
-    return '<img class="product-image' + (kind ? ' is-placeholder' : '') + '" loading="lazy" src="' + encode(src) + '" alt="' + encode(alt) + '"' + mark + '>';
+    var box = CatalogueSections.imageBox(product);
+    return '<img class="product-image' + (kind ? ' is-placeholder' : '') + '" loading="lazy" src="' + encode(src) + '" alt="' + encode(alt) + '" width="' + box.width + '" height="' + box.height + '"' + mark + '>';
+  },
+  productSectionCrumb(product) {
+    var category = String(product && product.category || '').trim().toLowerCase();
+    var id = String(product && product.id || '');
+    var tag = String(product && product.tag || '').trim().toLowerCase();
+    if (tag === 'canadian red cross' || id.indexOf('crc-online-') === 0 || category === 'online courses') {
+      return { href: '/online-courses', label: 'Online Courses' };
+    }
+    if (category === 'first aid training' || id.indexOf('soteria-training-') === 0 || (product && product.training_source)) {
+      return { href: '/courses', label: 'Training' };
+    }
+    return { href: '/shop', label: 'Shop' };
+  },
+  productBreadcrumbMarkup(product, esc) {
+    var encode = esc || function (value) { return String(value || ''); };
+    var section = CatalogueSections.productSectionCrumb(product);
+    var category = String(product && product.category || '').trim();
+    var name = String(product && product.name || '').trim() || 'Product';
+    var categoryHref = section.href === '/shop' && category ? '/shop?category=' + encodeURIComponent(category) : section.href;
+    var categoryCrumb = category && category.toLowerCase() !== section.label.toLowerCase()
+      ? '<a href="' + categoryHref + '" data-link>' + encode(category) + '</a>'
+      : '';
+    return '<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/" data-link>Home</a><a href="' + section.href + '" data-link>' + encode(section.label) + '</a>' + categoryCrumb + '<span aria-current="page">' + encode(name) + '</span></nav>';
+  },
+  productSpecsMarkup(product, esc) {
+    var encode = esc || function (value) { return String(value || ''); };
+    var specs = Array.isArray(product && product.specs) ? product.specs : [];
+    var items = [];
+    for (var i = 0; i < specs.length; i++) {
+      var text = String(specs[i] || '').replace(/\s+/g, ' ').trim();
+      if (!text) continue;
+      text = text
+        .replace(/SOS Emergency Response Technologies/gi, '')
+        .replace(/\bSOS Technologies\b/gi, '')
+        .replace(/https?:\/\/(?:www\.)?sostor\.com\S*/gi, '')
+        .replace(/\bsostor\.com\b/gi, '')
+        .replace(/\bsostor\b/gi, '')
+        .replace(/supplied through/gi, '')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+      if (text) items.push('<li>' + encode(text) + '</li>');
+    }
+    if (!items.length) return '';
+    return '<section class="product-specs"><h2>Specifications</h2><ul>' + items.join('') + '</ul></section>';
   },
   productDescriptionMarkup(product, esc, compact) {
     var encode = esc || function (value) { return String(value || ''); };

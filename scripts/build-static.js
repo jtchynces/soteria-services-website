@@ -2,9 +2,11 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { rootFiles, assertOutputAssets } = require('./deploy-assets');
-const { writeSitemap, publicProducts, copyProductShells } = require('./generate-sitemap');
+const { writeSitemap, publicProducts, copyProductShells, writeLegacyRedirects, LEGACY_REDIRECTS } = require('./generate-sitemap');
 const { applyFirstAidTrainingHtml } = require('../lib/first-aid-training-page');
 const { applyPublicAnalyticsHtml } = require('../lib/public-analytics');
+const { prerenderPublicHtml } = require('../lib/prerender');
+const { APP_ROUTES } = require('../lib/site-routes');
 
 const root = process.cwd();
 const dist = path.join(root, 'dist');
@@ -14,7 +16,10 @@ execFileSync(process.execPath, [path.join(root, 'scripts', 'validate-build.js')]
   stdio: 'inherit'
 });
 
+const catalogue = await publicProducts();
 await writeSitemap(path.join(root, 'sitemap.xml'));
+const legacyMap = writeLegacyRedirects(LEGACY_REDIRECTS, catalogue);
+console.log('Legacy product redirects: ' + Object.keys(legacyMap).length + '.');
 
 fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(dist, { recursive: true });
@@ -38,62 +43,46 @@ function copyDir(source, target) {
 }
 
 copyDir(path.join(root, 'assets'), path.join(dist, 'assets'));
-copyDir(path.join(root, 'config'), path.join(dist, 'config'));
+// The browser loads these three files. Catalogue, price, and other config
+// files stay on the server so they are not published as site URLs.
+const publicConfigFiles = ['business.js', 'shipping.js', 'trust-strip.js'];
+fs.mkdirSync(path.join(dist, 'config'), { recursive: true });
+for (const file of publicConfigFiles) {
+  fs.copyFileSync(path.join(root, 'config', file), path.join(dist, 'config', file));
+}
 
-const appRoutes = [
-  'admin',
-  'admin/products',
-  'admin/content',
-  'admin/orders',
-  'admin/settings',
-  'admin/invite',
-  'admin/supplier',
-  'products',
-  'checkout/success',
-  'checkout/cancel',
-  'request-quote',
-  'corporate-training',
-  'courses',
-  'online-courses',
-  'shop',
-  'shop-equipment',
-  'remote-medical-services',
-  'medical-services',
-  'medical-coverage-request',
-  'emergency-management',
-  'health-safety',
-  'about',
-  'aed-sales-programs',
-  'aed-configurator',
-  'cart',
-  'quote-cart',
-  'event-medical-services',
-  'mask-fit-testing',
-  'soteria-pulse',
-  'soteria-ready',
-  'why-soteria',
-  'contact',
-  'privacy-policy',
-  'terms-of-use',
-  'accessibility-statement'
-];
-
-const shell = applyPublicAnalyticsHtml(fs.readFileSync(path.join(root, 'index.html'), 'utf8'));
-fs.writeFileSync(path.join(dist, 'index.html'), shell);
-for (const route of appRoutes) {
+const shell = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+for (const route of APP_ROUTES) {
   const target = path.join(dist, route);
   fs.mkdirSync(target, { recursive: true });
-  // cleanUrls serves route/index.html before the SPA rewrite, same as products/<id>/index.html.
+  // cleanUrls serves route/index.html before rewrites. Unknown paths have no file
+  // and no catch-all rewrite, so Vercel serves dist/404.html with HTTP 404.
   // /courses keeps the First Aid and CPR title, canonical, and visible service-area card.
-  const html = route === 'courses' ? applyFirstAidTrainingHtml(shell) : shell;
+  const prepared = route === 'courses' ? applyFirstAidTrainingHtml(shell) : shell;
+  const html = await prerenderPublicHtml(prepared, '/' + route);
   fs.writeFileSync(path.join(target, 'index.html'), html);
 }
 
-// cleanUrls serves /products/<id> from these shells. Each file has that product's title,
-// description, and canonical URL so the first HTML response is not the homepage shell.
-const products = await publicProducts();
-copyProductShells(dist, path.join(dist, 'index.html'), products);
+fs.writeFileSync(path.join(dist, 'index.html'), await prerenderPublicHtml(shell, '/'));
 
+// cleanUrls serves /products/<slug> from these shells. Each file uses the public slug
+// and includes that product's title, canonical URL, JSON-LD, and visible body.
+// Retired sos- addresses stay redirects and are not written as files.
+const products = await publicProducts();
+copyProductShells(dist, path.join(root, 'index.html'), products);
+
+function stampAnalytics(dir) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) stampAnalytics(full);
+    else if (entry.name.endsWith('.html')) {
+      fs.writeFileSync(full, applyPublicAnalyticsHtml(fs.readFileSync(full, 'utf8')));
+    }
+  }
+}
+stampAnalytics(dist);
+
+require('./validate-structured-data').validateDist(dist, products);
 assertOutputAssets(dist);
 console.log('Static site built to dist.');
 }

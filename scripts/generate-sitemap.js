@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const ProductSlugs = require('../lib/product-slugs');
 
 const SITE = 'https://www.soteriaservices.net';
 
@@ -17,7 +18,6 @@ const PUBLIC_PAGES = [
   '/aed-sales-programs',
   '/aed-configurator',
   '/mask-fit-testing',
-  '/soteria-pulse',
   '/soteria-ready',
   '/why-soteria',
   '/contact',
@@ -44,6 +44,8 @@ function pageLoc(pathname) {
 function indexableProduct(product) {
   if (!product || product.enabled === false || product.training_suppressed) return false;
   if (require('../catalogue-sections').isSupplierTrainingCourse(product)) return false;
+  // Keep Soteria Pulse inquiry rows out of the public sitemap. Pulse oximeters stay.
+  if (/soteria[-\s]?pulse/i.test([product.id, product.name, product.category].join(' '))) return false;
   return !!safeProductId(product.id);
 }
 
@@ -100,6 +102,7 @@ async function publicProducts() {
       list.push({ ...product, id });
     }
     list.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+    ProductSlugs.use(list);
     return list;
   });
 }
@@ -108,10 +111,18 @@ async function publicProductIds() {
   return (await publicProducts()).map((product) => product.id);
 }
 
+function entrySlug(entry) {
+  if (entry && typeof entry === 'object') return ProductSlugs.publicSlug(entry);
+  return ProductSlugs.publicSlug({ id: entry });
+}
+
 function buildSitemapXml(productIds, lastmod) {
+  const list = Array.isArray(productIds) ? productIds : [];
+  const objects = list.filter((entry) => entry && typeof entry === 'object' && entry.id);
+  if (objects.length) ProductSlugs.use(objects);
   const urls = PUBLIC_PAGES.map(pageLoc);
-  for (const id of productIds) {
-    const safe = safeProductId(id);
+  for (const entry of list) {
+    const safe = safeProductId(entrySlug(entry));
     if (safe) urls.push(pageLoc('/products/' + encodeURIComponent(safe)));
   }
   const blocked = /\/checkout(?:\/|$)|\/cart(?:\/|$)|\/shop-equipment(?:\/|$)/;
@@ -122,7 +133,7 @@ function buildSitemapXml(productIds, lastmod) {
 }
 
 async function sitemapXml(lastmod = new Date().toISOString().slice(0, 10)) {
-  return buildSitemapXml(await publicProductIds(), lastmod);
+  return buildSitemapXml(await publicProducts(), lastmod);
 }
 
 async function writeSitemap(file, lastmod) {
@@ -131,16 +142,33 @@ async function writeSitemap(file, lastmod) {
   return xml;
 }
 
+const LEGACY_REDIRECTS = path.join(__dirname, '..', 'data', 'legacy-product-redirects.json');
+
+function writeLegacyRedirects(file, products) {
+  ProductSlugs.use(products);
+  const map = ProductSlugs.legacyMap();
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(map, null, 2) + '\n');
+  return map;
+}
+
 function copyProductShells(distDir, indexFile, products) {
-  const { applyProductHtml } = require('../lib/product-page-html');
+  const { applyProductHtml, fillProductMain, productMainInner } = require('../lib/product-page-html');
+  const { captureProductPages } = require('../lib/prerender');
+  const records = (Array.isArray(products) ? products : []).filter((entry) => entry && typeof entry === 'object' && entry.id);
+  if (records.length) ProductSlugs.use(records);
   const shell = fs.readFileSync(indexFile, 'utf8');
+  const pages = captureProductPages(records);
   for (const entry of products) {
     const product = entry && typeof entry === 'object' ? entry : { id: entry, name: entry, description: '' };
-    const safe = safeProductId(product.id);
-    if (!safe) continue;
+    const safe = safeProductId(ProductSlugs.publicSlug(product));
+    if (!safe || safe.startsWith('sos-')) continue;
+    const captured = pages.get(product.id);
+    if (!captured || captured.slug !== safe) throw new Error('Product shell slug does not match the public address for ' + product.id);
     const target = path.join(distDir, 'products', safe);
     fs.mkdirSync(target, { recursive: true });
-    fs.writeFileSync(path.join(target, 'index.html'), applyProductHtml(shell, { ...product, id: safe }));
+    const stamped = fillProductMain(applyProductHtml(shell, product), productMainInner(captured));
+    fs.writeFileSync(path.join(target, 'index.html'), stamped);
   }
 }
 
@@ -154,12 +182,17 @@ module.exports = {
   buildSitemapXml,
   sitemapXml,
   writeSitemap,
-  copyProductShells
+  copyProductShells,
+  writeLegacyRedirects,
+  LEGACY_REDIRECTS
 };
 
 if (require.main === module) {
   const target = path.join(__dirname, '..', 'sitemap.xml');
-  writeSitemap(target).then(() => {
+  publicProducts().then((products) => {
+    writeLegacyRedirects(LEGACY_REDIRECTS, products);
+    return writeSitemap(target);
+  }).then(() => {
     console.log('Wrote ' + target);
   }).catch((error) => {
     console.error(error);

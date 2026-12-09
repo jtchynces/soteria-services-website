@@ -96,7 +96,8 @@ function roster(list) {
   const index = fs.readFileSync('index.html', 'utf8');
   assert.match(index, /href="\/soteria-ready" data-link>Soteria Ready/);
   assert.doesNotMatch(index, />Soteria Pulse</);
-  assert.match(app, /route\(\)==='\/soteria-pulse'\)history\.replaceState\(null,'','\/soteria-ready'\)/);
+  assert.doesNotMatch(app, /soteria-pulse/);
+  assert.doesNotMatch(app, /history\.replaceState\(null,'','\/soteria-ready'\)/);
   assert.match(app, /filter==='Mask Fit'\?'':/);
   assert.match(app, /contact_for_pricing/);
   const priceStart = app.indexOf('function productPriceMarkup');
@@ -104,12 +105,21 @@ function roster(list) {
   const context = { esc: (value) => String(value), money: (cents) => '$' + (cents / 100).toFixed(2) };
   vm.createContext(context);
   vm.runInContext(priceFn + '\nthis.markup = productPriceMarkup;', context);
-  assert.equal(context.markup({ contact_for_pricing: true, amount: 9000, price_verified: true }), '<p><strong>Contact for pricing</strong></p>');
+  assert.equal(context.markup({ contact_for_pricing: true, amount: 9000, price_verified: true }), '<p><strong>Price on request</strong></p>');
+  const unpriced = ['soteria-training-blended-first-aid', 'soteria-training-basic-life-support', 'soteria-training-oxygen-and-airways'];
+  for (const course of plain) {
+    const html = context.markup(course);
+    assert.match(html, /<p><strong>.+<\/strong>/);
+    assert.doesNotMatch(html, /<strong>\s*<\/strong>/);
+    if (unpriced.includes(course.id)) assert.equal(html, '<p><strong>Price on request</strong></p>');
+    else assert.match(html, /\$\d/);
+  }
   assert.match(context.markup({ price_verified: true, amount: 57500, tax_behavior: 'taxable' }), /\$575\.00/);
   assert.match(context.markup({ price_verified: true, amount: 57500, tax_behavior: 'taxable' }), /HST \(13%\) \$74\.75/);
   assert.equal(context.markup({ price_verified: true, amount: 9000 }), '<p><strong>$90.00</strong></p>');
   const expansion = fs.readFileSync('expansion.js', 'utf8');
-  assert.match(expansion, /'\/soteria-pulse': soteriaReady/);
+  assert.doesNotMatch(expansion, /soteria-pulse/);
+  assert.doesNotMatch(expansion, /pulse-demo-form/);
   assert.doesNotMatch(expansion, /\['PRESTAN Equipment'/);
   delete process.env.SOS_PRICED_CATALOGUE;
   const productionRows = [

@@ -87,7 +87,7 @@ select key, value
 from (values
   ('public_site_mode', 'coming_soon'),
   ('company_name', 'Soteria Services'),
-  ('company_email', 'info@soteriaservices.net'),
+  ('company_email', 'josh@soteriaservices.net'),
   ('company_phone', ''),
   ('company_logo_url', '/assets/soteria-logo.svg'),
   ('primary_cta_text', 'Request a Quote'),

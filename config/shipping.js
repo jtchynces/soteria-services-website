@@ -1,8 +1,14 @@
 /**
  * Shipping rules for catalogue orders.
  *
- * The owner has not chosen a shipping model. Research is still underway.
- * Do not treat the active rule as final.
+ * The active flat rule is tiered by item subtotal. A priced order under
+ * $20 CAD uses the small-parcel rate. An order of $20 or more keeps the
+ * $19.99 flat rate, and so does a shipment with no priced subtotal.
+ * Items without a recorded weight use that same subtotal tier: they do not
+ * get a separate weight-based flat price. On an order of $20 or more the
+ * shopper-facing note states the subtotal rule before the missing-weight note.
+ * Canada Post live rates still replace this flat charge when a parcel has
+ * weight, dimensions, and a destination.
  *
  * Each rule can apply to a product or a category and use one of these
  * customerPays values:
@@ -27,7 +33,9 @@ const fulfilment = {
   ship: {
     id: 'ship',
     label: 'Ship it to my address',
-    shippingCents: 1999
+    shippingCents: 1999,
+    smallOrderCents: 599,
+    smallOrderBelowCents: 2000
   }
 };
 
@@ -42,8 +50,10 @@ return {
       placeholder: true,
       customerPays: 'flat_per_order',
       amountCents: fulfilment.ship.shippingCents,
+      smallOrderCents: fulfilment.ship.smallOrderCents,
+      smallOrderBelowCents: fulfilment.ship.smallOrderBelowCents,
       label: 'Canada shipping (placeholder flat rate)',
-      description: 'PLACEHOLDER, not a final rate. Flat $19.99 CAD per order, which is SOS\'s current starting shipping charge. Shipping and Ontario HST are included in the cart total and charged at checkout.'
+      description: 'Orders of $20 or more ship at the standard $19.99 rate. Orders under $20 ship at the $5.99 small-parcel rate. Items without a recorded weight use the rate for that subtotal. Shipping and Ontario HST are included in the cart total and charged at checkout.'
     },
     {
       id: 'example-aed-free-to-customer',

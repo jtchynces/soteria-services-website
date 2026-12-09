@@ -191,6 +191,13 @@ for (const host of ['https://www.googletagmanager.com', 'https://*.googletagmana
 }
 assert.match(connectSrc, /https:\/\/\*\.analytics\.google\.com/);
 assert.match(connectSrc, /https:\/\/www\.analytics\.google\.com/);
+assert.match(scriptSrc, /https:\/\/challenges\.cloudflare\.com/);
+assert.match(connectSrc, /https:\/\/challenges\.cloudflare\.com/);
+assert.match(fs.readFileSync('scripts/build-static.js', 'utf8'), /stampAnalytics\(dist\)/);
+const renderSource = fs.readFileSync('app.js', 'utf8');
+const renderAt = renderSource.indexOf('function render()');
+const renderBody = renderSource.slice(renderAt, renderSource.indexOf('function isAedDeviceProduct'));
+assert.ok(renderBody.indexOf('ProductSlugs') < renderBody.indexOf('SoteriaAnalytics.pageView()'));
 assert.match(scriptSrc, /https:\/\/cdn\.jsdelivr\.net/);
 assert.match(scriptSrc, /https:\/\/ws1\.postescanada-canadapost\.ca/);
 assert.match(scriptSrc, /sha256-bIaVlZ7HW75i\+4zDNl56Yw9HwpygUnHJpF9pk6Cbmjs=/);
@@ -422,13 +429,13 @@ async function stop(child) {
     GOOGLE_SITE_VERIFICATION: 'verify_token_123456'
   });
   try {
-    for (const path of ['/', '/contact', '/courses', '/products/sos-zoll-aed-plus']) {
+    for (const path of ['/', '/contact', '/courses', '/products/zoll-aed-plus']) {
       const html = await (await fetch(`http://127.0.0.1:${tagged.port}${path}`)).text();
       assert.match(html, /name="ga-measurement-id" content="G-ABC12345"/, path);
       assert.match(html, /name="google-site-verification" content="verify_token_123456"/, path);
       assert.doesNotMatch(html, /googletagmanager\.com/, path);
     }
-    const product = await (await fetch(`http://127.0.0.1:${tagged.port}/products/sos-zoll-aed-plus`)).text();
+    const product = await (await fetch(`http://127.0.0.1:${tagged.port}/products/zoll-aed-plus`)).text();
     assert.match(product, /<title>ZOLL AED Plus \| Soteria Services<\/title>/);
   } finally {
     await stop(tagged.child);

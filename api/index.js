@@ -1,4 +1,5 @@
 const { configHandler, inviteUserHandler } = require('../lib/auth');
+const { legacyProductRedirect } = require('../lib/legacy-product-redirect');
 const { supplierReviewsHandler } = require('../lib/supplier');
 const { supplierImportHandler } = require('../lib/supplier-import');
 const {
@@ -38,7 +39,8 @@ const routes = {
   '/api/create-checkout-session': ['create-checkout-session', createCheckoutSession],
   '/api/stripe-webhook': ['stripe-webhook', stripeWebhook],
   '/api/checkout-session': ['checkout-session', checkoutSessionSummary],
-  '/api/quote-request': ['quote-request', quoteRequest]
+  '/api/quote-request': ['quote-request', quoteRequest],
+  '/api/legacy-product': ['legacy-product', legacyProductRedirect]
 };
 
 function routePath(req) {

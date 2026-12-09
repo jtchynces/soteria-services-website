@@ -142,8 +142,12 @@ function cartPage(products, items) {
 
   const unavailable = list.find((product) => product.id === 'stockout-kit');
   assert.equal(unavailable.mode, 'buy_now');
-  for (const flag of flags) assert.notEqual(unavailable[flag], true, 'stockout ' + flag);
-  await assert.rejects(() => resolveCheckoutItems([{ productId: 'stockout-kit', quantity: 1 }], lookup), /verified before checkout|out of stock/);
+  assert.equal(unavailable.price_verified, true);
+  assert.equal(unavailable.checkout_verified, false);
+  assert.equal(unavailable.fulfillment_verified, false);
+  assert.equal(unavailable.shipping_verified, false);
+  assert.equal(CatalogueSections.productActionKind(unavailable), 'quote');
+  await assert.rejects(() => resolveCheckoutItems([{ productId: 'stockout-kit', quantity: 1 }], lookup), /out of stock/);
 
   delete process.env.ENABLE_STRIPE_SANDBOX_CHECKOUT;
   const closed = await getProductList(db);

@@ -19,8 +19,11 @@ const rootFiles = [
   'analytics.js',
   'lib/hst.js',
   'lib/shipping.js',
+  'lib/product-slugs.js',
+  'lib/structured-data.js',
   'robots.txt',
-  'sitemap.xml'
+  'sitemap.xml',
+  '404.html'
 ];
 
 const copiedDirectories = ['assets', 'config'];
@@ -73,7 +76,7 @@ function assertPlannedAssets(repoRoot) {
     }
   }
   if (missing.length) {
-    throw new Error('A script or stylesheet referenced by HTML is not copied into the deploy output. The catch-all rewrite serves index.html or Vercel returns 404 for a missing file: ' + missing.join('; '));
+    throw new Error('A script or stylesheet referenced by HTML is not copied into the deploy output. A missing file returns 404: ' + missing.join('; '));
   }
 }
 

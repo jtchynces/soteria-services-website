@@ -20,7 +20,7 @@ In the Vercel project for `www.soteriaservices.net`, open Settings, then Environ
 
 Do not put quotes around the values. Do not paste the whole `<meta>` element into `GOOGLE_SITE_VERIFICATION`, only the `content` token. Do not commit either value to git.
 
-Save the variables, then redeploy. The build stamps a valid measurement ID into `<meta name="ga-measurement-id">` and a valid token into `<meta name="google-site-verification">` on the homepage, every prerendered route, and every product shell. An empty or invalid value is left out.
+Save the variables, then redeploy. The build stamps a valid measurement ID into `<meta name="ga-measurement-id">` and a valid token into `<meta name="google-site-verification">` on the homepage, every prerendered route, and every prerendered product page. The same pages include the consent script. An empty or invalid value is left out, and the Google tag stays unloaded. Do not commit a measurement ID.
 
 Local preview reads the same variables from the environment or `.env` on each HTML response. Restart `npm run dev` after changing them.
 

@@ -1,0 +1,163 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const { PUBLIC_PRERENDER_ROUTES, SHARE_IMAGE, SITE, prerenderPublicHtml } = require('../lib/prerender');
+
+function meta(html, name) {
+  const match = html.match(new RegExp('<meta ' + name + ' content="([^"]*)"'));
+  assert.ok(match, name);
+  return match[1];
+}
+
+function jsonLd(html) {
+  const match = html.match(/<script type="application\/ld\+json" id="schema-json">([\s\S]*?)<\/script>/);
+  assert.ok(match, 'json-ld');
+  return JSON.parse(match[1]);
+}
+
+(async () => {
+  const shell = fs.readFileSync('index.html', 'utf8');
+  assert.deepEqual(PUBLIC_PRERENDER_ROUTES, [
+    '/',
+    '/courses',
+    '/shop',
+    '/corporate-training',
+    '/online-courses',
+    '/about',
+    '/contact',
+    '/aed-configurator',
+    '/aed-sales-programs',
+    '/emergency-management',
+    '/health-safety',
+    '/mask-fit-testing',
+    '/medical-coverage-request',
+    '/medical-services',
+    '/request-quote',
+    '/soteria-ready',
+    '/why-soteria',
+    '/privacy-policy',
+    '/terms-of-use',
+    '/accessibility-statement'
+  ]);
+  assert.equal(await prerenderPublicHtml(shell, '/admin'), shell);
+  assert.equal(await prerenderPublicHtml(shell, '/cart'), shell);
+  assert.equal(await prerenderPublicHtml(shell, '/first-aid-training'), shell);
+
+  const vercel = JSON.parse(fs.readFileSync('vercel.json', 'utf8'));
+  const redirect = vercel.redirects.find((item) => item.source === '/first-aid-training');
+  assert.equal(redirect.destination, '/courses');
+  assert.equal(redirect.permanent, true);
+  const csp = vercel.headers[0].headers.find((header) => header.key === 'Content-Security-Policy').value;
+  assert.match(csp, /script-src [^;]*'self'/);
+  assert.doesNotMatch(csp, /script-src[^;]*'unsafe-inline'/);
+  assert.match(csp, /'sha256-bIaVlZ7HW75i\+4zDNl56Yw9HwpygUnHJpF9pk6Cbmjs='/);
+
+  const app = fs.readFileSync('app.js', 'utf8');
+  assert.match(app, /prerender-route/);
+  assert.match(app, /in-person-corporate-training/);
+  assert.match(fs.readFileSync('scripts/build-static.js', 'utf8'), /route === 'courses' \? applyFirstAidTrainingHtml/);
+
+  const pages = new Map();
+  for (const route of PUBLIC_PRERENDER_ROUTES) {
+    const html = await prerenderPublicHtml(shell, route);
+    assert.equal(await prerenderPublicHtml(html, route), html, route + ' prerender should be stable');
+    pages.set(route, html);
+  }
+
+  const titles = new Set();
+  const descriptions = new Set();
+  for (const [route, html] of pages) {
+    const canonical = route === '/' ? SITE + '/' : SITE + route;
+    const title = html.match(/<title>([^<]*)<\/title>/)[1];
+    const description = meta(html, 'name="description"');
+    assert.ok(title.length > 10, route);
+    assert.ok(description.length >= 30, route);
+    assert.equal(titles.has(title), false, title);
+    assert.equal(descriptions.has(description), false, description);
+    titles.add(title);
+    descriptions.add(description);
+    assert.equal(meta(html, 'property="og:title"'), title);
+    assert.equal(meta(html, 'property="og:description"'), description);
+    assert.equal(meta(html, 'property="og:url"'), canonical);
+    assert.equal(meta(html, 'property="og:image"'), SHARE_IMAGE);
+    assert.match(html, new RegExp('<link rel="canonical" href="' + canonical.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"'));
+    assert.match(html, new RegExp('<main id="app"><div id="prerender-route" hidden data-prerender="' + route + '"></div>'));
+    const main = html.match(/<main id="app">[\s\S]*?<\/main>/);
+    assert.ok(main, route);
+    assert.match(main[0], /<h1[\s>]/);
+    assert.doesNotMatch(main[0], /<script\b/i);
+    assert.doesNotMatch(html, /href="\/products\/sos-/);
+    if (route === '/shop') {
+      assert.match(html, /href="\/products\/zoll-aed-plus"/);
+      assert.match(html, /href="\/products\/red-sos-bag"/);
+      assert.match(html, /Red SOS Bag/);
+    }
+    const schema = jsonLd(html);
+    assert.doesNotMatch(JSON.stringify(schema), /\/products\/sos-/);
+    assert.equal(schema['@context'], 'https://schema.org');
+    if (route === '/') {
+      assert.equal(html.includes('AEDs, First Aid Training &amp; Safety Services in Ontario | Soteria Services'), true);
+      const business = schema['@graph'].find((node) => node['@type'] === 'MedicalBusiness');
+      const names = business.areaServed.map((area) => area.name || area);
+      assert.ok(schema['@graph'].some((node) => node['@type'] === 'Organization'));
+      assert.ok(schema['@graph'].some((node) => node['@type'] === 'WebSite'));
+      assert.equal(business.email, 'josh@soteriaservices.net');
+      assert.equal(business.telephone, undefined);
+      assert.equal(business.address.addressLocality, 'Wallaceburg');
+      assert.equal(business.address.streetAddress, undefined);
+      for (const name of ['Chatham-Kent', 'Windsor-Essex', 'Sarnia-Lambton', 'London', 'southwestern Ontario']) {
+        assert.ok(names.includes(name), name);
+      }
+      assert.doesNotMatch(JSON.stringify(schema), /Soteria Pulse|pulse\.soteriaservices\.net|"telephone"/);
+    }
+    if (route === '/courses') {
+      assert.match(html, /First Aid and CPR Training in Chatham-Kent, Sarnia, Windsor \| Soteria Services/);
+      assert.match(html, /id="in-person-corporate-training"/);
+      assert.match(html, /Lambton County \(Sarnia\), Chatham-Kent \(Chatham\), and Essex County \(Windsor\)/);
+      assert.match(html, /southwestern Ontario across those three counties/);
+      assert.match(html, /Soteria can travel further on request/);
+      assert.match(html, /in-person First Aid and CPR training on request for companies and workplaces/);
+      assert.doesNotMatch(html, /href="\/first-aid-training"/);
+      assert.doesNotMatch(html, /rel="canonical" href="https:\/\/www\.soteriaservices\.net\/"/);
+      assert.equal(schema['@type'], 'Course');
+      assert.deepEqual(schema.provider.areaServed, ['Lambton County', 'Chatham-Kent', 'Essex County', 'Ontario']);
+    } else if (route === '/online-courses' || route === '/corporate-training') {
+      assert.equal(schema['@type'], 'Course');
+    } else if (['/about', '/contact', '/privacy-policy', '/terms-of-use', '/accessibility-statement'].includes(route)) {
+      assert.equal(schema['@type'], 'WebPage');
+      assert.notEqual(schema['@type'], 'Service');
+      assert.notEqual(schema['@type'], 'Course');
+    } else if (route !== '/') {
+      assert.equal(schema['@type'], 'Service');
+    }
+    const snippets = {
+      '/shop': 'id="shop-search"',
+      '/corporate-training': 'id="business-inquiry"',
+      '/online-courses': 'Canadian Red Cross Online Courses',
+      '/about': 'Established in 2017',
+      '/contact': 'mailto:josh@soteriaservices.net',
+      '/aed-configurator': 'id="aed-configurator-form"',
+      '/aed-sales-programs': 'AED Sales Ontario',
+      '/emergency-management': 'authorization',
+      '/health-safety': 'WHMIS',
+      '/mask-fit-testing': 'Mask Fit Testing',
+      '/medical-coverage-request': 'evacuation arrangements',
+      '/medical-services': 'Request Medical Coverage',
+      '/request-quote': 'id="quote-form"',
+      '/soteria-ready': 'id="ready-inquiry"',
+      '/why-soteria': 'Why Soteria?',
+      '/privacy-policy': 'Privacy Policy',
+      '/terms-of-use': 'Terms of Use',
+      '/accessibility-statement': 'Accessibility'
+    };
+    if (snippets[route]) assert.match(main[0], new RegExp(snippets[route].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), route);
+    assert.doesNotMatch(html, /Soteria Pulse/);
+    assert.doesNotMatch(html, /pulse\.soteriaservices\.net/);
+    const images = [...html.matchAll(/<img\b[^>]*\bsrc="(https?:\/\/[^"]+)"/g)].map((match) => match[1]);
+    for (const src of images) assert.match(src, /^https:\/\/cdn\.shopify\.com\//, src);
+  }
+
+  console.log('Prerendered public page checks passed.');
+})().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

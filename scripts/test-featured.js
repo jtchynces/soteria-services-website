@@ -85,7 +85,8 @@ const expectedParts = ['DCF-E100', 'DCF-100', 'DCF-E2310PCA', 'DCF-E2310CA', 'A1
   assert.match(courses, /Available Training/);
   assert.match(courses, /href="\/online-courses"/);
   assert.match(fs.readFileSync('index.html', 'utf8'), /href="\/shop"/);
-  assert.match(fs.readFileSync('scripts/build-static.js', 'utf8'), /'shop'/);
+  assert.ok(require('../lib/site-routes').APP_ROUTES.includes('shop'));
+  assert.match(fs.readFileSync('scripts/build-static.js', 'utf8'), /APP_ROUTES/);
   assert.match(fs.readFileSync('scripts/deploy-assets.js', 'utf8'), /featured\.js/);
   console.log('Featured homepage checks passed.');
   for (const product of featured.products) console.log(product.id + ' | ' + product.name);
