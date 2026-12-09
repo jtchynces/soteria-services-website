@@ -3,7 +3,7 @@
  *
  * The active flat rule is tiered by item subtotal. A priced order under
  * $20 CAD uses the small-parcel rate. An order of $20 or more keeps the
- * $19.99 SOS pass-through, and so does a shipment with no priced subtotal.
+ * $19.99 flat rate, and so does a shipment with no priced subtotal.
  * Items without a recorded weight use that same subtotal tier: they do not
  * get a separate weight-based flat price. On an order of $20 or more the
  * shopper-facing note states the subtotal rule before the missing-weight note.
@@ -53,7 +53,7 @@ return {
       smallOrderCents: fulfilment.ship.smallOrderCents,
       smallOrderBelowCents: fulfilment.ship.smallOrderBelowCents,
       label: 'Canada shipping (placeholder flat rate)',
-      description: 'Orders of $20 or more ship at the standard $19.99 SOS rate. Orders under $20 ship at the $5.99 small-parcel rate. Items without a recorded weight use the rate for that subtotal. Shipping and Ontario HST are included in the cart total and charged at checkout.'
+      description: 'Orders of $20 or more ship at the standard $19.99 rate. Orders under $20 ship at the $5.99 small-parcel rate. Items without a recorded weight use the rate for that subtotal. Shipping and Ontario HST are included in the cart total and charged at checkout.'
     },
     {
       id: 'example-aed-free-to-customer',

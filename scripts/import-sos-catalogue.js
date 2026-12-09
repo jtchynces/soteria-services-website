@@ -602,6 +602,25 @@ function addWebProducts(shopifyProducts, sheetKeys, report) {
   return products;
 }
 
+function loadPreservedPrestan(sheetProducts) {
+  const file = path.join(root, 'config/sos-catalogue.json');
+  if (!fs.existsSync(file)) return [];
+  const existing = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const covered = new Set();
+  for (const product of sheetProducts) {
+    for (const key of skuKeys(product.part_number)) covered.add(key);
+  }
+  const kept = [];
+  for (const product of existing.products || []) {
+    // Hand-entered Prestan rows keep their spreadsheet amount. A later sheet row for the same SKU replaces them.
+    if (product.catalogue !== 'prestan' || product.price_source !== 'prestan_spreadsheet') continue;
+    const keys = skuKeys(product.part_number);
+    if (!keys.length || keys.some((key) => covered.has(key))) continue;
+    kept.push(product);
+  }
+  return kept;
+}
+
 function publicProduct(product) {
   const copy = { ...product };
   delete copy.cost_cents;
@@ -707,9 +726,10 @@ async function main() {
     for (const group of product.match_groups || []) group.forEach((part) => skuKeys(part).forEach((key) => sheetKeys.add(key)));
   }
   const web = addWebProducts(shopifyProducts, sheetKeys, report);
+  const preserved = loadPreservedPrestan(aeds.concat(prestans));
   report.stock_disagreements = report.stock_comparisons;
   delete report.stock_comparisons;
-  const all = aeds.concat(prestans, web);
+  const all = aeds.concat(prestans, web, preserved);
   const ids = new Set();
   for (const product of all) {
     if (ids.has(product.id)) throw new Error(`Duplicate product id ${product.id}`);

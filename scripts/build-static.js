@@ -42,7 +42,13 @@ function copyDir(source, target) {
 }
 
 copyDir(path.join(root, 'assets'), path.join(dist, 'assets'));
-copyDir(path.join(root, 'config'), path.join(dist, 'config'));
+// The browser loads these three files. Catalogue, price, and other config
+// files stay on the server so they are not published as site URLs.
+const publicConfigFiles = ['business.js', 'shipping.js', 'trust-strip.js'];
+fs.mkdirSync(path.join(dist, 'config'), { recursive: true });
+for (const file of publicConfigFiles) {
+  fs.copyFileSync(path.join(root, 'config', file), path.join(dist, 'config', file));
+}
 
 const shell = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 for (const route of APP_ROUTES) {

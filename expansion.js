@@ -24,13 +24,45 @@ function expansionPage(title, summary, sections, cta, href) {
   return hero(esc(title), esc(summary), 'Contact Us') + '<section class="section"><div class="grid two">' + sections.map(section => '<article><h2>' + esc(section[0]) + '</h2><p>' + esc(section[1]) + '</p></article>').join('') + '</div><div class="actions"><a class="btn" href="' + href + '" data-link>' + esc(cta) + '</a></div></section>';
 }
 
+function quoteTurnstileMarkup() {
+  const settings = typeof siteSettings === 'undefined' ? null : siteSettings;
+  const key = settings && settings.turnstileSiteKey ? String(settings.turnstileSiteKey).trim() : '';
+  if (!key) return '';
+  const safe = typeof esc === 'function' ? esc(key) : String(key).replace(/[&<>"']/g, '');
+  if (typeof document !== 'undefined' && document.head && typeof document.createElement === 'function' && typeof document.getElementById === 'function' && !document.getElementById('cf-turnstile-script')) {
+    const script = document.createElement('script');
+    script.id = 'cf-turnstile-script';
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+    script.async = true;
+    script.defer = true;
+    document.head.appendChild(script);
+  }
+  return '<div class="cf-turnstile" data-sitekey="' + safe + '"></div>';
+}
+
+function quoteGuardMarkup(id) {
+  return '<div class="quote-hp" aria-hidden="true"><label for="' + id + '">Website</label><input id="' + id + '" name="company_website" type="text" tabindex="-1" autocomplete="off" value=""></div><input type="hidden" name="formRenderedAt" value="' + Date.now() + '">' + quoteTurnstileMarkup();
+}
+
+function quoteGuardBody(source) {
+  const read = source && typeof source.get === 'function' ? (key) => source.get(key) : (key) => (source ? source[key] : '');
+  const body = {};
+  const website = read('company_website');
+  const rendered = read('formRenderedAt');
+  const token = read('cf-turnstile-response') || read('turnstileToken');
+  if (website) body.company_website = website;
+  if (rendered) body.formRenderedAt = rendered;
+  if (token) body.turnstileToken = token;
+  return body;
+}
+
 function businessInquiry(kind) {
   const medical = kind === 'medical';
   const fields = medical
     ? [['project','Project or event name'],['location','Location'],['dates','Dates'],['participants','Number of participants or workers'],['operations','Nature of operations and medical risks'],['hours','Coverage hours and staffing requirements'],['qualifications','Required medical qualifications'],['infrastructure','Existing medical infrastructure and evacuation arrangements']]
     : [['location','Training location'],['course','Requested course'],['participants','Number of participants'],['dates','Preferred dates'],['renewal','Certification renewal deadlines'],['requirements','Additional training requirements']];
   const serviceType = medical ? '<div class="field"><label for="business-serviceType">Service type</label><select id="business-serviceType" name="serviceType"><option>Event Medical</option><option>Remote Medical</option></select></div>' : '';
-  return hero(medical?'Request Medical Coverage':'Corporate Training Inquiry', medical?'Tell us about your event or worksite.':'Plan workplace training for your team.', 'Contact Us') + (medical?'':trustStripMarkup()) + '<section class="section"><form id="business-inquiry" class="card" data-kind="'+kind+'"><div class="form-grid"><div class="field"><label for="business-name">Contact name</label><input id="business-name" name="name" required></div><div class="field"><label for="business-org">Organization</label><input id="business-org" name="organization" required></div><div class="field"><label for="business-email">Email</label><input id="business-email" type="email" name="email" required></div><div class="field"><label for="business-phone">Phone</label><input id="business-phone" type="tel" name="phone" required></div>' + serviceType + fields.map(([name,label])=>'<div class="field"><label for="business-'+name+'">'+label+'</label><input id="business-'+name+'" name="'+name+'"></div>').join('') + '</div><div class="actions"><button class="btn" type="submit">Submit Inquiry</button></div><div id="business-inquiry-message" role="status"></div></form></section>';
+  return hero(medical?'Request Medical Coverage':'Corporate Training Inquiry', medical?'Tell us about your event or worksite.':'Plan workplace training for your team.', 'Contact Us') + (medical?'':trustStripMarkup()) + '<section class="section"><form id="business-inquiry" class="card" data-kind="'+kind+'">' + quoteGuardMarkup('business-website') + '<div class="form-grid"><div class="field"><label for="business-name">Contact name</label><input id="business-name" name="name" required></div><div class="field"><label for="business-org">Organization</label><input id="business-org" name="organization" required></div><div class="field"><label for="business-email">Email</label><input id="business-email" type="email" name="email" required></div><div class="field"><label for="business-phone">Phone</label><input id="business-phone" type="tel" name="phone" required></div>' + serviceType + fields.map(([name,label])=>'<div class="field"><label for="business-'+name+'">'+label+'</label><input id="business-'+name+'" name="'+name+'"></div>').join('') + '</div><div class="actions"><button class="btn" type="submit">Submit Inquiry</button></div><div id="business-inquiry-message" role="status"></div></form></section>';
 }
 
 function equipmentCategory(category) { return CatalogueSections.isEquipmentCategory(category); }
@@ -103,7 +135,7 @@ function trainingCatalog() {
 
 function onlineCourses() {
   const courses = products().filter(product => product.category === 'Online Courses' && product.tag !== 'Canadian Red Cross' && !CatalogueSections.isSupplierTrainingCourse(product));
-  const form = courses.length?'<form id="online-course-inquiry" class="card"><h2>Request Enrollment</h2><div class="form-grid"><div class="field"><label for="online-course">Course</label><select id="online-course" name="course">'+courses.map(course=>'<option value="'+esc(course.id)+'">'+esc(course.name)+'</option>').join('')+'</select></div><div class="field"><label for="online-language">Preferred language</label><select id="online-language" name="language"><option>English</option><option>French</option></select></div><div class="field"><label for="online-name">Participant name</label><input id="online-name" name="name" required maxlength="150"></div><div class="field"><label for="online-email">Participant email</label><input id="online-email" name="email" type="email" required maxlength="254"></div><div class="field"><label for="online-org">Organization</label><input id="online-org" name="organization" maxlength="150"></div><div class="field"><label for="online-phone">Phone</label><input id="online-phone" name="phone" type="tel" maxlength="50"></div></div><button class="btn" type="submit">Request Enrollment</button><div id="online-inquiry-message" role="status"></div></form>':'';
+  const form = courses.length?'<form id="online-course-inquiry" class="card"><h2>Request Enrollment</h2>'+quoteGuardMarkup('online-website')+'<div class="form-grid"><div class="field"><label for="online-course">Course</label><select id="online-course" name="course">'+courses.map(course=>'<option value="'+esc(course.id)+'">'+esc(course.name)+'</option>').join('')+'</select></div><div class="field"><label for="online-language">Preferred language</label><select id="online-language" name="language"><option>English</option><option>French</option></select></div><div class="field"><label for="online-name">Participant name</label><input id="online-name" name="name" required maxlength="150"></div><div class="field"><label for="online-email">Participant email</label><input id="online-email" name="email" type="email" required maxlength="254"></div><div class="field"><label for="online-org">Organization</label><input id="online-org" name="organization" maxlength="150"></div><div class="field"><label for="online-phone">Phone</label><input id="online-phone" name="phone" type="tel" maxlength="50"></div></div><button class="btn" type="submit">Request Enrollment</button><div id="online-inquiry-message" role="status"></div></form>':'';
   return hero('Online Courses','Request online training and confirm enrollment with Soteria.','Contact Us')+trustStripMarkup()+redCrossSection()+'<section class="section"><p>Enrollment is arranged by Soteria. Course and language availability are confirmed before enrollment; access is confirmed afterward. '+esc(crcRefundNote)+'</p><div class="grid three">'+(courses.length?courses.map(productCard).join(''):'<p>Contact us for current course availability.</p>')+'</div>'+form+'</section>';
 }
 
@@ -127,7 +159,7 @@ function soteriaReady() {
     ['Complete', 'Gold services plus additional equipment and preparedness categories for review.']
   ];
   const equipment = ['Fire extinguishers','Bleeding control kits','Eyewash stations','Oxygen kits','Naloxone kits','Emergency lighting','Exit maps','Emergency contacts','Emergency preparedness review'];
-  return hero('Soteria Ready','Preparedness services tailored to your locations and equipment.','Contact Us')+'<section class="section"><div class="grid two">'+tiers.map(tier=>'<article><h2>'+esc(tier[0])+'</h2><p>'+esc(tier[1])+'</p><p><a href="#ready-inquiry">Request a quote</a></p></article>').join('')+'</div><p>Scope, pricing and service arrangements are confirmed in writing. Services do not guarantee legal compliance.</p><p>Includes Soteria Ready Bronze: Purchase your AED from us, and we keep track of your pad and battery expiry dates and send you a reorder reminder email. Replacement pads and batteries are not included.</p><form id="ready-inquiry" class="card"><h2>Request a Soteria Ready Quote</h2><input type="hidden" name="aedModel" value="'+esc(fromAed?prefill.aedModels||'':'')+'"><input type="hidden" name="orderReference" value="'+esc(fromAed?prefill.reference||'':'')+'"><div class="form-grid"><div class="field"><label for="ready-tier">Package</label><select id="ready-tier" name="tier">'+tiers.map(tier=>'<option>'+esc(tier[0])+'</option>').join('')+'</select></div>'+[['aeds','Number of AEDs'],['kits','Number of first aid kits'],['buildings','Number of buildings'],['locations','Number of locations']].map(([name,label])=>'<div class="field"><label for="ready-'+name+'">'+label+'</label><input id="ready-'+name+'" name="'+name+'" type="number" min="0" max="10000" value="0"></div>').join('')+'<div class="field"><label for="ready-location">Service location</label><input id="ready-location" name="location" required maxlength="200"></div><div class="field"><label for="ready-name">Name</label><input id="ready-name" name="name" required maxlength="150"></div><div class="field"><label for="ready-organization">Organization</label><input id="ready-organization" name="organization" maxlength="150"></div><div class="field"><label for="ready-email">Email</label><input id="ready-email" name="email" type="email" required maxlength="254"></div><div class="field"><label for="ready-phone">Phone</label><input id="ready-phone" name="phone" type="tel" maxlength="50"></div><div class="field full"><label for="ready-needs">Additional needs</label><textarea id="ready-needs" name="needs" maxlength="2000"></textarea></div></div><fieldset><legend>Additional equipment and preparedness</legend>'+equipment.map((item,index)=>'<label><input type="checkbox" name="equipment" value="'+esc(item)+'"> '+esc(item)+'</label>').join(' ')+'</fieldset><button class="btn" type="submit">Request Quote</button><div id="ready-message" role="status"></div></form></section>';
+  return hero('Soteria Ready','Preparedness services tailored to your locations and equipment.','Contact Us')+'<section class="section"><div class="grid two">'+tiers.map(tier=>'<article><h2>'+esc(tier[0])+'</h2><p>'+esc(tier[1])+'</p><p><a href="#ready-inquiry">Request a quote</a></p></article>').join('')+'</div><p>Scope, pricing and service arrangements are confirmed in writing. Services do not guarantee legal compliance.</p><p>Includes Soteria Ready Bronze: Purchase your AED from us, and we keep track of your pad and battery expiry dates and send you a reorder reminder email. Replacement pads and batteries are not included.</p><form id="ready-inquiry" class="card"><h2>Request a Soteria Ready Quote</h2>'+quoteGuardMarkup('ready-website')+'<input type="hidden" name="aedModel" value="'+esc(fromAed?prefill.aedModels||'':'')+'"><input type="hidden" name="orderReference" value="'+esc(fromAed?prefill.reference||'':'')+'"><div class="form-grid"><div class="field"><label for="ready-tier">Package</label><select id="ready-tier" name="tier">'+tiers.map(tier=>'<option>'+esc(tier[0])+'</option>').join('')+'</select></div>'+[['aeds','Number of AEDs'],['kits','Number of first aid kits'],['buildings','Number of buildings'],['locations','Number of locations']].map(([name,label])=>'<div class="field"><label for="ready-'+name+'">'+label+'</label><input id="ready-'+name+'" name="'+name+'" type="number" min="0" max="10000" value="0"></div>').join('')+'<div class="field"><label for="ready-location">Service location</label><input id="ready-location" name="location" required maxlength="200"></div><div class="field"><label for="ready-name">Name</label><input id="ready-name" name="name" required maxlength="150"></div><div class="field"><label for="ready-organization">Organization</label><input id="ready-organization" name="organization" maxlength="150"></div><div class="field"><label for="ready-email">Email</label><input id="ready-email" name="email" type="email" required maxlength="254"></div><div class="field"><label for="ready-phone">Phone</label><input id="ready-phone" name="phone" type="tel" maxlength="50"></div><div class="field full"><label for="ready-needs">Additional needs</label><textarea id="ready-needs" name="needs" maxlength="2000"></textarea></div></div><fieldset><legend>Additional equipment and preparedness</legend>'+equipment.map((item,index)=>'<label><input type="checkbox" name="equipment" value="'+esc(item)+'"> '+esc(item)+'</label>').join(' ')+'</fieldset><button class="btn" type="submit">Request Quote</button><div id="ready-message" role="status"></div></form></section>';
 }
 
 const expansionRoutes = {
@@ -137,7 +169,6 @@ const expansionRoutes = {
   '/courses': trainingCatalog,
   '/online-courses': onlineCourses,
   '/soteria-ready': soteriaReady,
-  '/soteria-pulse': soteriaReady,
   '/medical-services': () => expansionPage('Medical Services', 'Medical coverage inquiries for events, industrial operations and remote worksites.', [
     ['Event coverage', content('event-medical-services').body || 'Coverage can be discussed for festivals, sporting events, concerts, community gatherings and corporate events.'],
     ['Remote medical coverage', 'Request remote medical coverage for a site away from your main workplace. Share the location, dates and crew size. Sending a request does not confirm that coverage is available.'],
@@ -181,7 +212,7 @@ document.addEventListener('submit', async event => {
   if (!course) return setMessage('online-inquiry-message','<p class="notice" role="alert">This course is no longer available.</p>');
   button.disabled=true;
   try {
-    const response=await fetch('/api/quote-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:data.get('name'),email:data.get('email'),organization:data.get('organization'),phone:data.get('phone'),serviceInterest:'Online course inquiry',message:'Course: '+course.name+' ['+course.id+']\nPreferred language: '+data.get('language')})});
+    const response=await fetch('/api/quote-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:data.get('name'),email:data.get('email'),organization:data.get('organization'),phone:data.get('phone'),serviceInterest:'Online course inquiry',message:'Course: '+course.name+' ['+course.id+']\nPreferred language: '+data.get('language'),...quoteGuardBody(data)})});
     const result=await jsonResponse(response);
     if (!response.ok) throw new Error(result.error||'Your inquiry could not be submitted.');
     setMessage('online-inquiry-message','<p class="notice">Your enrollment inquiry was received. Enrollment and access are not yet confirmed.</p>'); form.reset();
@@ -198,7 +229,7 @@ document.addEventListener('submit', async event => {
   const fields = ['tier','aeds','kits','buildings','locations','location','needs'];
   const message = ['Soteria Ready package inquiry', ...fields.map(field=>field+': '+String(data.get(field)||'')), 'Additional equipment: '+data.getAll('equipment').join(', ')].join('\n');
   try {
-    const response = await fetch('/api/quote-request', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ name:data.get('name'), organization:data.get('organization'), email:data.get('email'), phone:data.get('phone'), serviceInterest:'Soteria Ready', tier:data.get('tier'), deliveryLocation:data.get('location'), aedModel:data.get('aedModel'), orderReference:data.get('orderReference'), message }) });
+    const response = await fetch('/api/quote-request', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ name:data.get('name'), organization:data.get('organization'), email:data.get('email'), phone:data.get('phone'), serviceInterest:'Soteria Ready', tier:data.get('tier'), deliveryLocation:data.get('location'), aedModel:data.get('aedModel'), orderReference:data.get('orderReference'), message, ...quoteGuardBody(data) }) });
     const result = await jsonResponse(response);
     if (!response.ok) throw new Error(result.error || 'Your request could not be submitted.');
     setMessage('ready-message','<p class="notice">Your request was received. Soteria Services will follow up.</p>'); form.reset();
@@ -210,26 +241,11 @@ document.addEventListener('change', event => {
 });
 
 document.addEventListener('submit', async event => {
-  if (event.target.id === 'pulse-demo-form') {
-    event.preventDefault();
-    const form = event.target, data = Object.fromEntries(new FormData(form)), button = form.querySelector('button[type="submit"]');
-    button.disabled = true;
-    try {
-      const response = await fetch('/api/quote-request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, serviceInterest: 'Soteria Ready', message: ['Sites: ' + (data.sites || ''), 'AEDs: ' + (data.aeds || ''), data.message || ''].filter(Boolean).join('\n') }) });
-      const result = await jsonResponse(response);
-      if (!response.ok) throw new Error(result.error || 'Your request could not be saved.');
-      setMessage('pulse-demo-message', '<p class="notice">Request received. Soteria will follow up.</p>');
-      form.reset();
-    } catch (error) {
-      setMessage('pulse-demo-message', '<p class="notice" role="alert">' + esc(error.message || 'Your request could not be saved.') + '</p>');
-    } finally { button.disabled = false; }
-    return;
-  }
   if (event.target.id !== 'business-inquiry') return;
   event.preventDefault();
   const form = event.target, data = Object.fromEntries(new FormData(form)), button = form.querySelector('button[type="submit"]');
   const medical = form.dataset.kind === 'medical';
-  const message = Object.entries(data).filter(([key, value]) => !['name','organization','email','phone'].includes(key) && value).map(([key, value]) => key + ': ' + value).join('\n');
+  const message = Object.entries(data).filter(([key, value]) => !['name','organization','email','phone','company_website','formRenderedAt','cf-turnstile-response','turnstileToken'].includes(key) && value).map(([key, value]) => key + ': ' + value).join('\n');
   button.disabled = true;
   try {
     const response = await fetch('/api/quote-request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, serviceInterest: medical ? 'Event Medical' : 'First Aid Training', message }) });

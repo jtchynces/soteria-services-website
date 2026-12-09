@@ -15,6 +15,7 @@ const required = [
   '.env.example',
   'assets/soteria-logo.svg',
   'assets/soteria-logo.png',
+  'assets/soteria-logo-email.png',
   'assets/favicon.svg',
   'config/aed-configurator.json',
   'lib/products.js',
@@ -33,7 +34,7 @@ const required = [
 for (const file of required) {
   if (!fs.existsSync(file)) throw new Error('Missing required launch file: ' + file);
 }
-for (const file of ['app.js','catalogue-sections.js','expansion.js','supplier-admin.js','aed-catalog.js','quote-cart.js','installation-eligibility.js','server.js','lib/products.js','lib/sos-quote-catalog.js','lib/sos-first-aid-catalog.js','lib/pulse.js','lib/commerce.js','lib/installation.js','lib/order-notification.js','lib/order-chat.js','lib/supplier.js','lib/supplier-import.js','api/index.js','lib/auth.js','lib/content.js','first-aid-training-copy.js','lib/first-aid-training-page.js','lib/product-page-html.js','lib/product-slugs.js','lib/legacy-product-redirect.js','lib/structured-data.js','lib/business-profile.js','config/business.js','lib/red-cross-online-courses.js','lib/catalogue-categories.js','lib/aed-included.js','lib/soteria-training.js','lib/env-flag.js','lib/hst.js','lib/quote-notification.js','lib/checkout-summary.js','lib/canada-post.js','address-complete.js','checkout-totals.js','config/shipping.js','config/trust-strip.js']) {
+for (const file of ['app.js','catalogue-sections.js','expansion.js','supplier-admin.js','aed-catalog.js','quote-cart.js','installation-eligibility.js','server.js','lib/products.js','lib/sos-quote-catalog.js','lib/sos-first-aid-catalog.js','lib/pulse.js','lib/commerce.js','lib/installation.js','lib/order-notification.js','lib/customer-confirmation.js','lib/email-layout.js','lib/quote-confirmation.js','lib/order-chat.js','lib/supplier.js','lib/supplier-import.js','api/index.js','lib/auth.js','lib/content.js','first-aid-training-copy.js','lib/first-aid-training-page.js','lib/product-page-html.js','lib/product-slugs.js','lib/legacy-product-redirect.js','lib/structured-data.js','lib/business-profile.js','config/business.js','lib/red-cross-online-courses.js','lib/catalogue-categories.js','lib/aed-included.js','lib/soteria-training.js','lib/env-flag.js','lib/hst.js','lib/quote-notification.js','lib/quote-guard.js','lib/checkout-summary.js','lib/canada-post.js','address-complete.js','checkout-totals.js','config/shipping.js','config/trust-strip.js']) {
   new vm.Script(fs.readFileSync(file, 'utf8'), { filename: file });
 }
 const apiSource = fs.readFileSync('api/index.js', 'utf8');

@@ -51,7 +51,7 @@ const aed='sos-zoll-aed-3', battery='sos-zoll-aed-3-battery', pads='sos-lifeline
   await assert.rejects(resolveQuoteCart({ items:[{ productId:aed, quantity:0 }], services:[] }), /quantity/);
   await assert.rejects(resolveQuoteCart({ items:[{ productId:aed, quantity:1 }, { productId:aed, quantity:1 }], services:[] }), /quantity/);
   const submitButton = { disabled:false, textContent:'' };
-  const form = { id:'quote-cart-form', fields:{ name:'Customer', email:'customer@valid.ca', deliveryLocation:'Wallaceburg', message:'Please advise' }, querySelector:() => submitButton };
+  const form = { id:'quote-cart-form', fields:{ name:'Customer', email:'customer@valid.ca', deliveryLocation:'Wallaceburg', message:'Please advise', formRenderedAt:String(Date.now()-10000) }, querySelector:() => submitButton };
   const event = { target:form, preventDefault(){}, stopImmediatePropagation(){} };
   const first = listeners.submit[0](event);
   await listeners.submit[0](event);
@@ -67,7 +67,7 @@ const aed='sos-zoll-aed-3', battery='sos-zoll-aed-3-battery', pads='sos-lifeline
   assert.equal(context.cart.read().items.length, 0);
   assert.equal(badge.textContent, '0');
   assert.ok(renderCount > 0);
-  const body={ name:'Customer', email:'customer@valid.ca', requestId:'10000000-0000-4000-8000-000000000001', quoteCart:{ items:[{ productId:aed, quantity:1 }], services:[] } };
+  const body={ name:'Customer', email:'customer@valid.ca', formRenderedAt:Date.now()-10000, requestId:'10000000-0000-4000-8000-000000000001', quoteCart:{ items:[{ productId:aed, quantity:1 }], services:[] } };
   const repeated=await api(body);
   assert.equal(repeated.result.duplicate, true);
   assert.equal(saved.length, 1);

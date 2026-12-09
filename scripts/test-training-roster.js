@@ -96,7 +96,8 @@ function roster(list) {
   const index = fs.readFileSync('index.html', 'utf8');
   assert.match(index, /href="\/soteria-ready" data-link>Soteria Ready/);
   assert.doesNotMatch(index, />Soteria Pulse</);
-  assert.match(app, /route\(\)==='\/soteria-pulse'\)history\.replaceState\(null,'','\/soteria-ready'\)/);
+  assert.doesNotMatch(app, /soteria-pulse/);
+  assert.doesNotMatch(app, /history\.replaceState\(null,'','\/soteria-ready'\)/);
   assert.match(app, /filter==='Mask Fit'\?'':/);
   assert.match(app, /contact_for_pricing/);
   const priceStart = app.indexOf('function productPriceMarkup');
@@ -117,7 +118,8 @@ function roster(list) {
   assert.match(context.markup({ price_verified: true, amount: 57500, tax_behavior: 'taxable' }), /HST \(13%\) \$74\.75/);
   assert.equal(context.markup({ price_verified: true, amount: 9000 }), '<p><strong>$90.00</strong></p>');
   const expansion = fs.readFileSync('expansion.js', 'utf8');
-  assert.match(expansion, /'\/soteria-pulse': soteriaReady/);
+  assert.doesNotMatch(expansion, /soteria-pulse/);
+  assert.doesNotMatch(expansion, /pulse-demo-form/);
   assert.doesNotMatch(expansion, /\['PRESTAN Equipment'/);
   delete process.env.SOS_PRICED_CATALOGUE;
   const productionRows = [

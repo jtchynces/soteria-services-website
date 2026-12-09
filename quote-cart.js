@@ -34,6 +34,11 @@ const QuoteCart = (() => {
     if (badge) badge.textContent = String(read().items.reduce((sum, item) => sum + (Number.isInteger(item.quantity) ? item.quantity : 0), 0));
   }
   function isRedCrossCourse(product) { return !!(product && product.category === 'Online Courses' && product.tag === 'Canadian Red Cross'); }
+  function stockBlocksPurchase(product) {
+    if (typeof CatalogueSections !== 'undefined' && typeof CatalogueSections.knownOutOfStock === 'function') return CatalogueSections.knownOutOfStock(product);
+    const text = (String(product && product.inventory_status || '') + ' ' + String(product && product.stock_label || '')).toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+    return /\bout of stock\b|\bunavailable\b|\bsold out\b/.test(text);
+  }
   function participantFields(index, quantity, participants) {
     const people = Array.isArray(participants) ? participants : [];
     let html = '';
@@ -71,7 +76,7 @@ const QuoteCart = (() => {
   }
   function pricedRows(cart) {
     const catalog = products();
-    const eligible = product => !!product && product.enabled !== false && product.checkout_verified === true && product.price_verified === true && product.fulfillment_verified === true && product.shipping_verified === true && ['buy_now','deposit_only'].includes(product.mode) && product.currency === 'cad' && Number.isSafeInteger(product.amount) && product.amount >= 50 && !['out_of_stock','unavailable','sold_out'].includes(String(product.inventory_status || '').toLowerCase());
+    const eligible = product => !!product && product.enabled !== false && product.checkout_verified === true && product.price_verified === true && product.fulfillment_verified === true && product.shipping_verified === true && ['buy_now','deposit_only'].includes(product.mode) && product.currency === 'cad' && Number.isSafeInteger(product.amount) && product.amount >= 50 && !stockBlocksPurchase(product);
     const resolved = cart.items.map(item => ({ item, product:catalog.find(entry => entry.id === item.productId) }));
     const quantityOk = row => Number.isInteger(row.item.quantity) && row.item.quantity >= 1 && row.item.quantity <= 99;
     const devices = resolved.filter(row => row.product && AedCatalog.build([row.product]).aeds.length);
@@ -113,6 +118,10 @@ const QuoteCart = (() => {
     if (!selection.canCheckout) return;
     box.innerHTML = checkoutSummaryMarkup(selection.buy);
   }
+  function guardFields(id) {
+    if (typeof quoteGuardMarkup === 'function') return quoteGuardMarkup(id);
+    return '<div class="quote-hp" aria-hidden="true"><label for="'+id+'">Website</label><input id="'+id+'" name="company_website" type="text" tabindex="-1" autocomplete="off" value=""></div><input type="hidden" name="formRenderedAt" value="'+Date.now()+'">';
+  }
   function renderPage() {
     const cart = read();
     const selection = pricedRows(cart);
@@ -135,7 +144,7 @@ const QuoteCart = (() => {
       return '<tr><td>'+thumb+esc(product?.name || 'Product no longer available')+(sku?'<br><small>Manufacturer part: '+esc(sku)+'</small>':'')+(course?'<div id="crc-seats-'+index+'">'+participantFields(index, item.quantity, item.participants)+'</div>':'')+'</td><td><label>'+(course?'Seats':'Quantity')+' <input type="number" min="1" max="99" value="'+esc(item.quantity)+'" data-quote-quantity="'+index+'"></label></td><td><button class="btn secondary" type="button" data-quote-remove="'+index+'">Remove</button></td></tr>';
     }).join('');
     const selectedServices = cart.services.length ? '<fieldset><legend>Selected services</legend>'+cart.services.map(service=>'<label><input type="checkbox" data-quote-service value="'+esc(service)+'" checked> '+esc(service)+'</label>').join(' ')+'</fieldset>' : '';
-    return hero('Cart','Review your selections and request a quote.','Contact Us')+'<section class="section"><div id="quote-cart-notice" role="status">'+(notice?'<p class="notice">'+esc(notice)+'</p>':'')+(legacyError?'<p class="notice" role="alert">'+esc(legacyError)+' Your previous cart has been preserved on this device.</p>':'')+'</div>'+(hasCourse?'<p>You\'ll receive course access within 24 hours of payment</p><p>Online courses are non-refundable.</p>':'')+(cart.items.length?'<div class="table-wrap"><table><thead><tr><th>Product</th><th>Quantity</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>'+selectedServices+heldNote+availabilityNote+(canCheckout?'<div class="card" id="cart-checkout-summary">'+checkoutSummaryMarkup(buy)+'</div><button class="btn" type="button" data-unified-checkout>Checkout</button><div id="unified-checkout-message" role="status"></div>':'<button class="btn" type="submit" form="quote-cart-form">Request a quote for this cart</button>')+installBlock+'<form id="quote-cart-form" class="card"><h2>Request a Quote</h2><div class="form-grid"><div class="field"><label for="qc-name">Name</label><input id="qc-name" name="name" required maxlength="150"></div><div class="field"><label for="qc-org">Organization</label><input id="qc-org" name="organization" maxlength="150"></div><div class="field"><label for="qc-email">Email</label><input id="qc-email" name="email" type="email" required maxlength="254"></div><div class="field"><label for="qc-phone">Phone</label><input id="qc-phone" name="phone" type="tel" maxlength="50"></div><div class="field full"><label for="qc-location">Delivery location</label><input id="qc-location" name="deliveryLocation" maxlength="200"></div><div class="field full"><label for="qc-message">Additional instructions</label><textarea id="qc-message" name="message" maxlength="2000"></textarea></div></div>'+(canCheckout?'<button class="btn" type="submit">Submit Quote Request</button>':'')+'<div id="quote-cart-message" role="status"></div></form>':'<p>Your cart is empty.</p>')+'<div class="actions"><a class="btn secondary" href="/shop" data-link>Continue Shopping</a></div></section>';
+    return hero('Cart','Review your selections and request a quote.','Contact Us')+'<section class="section"><div id="quote-cart-notice" role="status">'+(notice?'<p class="notice">'+esc(notice)+'</p>':'')+(legacyError?'<p class="notice" role="alert">'+esc(legacyError)+' Your previous cart has been preserved on this device.</p>':'')+'</div>'+(hasCourse?'<p>You\'ll receive course access within 24 hours of payment</p><p>Online courses are non-refundable.</p>':'')+(cart.items.length?'<div class="table-wrap"><table><thead><tr><th>Product</th><th>Quantity</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>'+selectedServices+heldNote+availabilityNote+(canCheckout?'<div class="card" id="cart-checkout-summary">'+checkoutSummaryMarkup(buy)+'</div><button class="btn" type="button" data-unified-checkout>Checkout</button><div id="unified-checkout-message" role="status"></div>':'<button class="btn" type="submit" form="quote-cart-form">Request a quote for this cart</button>')+installBlock+'<form id="quote-cart-form" class="card"><h2>Request a Quote</h2>'+guardFields('qc-website')+'<div class="form-grid"><div class="field"><label for="qc-name">Name</label><input id="qc-name" name="name" required maxlength="150"></div><div class="field"><label for="qc-org">Organization</label><input id="qc-org" name="organization" maxlength="150"></div><div class="field"><label for="qc-email">Email</label><input id="qc-email" name="email" type="email" required maxlength="254"></div><div class="field"><label for="qc-phone">Phone</label><input id="qc-phone" name="phone" type="tel" maxlength="50"></div><div class="field full"><label for="qc-location">Delivery location</label><input id="qc-location" name="deliveryLocation" maxlength="200"></div><div class="field full"><label for="qc-message">Additional instructions</label><textarea id="qc-message" name="message" maxlength="2000"></textarea></div></div>'+(canCheckout?'<button class="btn" type="submit">Submit Quote Request</button>':'')+'<div id="quote-cart-message" role="status"></div></form>':'<p>Your cart is empty.</p>')+'<div class="actions"><a class="btn secondary" href="/shop" data-link>Continue Shopping</a></div></section>';
   }
   function bindAddressComplete() {
     const key = typeof siteSettings !== 'undefined' ? String(siteSettings.addressCompleteKey || '').trim() : '';
@@ -213,6 +222,7 @@ const QuoteCart = (() => {
       const input = button.closest('article, .card')?.querySelector('[data-quote-card-quantity]');
       try {
         if (!product) throw new Error('This product is no longer available.');
+        if (stockBlocksPurchase(product)) throw new Error('This item is out of stock. Please request a quote.');
         add([{ productId:product.id, quantity:Number(input?.value || 1) }]);
         button.textContent = 'Added to Cart';
       } catch (error) { button.textContent = error.message; }
@@ -234,7 +244,7 @@ const QuoteCart = (() => {
       if (legacyError) throw new Error('Please request a quote for this cart.');
       const catalog = products();
       const rows = cart.items.map(item => ({ item, product: catalog.find(entry => entry.id === item.productId) }));
-      const ok = product => !!product && product.enabled !== false && product.checkout_verified === true && product.price_verified === true && product.fulfillment_verified === true && product.shipping_verified === true && ['buy_now','deposit_only'].includes(product.mode) && product.currency === 'cad' && Number.isSafeInteger(product.amount) && product.amount >= 50 && !['out_of_stock','unavailable','sold_out'].includes(String(product.inventory_status || '').toLowerCase());
+      const ok = product => !!product && product.enabled !== false && product.checkout_verified === true && product.price_verified === true && product.fulfillment_verified === true && product.shipping_verified === true && ['buy_now','deposit_only'].includes(product.mode) && product.currency === 'cad' && Number.isSafeInteger(product.amount) && product.amount >= 50 && !stockBlocksPurchase(product);
       const devices = rows.filter(row => row.product && AedCatalog.build([row.product]).aeds.length);
       const buy = rows.filter(row => ok(row.product) && Number.isInteger(row.item.quantity) && row.item.quantity >= 1 && row.item.quantity <= 99 && !(AedCatalog.build([row.product]).accessories.length && devices.length && !devices.some(device => AedCatalog.compatible(device.product, row.product))));
       if (!buy.length) throw new Error('Please request a quote for this cart.');

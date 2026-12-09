@@ -70,15 +70,26 @@ var CatalogueSections = {
     if (CatalogueSections.isSupplierTrainingCourse(product)) return false;
     return CatalogueSections.isEquipmentCategory(product && product.category);
   },
+  // Known out of stock only. Unknown, missing, and in-stock text do not match.
+  // app.js cart() and quote-cart.js repeat this pattern where this object may be absent.
+  knownOutOfStock(product) {
+    var text = (String(product && product.inventory_status || '') + ' ' + String(product && product.stock_label || ''))
+      .toLowerCase()
+      .replace(/[_-]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return /\bout of stock\b|\bunavailable\b|\bsold out\b/.test(text);
+  },
   productActionKind(product) {
     var ready = /soteria ready/i.test(String(product && product.category || '') + ' ' + String(product && product.name || ''));
     var discovery = !!product && (product.mode === 'inquiry_only' || product.mode === 'discovery_call');
     var priced = !!product && product.price_verified === true && Number(product.amount) > 0 && !product.contact_for_pricing;
     var redCross = CatalogueSections.isRedCrossCourse(product);
-    if (redCross) return !discovery && priced && product.mode === 'buy_now' ? 'cart' : 'quote';
+    var blocked = CatalogueSections.knownOutOfStock(product);
+    if (redCross) return !discovery && priced && product.mode === 'buy_now' && !blocked ? 'cart' : 'quote';
     var heldCourse = CatalogueSections.isTrainingProduct(product) || CatalogueSections.isSupplierTrainingCourse(product);
     if (heldCourse) return discovery ? 'discovery' : 'quote';
-    if (!ready && !discovery && priced) return 'cart';
+    if (!ready && !discovery && priced && !blocked) return 'cart';
     if (discovery) return 'discovery';
     return 'quote';
   },

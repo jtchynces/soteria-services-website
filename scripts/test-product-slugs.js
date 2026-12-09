@@ -44,6 +44,13 @@ const { legacyDestination, legacyProductRedirect } = require('../lib/legacy-prod
   assert.equal(map['sos-zoll-aed-3-battery'], 'zoll-aed-3-battery');
   assert.equal(map['sos-prestan-adult-2000'], 'prestan-adult-2000');
   assert.equal(map['sos-defibtech-lifeline'], 'defibtech-lifeline');
+  const take2 = products.find((product) => product.id === 'sos-prestan-pp-fm-601m-ms');
+  assert.equal(take2.name, 'PRESTAN TAKE2 Kit with CPR Feedback');
+  assert.equal(take2.inventory_status, 'unavailable');
+  assert.equal(take2.mode, 'request_quote');
+  assert.equal(take2.checkout_verified, false);
+  assert.equal(map['sos-prestan-pp-fm-601m-ms'], 'prestan-take2-kit-with-cpr-feedback');
+  assert.equal(legacyDestination('sos-prestan-pp-fm-601m-ms', '?source=check'), '/products/prestan-take2-kit-with-cpr-feedback?source=check');
   const bag = products.find((product) => product.id === 'sos-web-s01759');
   assert.equal(bag.name, 'Red SOS Bag');
   assert.equal(map['sos-web-s01759'], 'red-sos-bag');

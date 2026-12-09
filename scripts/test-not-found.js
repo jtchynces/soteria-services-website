@@ -8,7 +8,10 @@ const { PUBLIC_PAGES } = require('./generate-sitemap');
 const REDIRECTS = {
   '/event-medical-services': '/medical-services',
   '/remote-medical-services': '/medical-services',
-  '/first-aid-training': '/courses'
+  '/first-aid-training': '/courses',
+  '/soteria-pulse': '/soteria-ready',
+  '/shop-equipment': '/shop',
+  '/products': '/shop'
 };
 
 function pageHtml() {
@@ -34,7 +37,13 @@ async function textResponse(url, options) {
     { source: '/event-medical-services', destination: '/medical-services', permanent: true },
     { source: '/remote-medical-services', destination: '/medical-services', permanent: true },
     { source: '/first-aid-training', destination: '/courses', permanent: true },
-    { source: '/first-aid-training/', destination: '/courses', permanent: true }
+    { source: '/first-aid-training/', destination: '/courses', permanent: true },
+    { source: '/soteria-pulse', destination: '/soteria-ready', permanent: true },
+    { source: '/soteria-pulse/', destination: '/soteria-ready', permanent: true },
+    { source: '/shop-equipment', destination: '/shop', permanent: true },
+    { source: '/shop-equipment/', destination: '/shop', permanent: true },
+    { source: '/products', destination: '/shop', permanent: true },
+    { source: '/products/', destination: '/shop', permanent: true }
   ]);
   assert.equal(hasSoft404Rewrite(vercel.rewrites), false);
   assert.equal(vercel.rewrites.some((rewrite) => rewrite.source === '/products/(.*)'), true);
@@ -151,6 +160,15 @@ async function textResponse(url, options) {
     assert.equal(oldProduct.status, 308);
     assert.equal(oldProduct.headers.get('location'), '/products/zoll-aed-plus?source=check');
     await oldProduct.arrayBuffer();
+    const oldTake2 = await fetch(base + '/products/sos-prestan-pp-fm-601m-ms?source=check', { redirect: 'manual' });
+    assert.equal(oldTake2.status, 308);
+    assert.equal(oldTake2.headers.get('location'), '/products/prestan-take2-kit-with-cpr-feedback?source=check');
+    await oldTake2.arrayBuffer();
+    const take2 = await textResponse(base + '/products/prestan-take2-kit-with-cpr-feedback');
+    assert.equal(take2.response.status, 200);
+    assert.match(take2.body, /<title>PRESTAN TAKE2 Kit with CPR Feedback \| Soteria Services<\/title>/);
+    assert.match(take2.body, /rel="canonical" href="https:\/\/www\.soteriaservices\.net\/products\/prestan-take2-kit-with-cpr-feedback"/);
+    assert.doesNotMatch(take2.body, /\/products\/sos-/);
     const oldBag = await fetch(base + '/products/sos-web-s01759/', { redirect: 'manual' });
     assert.equal(oldBag.status, 308);
     assert.equal(oldBag.headers.get('location'), '/products/red-sos-bag');

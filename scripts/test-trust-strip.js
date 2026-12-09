@@ -11,7 +11,6 @@ const LIVE = [
   ['stripe-checkout', 'Secure checkout by Stripe'],
   ['since-2017', 'Since 2017'],
   ['ontario', 'Canadian company in Ontario'],
-  ['sos-supplier', 'Products supplied through SOS Emergency Response Technologies'],
   ['red-cross-reseller', 'Authorized reseller of Canadian Red Cross online courses']
 ];
 const DISABLED = ['google-reviews', 'satisfaction-guarantee', 'clients-served', 'aeds-deployed', 'training-partner'];
@@ -47,6 +46,9 @@ function indexHtml() {
   assert.equal((html.match(/aria-hidden="true"/g) || []).length, LIVE.length);
   assert.equal((html.match(/class="trust-strip-label"/g) || []).length, LIVE.length);
   assert.doesNotMatch(html, /<img\b|<script\b|stripe\.com|google\.com|Wallaceburg|Training Partner|money-back|guarantee|clients served|AEDs deployed/i);
+  assert.doesNotMatch(html, /SOS|sostor|supplier|Emergency Response Technologies|supplied through/i);
+  assert.equal(TrustStrip.items.some((entry) => entry.id === 'sos-supplier'), false);
+  assert.match(fs.readFileSync('config/trust-strip.js', 'utf8'), /Do not name suppliers or say where products come from\./);
   assert.doesNotMatch(html, /Google reviews|pulse|tel:|phone|@/i);
   for (const entry of TrustStrip.items) {
     const fields = [entry.id, entry.label, entry.href, entry.icon].join(' ');
@@ -153,9 +155,12 @@ function indexHtml() {
     assert.match(body, /Secure checkout by Stripe/);
     assert.match(body, /Since 2017/);
     assert.match(body, /Canadian company in Ontario/);
-    assert.match(body, /Products supplied through SOS Emergency Response Technologies/);
     assert.match(body, /Authorized reseller of Canadian Red Cross online courses/);
     assert.doesNotMatch(body, /Google reviews|Training Partner|Wallaceburg|money-back/);
+    const strip = body.match(/<section class="trust-strip"[\s\S]*?<\/section>/);
+    assert.ok(strip);
+    assert.doesNotMatch(strip[0], /SOS|sostor|supplier|Emergency Response Technologies|supplied through/i);
+    assert.doesNotMatch(body, /Emergency Response Technologies|sostor\.com|supplied through/i);
     placedBelowHero(body);
   }
   const homeBody = main(home);
