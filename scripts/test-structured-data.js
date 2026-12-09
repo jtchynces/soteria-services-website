@@ -133,7 +133,9 @@ function jsonOf(html) {
     const html = applyProductHtml(shell, product);
     const fromHtml = jsonOf(html);
     structured.assertProduct(fromHtml, product);
-    assert.match(html, new RegExp('rel="canonical" href="' + structured.SITE + '/products/' + encodeURIComponent(product.id) + '"'));
+    const slug = require('../lib/product-slugs').publicSlug(product);
+    assert.match(html, new RegExp('rel="canonical" href="' + structured.SITE + '/products/' + slug + '"'));
+    assert.doesNotMatch(html, /\/products\/sos-/);
     if (structured.showsPrice(product)) offers += 1;
     if (structured.isCourseProduct(product)) coursePages += 1;
   }

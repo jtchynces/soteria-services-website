@@ -103,7 +103,7 @@ function indexHtml() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'soteria-trust-'));
   fs.writeFileSync(path.join(root, 'index.html'), shell);
   copyProductShells(root, path.join(root, 'index.html'), [{ id: 'sos-zoll-aed-plus', name: 'ZOLL AED Plus', description: 'An AED.' }]);
-  const productHtml = fs.readFileSync(path.join(root, 'products', 'sos-zoll-aed-plus', 'index.html'), 'utf8');
+  const productHtml = fs.readFileSync(path.join(root, 'products', 'zoll-aed-plus', 'index.html'), 'utf8');
   assert.match(productHtml, /<title>ZOLL AED Plus \| Soteria Services<\/title>/);
   assert.match(productHtml, /<main id="app"><section class="trust-strip"/);
   assert.match(productHtml, /Secure checkout by Stripe/);

@@ -85,7 +85,14 @@ function jsonLd(html) {
     assert.ok(main, route);
     assert.match(main[0], /<h1[\s>]/);
     assert.doesNotMatch(main[0], /<script\b/i);
+    assert.doesNotMatch(html, /href="\/products\/sos-/);
+    if (route === '/shop') {
+      assert.match(html, /href="\/products\/zoll-aed-plus"/);
+      assert.match(html, /href="\/products\/red-sos-bag"/);
+      assert.match(html, /Red SOS Bag/);
+    }
     const schema = jsonLd(html);
+    assert.doesNotMatch(JSON.stringify(schema), /\/products\/sos-/);
     assert.equal(schema['@context'], 'https://schema.org');
     if (route === '/') {
       assert.equal(html.includes('AEDs, First Aid Training &amp; Safety Services in Ontario | Soteria Services'), true);

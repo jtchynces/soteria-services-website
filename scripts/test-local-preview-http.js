@@ -45,9 +45,13 @@ async function verify(preview) {
         assert.equal(redirect.headers.get('location'), destination + '?source=check');
         await redirect.arrayBuffer();
       }
-      const product = await fetch(base + '/products/sos-zoll-aed-plus', { redirect: 'manual' });
+      const oldProduct = await fetch(base + '/products/sos-zoll-aed-plus', { redirect: 'manual' });
+      assert.equal(oldProduct.status, 308);
+      assert.equal(oldProduct.headers.get('location'), '/products/zoll-aed-plus');
+      await oldProduct.arrayBuffer();
+      const product = await fetch(base + '/products/zoll-aed-plus', { redirect: 'manual' });
       assert.equal(product.status, 200);
-      assert.match(await product.text(), /rel="canonical" href="https:\/\/www\.soteriaservices\.net\/products\/sos-zoll-aed-plus"/);
+      assert.match(await product.text(), /rel="canonical" href="https:\/\/www\.soteriaservices\.net\/products\/zoll-aed-plus"/);
       for (const oldPath of ['/event-medical-services', '/remote-medical-services']) {
         const redirect = await fetch(base + oldPath + '?source=check', { redirect: 'manual' });
         assert.equal(redirect.status, 308);

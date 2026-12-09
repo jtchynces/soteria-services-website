@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { rootFiles, assertOutputAssets } = require('./deploy-assets');
-const { writeSitemap, publicProducts, copyProductShells } = require('./generate-sitemap');
+const { writeSitemap, publicProducts, copyProductShells, writeLegacyRedirects, LEGACY_REDIRECTS } = require('./generate-sitemap');
 const { applyFirstAidTrainingHtml } = require('../lib/first-aid-training-page');
 const { prerenderPublicHtml } = require('../lib/prerender');
 const { APP_ROUTES } = require('../lib/site-routes');
@@ -15,7 +15,10 @@ execFileSync(process.execPath, [path.join(root, 'scripts', 'validate-build.js')]
   stdio: 'inherit'
 });
 
+const catalogue = await publicProducts();
 await writeSitemap(path.join(root, 'sitemap.xml'));
+const legacyMap = writeLegacyRedirects(LEGACY_REDIRECTS, catalogue);
+console.log('Legacy product redirects: ' + Object.keys(legacyMap).length + '.');
 
 fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(dist, { recursive: true });
@@ -61,7 +64,7 @@ for (const route of APP_ROUTES) {
 
 fs.writeFileSync(path.join(dist, 'index.html'), await prerenderPublicHtml(shell, '/'));
 
-// cleanUrls serves /products/<id> from these shells. Each file has that product's title,
+// cleanUrls serves /products/<slug> from these shells. Each file has that product's title,
 // description, and canonical URL. The source shell is used so the homepage prerender
 // does not become the product body. The browser still renders the product view.
 const products = await publicProducts();
