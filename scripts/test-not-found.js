@@ -65,6 +65,7 @@ async function textResponse(url, options) {
   assert.match(html, /href="\/"/);
   assert.match(html, /href="\/shop"/);
   assert.match(html, /href="\/courses"/);
+  assert.match(html, /<p>Authorized training partner and reseller of the Canadian Red Cross\.<\/p>/);
   assert.doesNotMatch(html, /src="\/app\.js"/);
   assert.doesNotMatch(html, /data-link/);
   assert.ok(require('../scripts/deploy-assets').rootFiles.includes('404.html'));

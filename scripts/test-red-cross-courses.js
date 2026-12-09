@@ -114,7 +114,7 @@ const db = { from: () => ({ select: () => ({ order: async () => ({ data: [{ id: 
   vm.runInContext(fs.readFileSync('catalogue-sections.js', 'utf8') + '\n' + fs.readFileSync('first-aid-training-copy.js', 'utf8') + '\n' + fs.readFileSync('expansion.js', 'utf8') + '\nthis.routes = expansionRoutes;', context);
   const online = context.routes['/online-courses']();
   assert.match(online, /Canadian Red Cross Online Courses/);
-  assert.match(online, /offered by Soteria Services as an authorized reseller/);
+  assert.match(online, /Soteria Services is an authorized training partner and reseller of the Canadian Red Cross\. These online courses are offered as an authorized reseller\./);
   assert.match(online, /Online courses are non-refundable/);
   assert.match(online, /After purchase, you'll receive an email with instructions to log in to your course/);
   assert.match(online, /data-image-placeholder=/);
@@ -125,6 +125,7 @@ const db = { from: () => ({ select: () => ({ order: async () => ({ data: [{ id: 
     assert.match(online, new RegExp((amount / 100).toFixed(2)));
   }
   const trainingPage = context.routes['/courses']();
+  assert.match(trainingPage, /Courses delivered as an authorized Canadian Red Cross training partner\./);
   for (const [, name] of expected) assert.doesNotMatch(trainingPage, new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   const cat = JSON.parse(fs.readFileSync('config/sos-catalogue.json', 'utf8'));
   const supplier = cat.products.filter((product) => product.category === 'Supplier training courses (SOS)');

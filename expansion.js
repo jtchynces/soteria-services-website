@@ -119,7 +119,7 @@ function redCrossCard(course) {
 }
 function redCrossSection() {
   const courses = redCrossCourses();
-  return '<section class="section" id="canadian-red-cross-online-courses"><h2>Canadian Red Cross Online Courses</h2><p>These courses are offered by Soteria Services as an authorized reseller.</p><p>' + esc(crcRefundNote) + '</p><div class="grid three">' + (courses.length ? courses.map(redCrossCard).join('') : '<p>Contact us for current course availability.</p>') + '</div></section>';
+  return '<section class="section" id="canadian-red-cross-online-courses"><h2>Canadian Red Cross Online Courses</h2><p>Soteria Services is an authorized training partner and reseller of the Canadian Red Cross. These online courses are offered as an authorized reseller.</p><p>' + esc(crcRefundNote) + '</p><div class="grid three">' + (courses.length ? courses.map(redCrossCard).join('') : '<p>Contact us for current course availability.</p>') + '</div></section>';
 }
 function trainingCatalog() {
   const courses = products().filter(p => CatalogueSections.isTrainingProduct(p) && p.tag !== 'Canadian Red Cross');
@@ -190,7 +190,7 @@ const expansionRoutes = {
   '/corporate-training': () => businessInquiry('training'),
   '/medical-coverage-request': () => businessInquiry('medical'),
   '/about': () => expansionPage('About Soteria Services', 'Established in 2017. Prepared Today. Protected Tomorrow.', [
-    ['A Canadian safety company', 'Soteria Services helps organizations protect their people, prepare for emergencies and create safer workplaces.'],
+    ['A Canadian safety company', 'Soteria Services helps organizations protect their people, prepare for emergencies and create safer workplaces. Soteria Services is an authorized training partner and reseller of the Canadian Red Cross.'],
     ['Practical and client-focused', 'Our work brings together training, emergency preparedness, safety equipment and response experience to support organizations and communities.'],
     ['A growing service offering', 'Soteria continues to expand into medical services and emergency management to support evolving client needs.']
   ], 'Contact Soteria', '/contact')

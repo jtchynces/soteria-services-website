@@ -67,6 +67,15 @@ function jsonOf(html) {
 
   const forcedPhone = structured.homepageGraph({ telephone: '555-0100', googleBusinessProfileUrl: 'https://pulse.soteriaservices.net/', sameAs: ['https://pulse.soteriaservices.net/about'], streetAddress: '' });
   structured.assertHomepage(forcedPhone);
+  const redCrossRole = 'Soteria Services is an authorized training partner and reseller of the Canadian Red Cross.';
+  const homeOrg = forcedPhone['@graph'].find((node) => node['@type'] === 'Organization');
+  const homeBiz = forcedPhone['@graph'].find((node) => node['@type'] === 'MedicalBusiness');
+  assert.equal(homeOrg.description, redCrossRole);
+  assert.equal(homeBiz.description, redCrossRole);
+  assert.equal(homeOrg.memberOf, undefined);
+  assert.equal(homeOrg.award, undefined);
+  assert.equal(homeBiz.memberOf, undefined);
+  assert.equal(homeBiz.award, undefined);
   assert.equal(JSON.stringify(forcedPhone).includes('telephone'), false);
   assert.equal(JSON.stringify(forcedPhone).includes('pulse.soteriaservices.net'), false);
   assert.equal(forcedPhone['@graph'].find((node) => node['@type'] === 'MedicalBusiness').sameAs, undefined);

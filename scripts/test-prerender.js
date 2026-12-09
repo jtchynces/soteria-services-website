@@ -98,7 +98,15 @@ function jsonLd(html) {
       assert.equal(html.includes('AEDs, First Aid Training &amp; Safety Services in Ontario | Soteria Services'), true);
       const business = schema['@graph'].find((node) => node['@type'] === 'MedicalBusiness');
       const names = business.areaServed.map((area) => area.name || area);
-      assert.ok(schema['@graph'].some((node) => node['@type'] === 'Organization'));
+      const organization = schema['@graph'].find((node) => node['@type'] === 'Organization');
+      const redCrossRole = 'Soteria Services is an authorized training partner and reseller of the Canadian Red Cross.';
+      assert.ok(organization);
+      assert.equal(organization.description, redCrossRole);
+      assert.equal(business.description, redCrossRole);
+      assert.equal(organization.memberOf, undefined);
+      assert.equal(organization.award, undefined);
+      assert.equal(business.memberOf, undefined);
+      assert.equal(business.award, undefined);
       assert.ok(schema['@graph'].some((node) => node['@type'] === 'WebSite'));
       assert.equal(business.email, 'josh@soteriaservices.net');
       assert.equal(business.telephone, undefined);
@@ -120,8 +128,15 @@ function jsonLd(html) {
       assert.doesNotMatch(html, /rel="canonical" href="https:\/\/www\.soteriaservices\.net\/"/);
       assert.equal(schema['@type'], 'Course');
       assert.deepEqual(schema.provider.areaServed, ['Lambton County', 'Chatham-Kent', 'Essex County', 'Ontario']);
+      assert.equal(schema.provider.description, 'Soteria Services is an authorized training partner and reseller of the Canadian Red Cross.');
+      assert.equal(schema.provider.memberOf, undefined);
+      assert.equal(schema.provider.award, undefined);
+      assert.match(html, /Courses delivered as an authorized Canadian Red Cross training partner\./);
     } else if (route === '/online-courses' || route === '/corporate-training') {
       assert.equal(schema['@type'], 'Course');
+      assert.equal(schema.provider.description, 'Soteria Services is an authorized training partner and reseller of the Canadian Red Cross.');
+      assert.equal(schema.provider.memberOf, undefined);
+      assert.equal(schema.provider.award, undefined);
     } else if (['/about', '/contact', '/privacy-policy', '/terms-of-use', '/accessibility-statement'].includes(route)) {
       assert.equal(schema['@type'], 'WebPage');
       assert.notEqual(schema['@type'], 'Service');
@@ -150,6 +165,9 @@ function jsonLd(html) {
       '/accessibility-statement': 'Accessibility'
     };
     if (snippets[route]) assert.match(main[0], new RegExp(snippets[route].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), route);
+    assert.match(html, /<p>Authorized training partner and reseller of the Canadian Red Cross\.<\/p>/);
+    if (route === '/about') assert.match(main[0], /Soteria Services is an authorized training partner and reseller of the Canadian Red Cross\./);
+    if (route === '/online-courses') assert.match(main[0], /These online courses are offered as an authorized reseller\./);
     assert.doesNotMatch(html, /Soteria Pulse/);
     assert.doesNotMatch(html, /pulse\.soteriaservices\.net/);
     const images = [...html.matchAll(/<img\b[^>]*\bsrc="(https?:\/\/[^"]+)"/g)].map((match) => match[1]);

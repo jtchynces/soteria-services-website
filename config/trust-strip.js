@@ -42,12 +42,12 @@ var TrustStrip = (function () {
       icon: 'pin',
       href: ''
     },
-    // The online courses page says these courses are offered as an authorized reseller.
-    // The site does not say "Canadian Red Cross Training Partner". Do not change this label to that.
+    // Authorized training partner and reseller only. Do not add endorsement,
+    // ownership, certification, a Red Cross logo, or a second badge.
     {
       id: 'red-cross-reseller',
       enabled: true,
-      label: 'Authorized reseller of Canadian Red Cross online courses',
+      label: 'Authorized training partner and reseller of the Canadian Red Cross',
       icon: 'badge',
       href: '/online-courses'
     },
@@ -84,7 +84,7 @@ var TrustStrip = (function () {
       icon: 'heart',
       href: ''
     },
-    // Disabled. Training Partner status is not stated. The reseller wording above is the published claim.
+    // Disabled. The red-cross-reseller label already states the training partner and reseller relationship.
     {
       id: 'training-partner',
       enabled: false,
