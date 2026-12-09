@@ -75,6 +75,14 @@ Set the webhook signing secret as `STRIPE_WEBHOOK_SECRET`.
 
 Quote requests, including Soteria Ready quotes, send an internal email through Resend (`lib/mail.js`) to `inquiryRecipient()`. That address is `INQUIRY_NOTIFICATION_EMAIL` when set, otherwise `ORDER_NOTIFICATION_EMAIL`, otherwise `josh@soteriaservices.net`. The customer is not emailed. Sending requires `RESEND_API_KEY` and `ORDER_NOTIFICATION_FROM`. A missing provider or a send error does not reject the saved quote. A repeated quote with the same customer email and service within 15 minutes, or a duplicate stored request id, does not send a second email.
 
+Quote forms include a hidden honeypot and the time the form was shown. `/api/quote-request` drops bot-like posts before they are saved, emailed, or synced. A filled honeypot, a submission faster than 3 seconds, or gibberish in the name, organization, location, or message still looks like success to the browser. A real request is unchanged: it is saved, emailed, and synced, including duplicate `client_request_id` handling.
+
+The per-IP limit is 5 submissions in 10 minutes, kept in memory on each server instance. Vercel does not share that memory across instances, so the limit is best-effort. It does not use a database or a paid service. The sixth attempt in the window gets HTTP 429 and is not saved or emailed.
+
+Cloudflare Turnstile stays off unless both `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` are set. Leave them unset and the forms do not change. To turn it on, open Turnstile in the Cloudflare dashboard, add a managed widget for `soteriaservices.net`, and copy the site key and the secret key into those Vercel environment variables. Redeploy after saving them. The site key is public and `/api/site-settings` returns it. The secret stays on the server. The widget is added only when both values are present.
+
+Blocked attempts are logged as `[quote-guard] blocked` with a reason only (`honeypot`, `timing`, `gibberish:name`, `rate-limit`, or `turnstile`). The log does not include the name, email, phone, or message.
+
 Webhook events are normalized for Soteria Pulse sync and written to Supabase order storage when Supabase environment variables are configured.
 
 ## Pre-launch mode

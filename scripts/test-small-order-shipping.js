@@ -246,6 +246,8 @@ async function flatCharge(items) {
   const unpriced = quoteShipping([{ catalogue: 'aed', shippable: true, quantity: 1, shipping: {} }], { country: 'CA' });
   assert.equal(unpriced.amountCents, standard);
   assert.equal(unpriced.label, 'Canada shipping (placeholder flat rate)');
+  assert.equal(unpriced.note, 'Standard shipping is $' + (standard / 100).toFixed(2) + '.');
+  assert.doesNotMatch(unpriced.note + shipping.rules.map((rule) => rule.description).join(' '), /SOS|sostor|supplier/i);
 
   process.env.CANADA_POST_API_USERNAME = 'user';
   process.env.CANADA_POST_API_PASSWORD = 'secret';

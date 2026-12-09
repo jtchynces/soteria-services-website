@@ -1,5 +1,5 @@
 /**
- * Compatibility taken from the June 2026 SOS AED price sheet sections.
+ * Compatibility taken from the June 2026 AED price sheet sections.
  * An accessory is linked only when it is listed after that model's device rows
  * and before the next device. HeartSine pad-paks and Cardiac Science G3 parts
  * are not linked: the sheet does not list a matching AED above them.
