@@ -95,14 +95,27 @@ function jsonLd(html) {
     assert.doesNotMatch(JSON.stringify(schema), /\/products\/sos-/);
     assert.equal(schema['@context'], 'https://schema.org');
     if (route === '/') {
-      assert.equal(html.includes('AEDs, First Aid Training &amp; Safety Services in Ontario | Soteria Services'), true);
+      assert.equal(html.includes('Soteria Services | Emergency Preparedness in Wallaceburg, Ontario'), true);
       const business = schema['@graph'].find((node) => node['@type'] === 'MedicalBusiness');
       const names = business.areaServed.map((area) => area.name || area);
       const organization = schema['@graph'].find((node) => node['@type'] === 'Organization');
       const redCrossRole = 'Soteria Services is an authorized training partner and reseller of the Canadian Red Cross.';
+      const definition = 'Founded in 2017, Soteria Services is a Wallaceburg, Ontario (Chatham-Kent), Canada emergency preparedness, safety and AED company serving Southwestern Ontario with first aid and CPR/AED training, AED and first aid kit sales, and workplace safety consulting.';
+      const orgDescription = definition + ' ' + redCrossRole;
       assert.ok(organization);
-      assert.equal(organization.description, redCrossRole);
-      assert.equal(business.description, redCrossRole);
+      assert.equal(organization.description, orgDescription);
+      assert.equal(business.description, orgDescription);
+      assert.equal(organization.foundingDate, '2017');
+      assert.equal(business.foundingDate, '2017');
+      assert.equal(organization.founder['@type'], 'Person');
+      assert.equal(organization.founder.name, 'Joshua Chynces');
+      assert.equal(organization.founder.jobTitle, 'Founder and Emergency Preparedness Consultant');
+      assert.equal(business.founder.name, 'Joshua Chynces');
+      assert.ok(names.includes('southwestern Ontario'));
+      assert.match(main[0], /Founded in 2017, Soteria Services is a Wallaceburg, Ontario \(Chatham-Kent\), Canada/);
+      assert.match(main[0], /one-stop shop for emergency management, health and safety, and medical services/);
+      assert.match(main[0], /mass respirator fit testing for teams/);
+      assert.doesNotMatch(main[0], /mass casualty/);
       assert.equal(organization.memberOf, undefined);
       assert.equal(organization.award, undefined);
       assert.equal(business.memberOf, undefined);
@@ -148,7 +161,7 @@ function jsonLd(html) {
       '/shop': 'id="shop-search"',
       '/corporate-training': 'id="business-inquiry"',
       '/online-courses': 'Canadian Red Cross Online Courses',
-      '/about': 'Established in 2017',
+      '/about': 'Founded in 2017',
       '/contact': 'mailto:josh@soteriaservices.net',
       '/aed-configurator': 'id="aed-configurator-form"',
       '/aed-sales-programs': 'AED Sales Ontario',

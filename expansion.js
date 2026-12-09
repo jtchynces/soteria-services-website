@@ -5,7 +5,7 @@ const expansionSeo = {
   '/health-safety': ['Workplace Health & Safety Training | Soteria Services', 'Workplace safety training and consultation inquiries, including WHMIS, PPE and emergency preparedness.'],
   '/corporate-training': ['Corporate First Aid Training | Soteria Services', 'Request workplace first aid and CPR training for your organization.'],
   '/medical-coverage-request': ['Request Medical Coverage | Soteria Services', 'Request event or remote medical coverage for your organization.'],
-  '/about': ['About Soteria Services | Established 2017', 'Learn about Soteria Services, a Canadian safety and emergency preparedness company established in 2017.'],
+  '/about': ['About Soteria Services | Wallaceburg, Ontario', 'Joshua Chynces is the Founder and Emergency Preparedness Consultant of Soteria Services in Wallaceburg, Ontario (Chatham-Kent), Canada. Email josh@soteriaservices.net.'],
   '/shop': ['Shop AEDs and First Aid Equipment | Soteria Services', 'Browse available AEDs, first aid equipment and workplace safety products.'],
   '/shop-equipment': ['Shop AEDs and First Aid Equipment | Soteria Services', 'Browse available AEDs, first aid equipment and workplace safety products.'],
   '/soteria-ready': ['Soteria Ready | Preparedness Service Packages', 'Request a tailored Soteria Ready equipment inspection and preparedness service quote.'],
@@ -189,12 +189,27 @@ const expansionRoutes = {
   ], 'Explore Soteria Ready', '/soteria-ready'),
   '/corporate-training': () => businessInquiry('training'),
   '/medical-coverage-request': () => businessInquiry('medical'),
-  '/about': () => expansionPage('About Soteria Services', 'Established in 2017. Prepared Today. Protected Tomorrow.', [
-    ['A Canadian safety company', 'Soteria Services helps organizations protect their people, prepare for emergencies and create safer workplaces. Soteria Services is an authorized training partner and reseller of the Canadian Red Cross.'],
-    ['Practical and client-focused', 'Our work brings together training, emergency preparedness, safety equipment and response experience to support organizations and communities.'],
-    ['A growing service offering', 'Soteria continues to expand into medical services and emergency management to support evolving client needs.']
-  ], 'Contact Soteria', '/contact')
+  '/about': aboutPage
 };
+
+function aboutPage() {
+  const definition = 'Founded in 2017, Soteria Services is a Wallaceburg, Ontario (Chatham-Kent), Canada emergency preparedness, safety and AED company serving Southwestern Ontario with first aid and CPR/AED training, AED and first aid kit sales, and workplace safety consulting.';
+  const oneStop = 'Soteria Services is a one-stop shop for emergency management, health and safety, and medical services: emergency action plans, trained personnel through first aid, CPR and AED training, first aid kits and AEDs, business continuity plans, and mass respirator fit testing for teams.';
+  const sections = [
+    ['First aid and CPR/AED training', 'Soteria Services provides first aid and CPR/AED training, including in-person First Aid and CPR training on request for companies and workplaces. Emergency management courses are part of the same work.'],
+    ['AEDs, first aid kits, and safety supplies', 'Soteria Services sells AEDs, first aid kits, and safety supplies online. Orders ship within Canada.'],
+    ['Preparedness consulting', 'Soteria Services offers emergency preparedness consulting for workplaces and organizations, including emergency management planning and health and safety consulting.'],
+    ['One place for preparedness', [oneStop, 'Soteria Services also provides emergency management planning, emergency management courses, and health and safety consulting.']],
+    ['Soteria Ready', 'Soteria Ready offers preparedness services tailored to your locations and equipment. Purchase your AED from us, and we keep track of your pad and battery expiry dates and send you a reorder reminder email. Replacement pads and batteries are not included. Other packages can include inspections, reports, and an annual preparedness review. Scope, pricing, and service arrangements are confirmed in writing.'],
+    ['Who Soteria serves', 'Soteria Services works with workplaces, organizations, and community groups in Southwestern Ontario, including Chatham-Kent. In-person first aid and CPR training is available on request for companies and workplaces in southwestern Ontario, and Soteria can travel further on request.'],
+    ['Founder', 'Joshua Chynces is the Founder and Emergency Preparedness Consultant. Soteria Services exists because emergency preparedness should never be an afterthought. The mission is to help organizations protect their people through practical training, equipment, and planning.'],
+    ['Be prepared.', 'Prepared Today. Protected Tomorrow. The aim is planning and forethought, so that when the time comes you do not have to stress, because you are prepared and everything is already in place.']
+  ];
+  return hero(esc('About Soteria Services'), esc(definition), 'Contact Us') + '<section class="section" id="about-soteria"><p>' + esc('Soteria Services is an authorized training partner and reseller of the Canadian Red Cross.') + '</p><div class="grid two">' + sections.map(section => {
+    const paragraphs = Array.isArray(section[1]) ? section[1] : [section[1]];
+    return '<article><h2>' + esc(section[0]) + '</h2>' + paragraphs.map(paragraph => '<p>' + esc(paragraph) + '</p>').join('') + '</article>';
+  }).join('') + '</div><p>Email <a href="mailto:josh@soteriaservices.net">josh@soteriaservices.net</a>.</p><div class="actions"><a class="btn" href="/contact" data-link>Contact Soteria</a></div></section>';
+}
 
 document.addEventListener('input', event => {
   if (!['shop-search', 'shop-category'].includes(event.target.id)) return;
