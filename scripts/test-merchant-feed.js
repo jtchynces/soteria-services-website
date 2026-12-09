@@ -1,0 +1,363 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const vm = require('node:vm');
+
+delete process.env.SUPABASE_URL;
+delete process.env.VITE_SUPABASE_URL;
+delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+delete process.env.SUPABASE_ANON_KEY;
+delete process.env.VITE_SUPABASE_ANON_KEY;
+process.env.NODE_ENV = 'production';
+process.env.SOS_PRICED_CATALOGUE = 'true';
+process.env.ENABLE_STRIPE_SANDBOX_CHECKOUT = 'true';
+process.env.STRIPE_SECRET_KEY = 'sk_test_local';
+process.env.VITE_STRIPE_PUBLISHABLE_KEY = 'pk_test_local';
+
+const CatalogueSections = require('../catalogue-sections');
+const ProductSlugs = require('../lib/product-slugs');
+const {
+  FEED_PATH,
+  GOOGLE_PRODUCT_CATEGORY,
+  cleanText,
+  includedInFeed,
+  availabilityOf,
+  manufacturerPart,
+  buildMerchantFeed,
+  writeMerchantFeed
+} = require('../lib/merchant-feed');
+const { publicProducts, buildSitemapXml } = require('./generate-sitemap');
+
+const SUPPLIER = /sostor\.com|SOS Emergency Response Technologies|SOS Technologies|\bSOSTOR\b|\bsostor\b|supplied through/i;
+const INCLUDED_SLUGS = [
+  'cardiac-science-g5-semi-or-automatic',
+  'defibtech-lifeline',
+  'defibtech-lifeline-package',
+  'defibtech-view-package',
+  'lifeline-view',
+  'mediana-hearton-a16',
+  'philips-frx',
+  'philips-onsite',
+  'stryker-cr2-auto-eng-french-wifi',
+  'zoll-aed-3',
+  'zoll-aed-plus'
+];
+
+function unescapeXml(value) {
+  return String(value)
+    .replace(/&apos;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&gt;/g, '>')
+    .replace(/&lt;/g, '<')
+    .replace(/&amp;/g, '&');
+}
+
+function assertWellFormed(xml) {
+  assert.match(xml, /^<\?xml version="1\.0" encoding="UTF-8"\?>/);
+  const withoutDecl = xml.replace(/<\?xml[^?]*\?>/, '');
+  assert.equal((withoutDecl.match(/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-f]+);)/i) || []).length, 0);
+  const tokens = withoutDecl.match(/<\/?[^>]+>/g) || [];
+  const stack = [];
+  for (const token of tokens) {
+    if (token.startsWith('<?') || token.startsWith('<!')) continue;
+    if (token.endsWith('/>')) continue;
+    const name = token.slice(1).replace(/^\//, '').replace(/[\s/>].*$/, '');
+    assert.match(name, /^[A-Za-z0-9:._-]+$/);
+    if (token.startsWith('</')) {
+      assert.equal(stack.pop(), name);
+    } else {
+      stack.push(name);
+    }
+  }
+  assert.deepEqual(stack, []);
+}
+
+function feedItems(xml) {
+  const blocks = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((match) => match[1]);
+  return blocks.map((block) => {
+    const fields = {};
+    const extras = [];
+    for (const match of block.matchAll(/<(g:[a-z_]+|[a-z_]+)>([\s\S]*?)<\/\1>/g)) {
+      const name = match[1].replace(/^g:/, '');
+      const value = unescapeXml(match[2]);
+      if (name === 'additional_image_link') extras.push(value);
+      else if (fields[name] === undefined) fields[name] = value;
+      else assert.equal(fields[name], value, name);
+    }
+    fields.additional_image_link = extras;
+    return fields;
+  });
+}
+
+function pageSource() {
+  const lines = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8').split(/\r?\n/);
+  return ['function productPriceMarkup(', 'function onlineUnknown(', 'function availabilityMarkup(', 'function stockPill('].map((prefix) => {
+    const line = lines.find((entry) => entry.startsWith(prefix));
+    assert.ok(line, prefix);
+    return line;
+  }).join('\n');
+}
+
+function renderPageBits(product) {
+  const context = {
+    CatalogueSections,
+    product,
+    esc: (value) => String(value || ''),
+    money: (cents) => new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' }).format((Number(cents) || 0) / 100)
+  };
+  vm.createContext(context);
+  vm.runInContext(pageSource() + '\nthis.priceHtml = productPriceMarkup(product); this.stock = stockPill(product); this.note = availabilityMarkup(product);', context);
+  return context;
+}
+
+function shownDollars(priceHtml) {
+  const match = String(priceHtml).match(/<strong>([^<]+)<\/strong>/);
+  assert.ok(match, priceHtml);
+  const number = match[1].replace(/[^\d.]/g, '');
+  assert.match(number, /^\d+\.\d{2}$/);
+  return number;
+}
+
+function unit(overrides) {
+  return {
+    id: 'fixture-aed',
+    name: 'Philips HeartStart Fixture',
+    category: 'AED Devices',
+    category_id: 'aed-devices',
+    description: 'An AED unit.',
+    amount: 10000,
+    currency: 'cad',
+    price_verified: true,
+    mode: 'buy_now',
+    inventory_status: 'in_stock',
+    stock_label: 'In stock',
+    image: 'https://cdn.shopify.com/s/files/1/example/aed.jpg',
+    part_number: 'FIXTURE-1',
+    brand: 'Philips',
+    enabled: true,
+    ...overrides
+  };
+}
+
+(async () => {
+  assert.equal(FEED_PATH, '/merchant/aeds.xml');
+  assert.equal(GOOGLE_PRODUCT_CATEGORY, '3230');
+  assert.equal(cleanText('<p>AED from SOS Emergency Response Technologies at https://www.sostor.com/aed. SOSTOR supplied through SOS Technologies.</p>'), 'AED from at.');
+  assert.doesNotMatch(cleanText('See sostor and sostor.com'), SUPPLIER);
+  assert.equal(cleanText('<b>HeartStart</b> &amp; pads'), 'HeartStart & pads');
+  assert.equal(manufacturerPart({ part_number: 'G5S-90C or G5A-90C' }), '');
+  assert.equal(manufacturerPart({ part_number: '861304 R01 (w/case & 2 sets of pads)' }), '861304 R01');
+  assert.equal(manufacturerPart({ part_number: 'ZOLL AED PLUS' }), 'ZOLL AED PLUS');
+
+  const quotedStock = unit({
+    id: 'fixture-quote-required',
+    inventory_status: 'quote_required',
+    stock_label: 'In stock',
+    part_number: 'QUOTE-REQ'
+  });
+  assert.equal(CatalogueSections.productActionKind(quotedStock), 'cart');
+  assert.equal(availabilityOf(quotedStock), 'in_stock');
+  const quotedPage = renderPageBits(quotedStock);
+  assert.match(quotedPage.priceHtml, /<strong>/);
+  assert.match(quotedPage.stock, /In stock/);
+  assert.equal(quotedPage.note, '');
+
+  const unknown = unit({
+    id: 'fixture-unknown',
+    inventory_status: 'availability_unknown',
+    stock_label: "Availability confirmed after order; we'll contact you if there's a delay.",
+    part_number: 'UNKNOWN-1'
+  });
+  assert.equal(CatalogueSections.productActionKind(unknown), 'cart');
+  assert.equal(availabilityOf(unknown), 'in_stock');
+  assert.match(renderPageBits(unknown).note, /Availability confirmed after order/);
+
+  const outOfStock = unit({
+    id: 'fixture-out',
+    inventory_status: 'out_of_stock',
+    stock_label: 'Out of stock',
+    part_number: 'OUT-1'
+  });
+  assert.equal(CatalogueSections.knownOutOfStock(outOfStock), true);
+  assert.equal(CatalogueSections.productActionKind(outOfStock), 'quote');
+  assert.equal(includedInFeed(outOfStock), true);
+  assert.equal(availabilityOf(outOfStock), 'out_of_stock');
+  const outFeed = buildMerchantFeed([outOfStock]);
+  assert.equal(outFeed.items.length, 1);
+  assert.equal(outFeed.items[0].availability, 'out_of_stock');
+  assert.equal(outFeed.items[0].price, '100.00 CAD');
+
+  const hiddenPrice = unit({
+    id: 'sos-aed-99512-000730',
+    name: 'Stryker CR2, Semi-Auto, Eng/French WIFI',
+    part_number: '99512-000730',
+    amount: 239500,
+    price_verified: false,
+    mode: 'request_quote',
+    inventory_status: 'availability_unknown'
+  });
+  assert.equal(includedInFeed(hiddenPrice), false);
+  assert.equal(CatalogueSections.productActionKind(hiddenPrice), 'quote');
+  assert.match(renderPageBits(hiddenPrice).priceHtml, /Price on request/);
+
+  const carryBag = unit({
+    id: 'sos-aed-a0565',
+    name: 'Mediana Carry Bag',
+    category: 'AED Accessories',
+    category_id: 'aed-accessories',
+    part_number: 'A0565',
+    amount: 8950
+  });
+  const trainer = unit({
+    id: 'sos-web-11250-000075',
+    name: 'Lifepak CR+ Trainer',
+    category: 'Physio AED',
+    part_number: '11250-000075',
+    amount: 0,
+    price_verified: false,
+    mode: 'request_quote'
+  });
+  assert.equal(includedInFeed(carryBag), false);
+  assert.equal(includedInFeed(trainer), false);
+
+  const compound = unit({
+    id: 'fixture-g5',
+    name: 'Cardiac Science G5 Semi or Automatic',
+    brand: 'Cardiac Science',
+    part_number: 'G5S-90C or G5A-90C',
+    amount: 228000,
+    image: '/assets/placeholders/aed.svg',
+    image_placeholder: 'aed'
+  });
+  const compoundFeed = buildMerchantFeed([compound]);
+  assert.equal(compoundFeed.items[0].mpn, '');
+  assert.equal(compoundFeed.items[0].identifier_exists, 'no');
+  assert.equal(compoundFeed.items[0].brand, 'Cardiac Science');
+  assert.equal(compoundFeed.items[0].gtin, '');
+  assert.doesNotMatch(compoundFeed.xml, /<g:mpn>/);
+  assert.match(compoundFeed.xml, /<g:identifier_exists>no<\/g:identifier_exists>/);
+  assert.match(compoundFeed.xml, /<g:brand>Cardiac Science<\/g:brand>/);
+
+  const products = await publicProducts();
+  ProductSlugs.use(products);
+  const live = buildMerchantFeed(products);
+  assertWellFormed(live.xml);
+  assert.match(live.xml, /<rss version="2\.0" xmlns:g="http:\/\/base\.google\.com\/ns\/1\.0">/);
+  assert.doesNotMatch(live.xml, /<g:shipping[\s>]/);
+  assert.doesNotMatch(live.xml, SUPPLIER);
+  assert.doesNotMatch(unescapeXml(live.xml), SUPPLIER);
+
+  const items = feedItems(live.xml);
+  assert.equal(items.length, INCLUDED_SLUGS.length);
+  assert.deepEqual(items.map((item) => item.id).sort(), INCLUDED_SLUGS.slice().sort());
+  assert.equal(live.included.length, 11);
+  const bySlug = new Map(items.map((item) => [item.id, item]));
+  const byId = new Map(products.map((product) => [product.id, product]));
+
+  for (const product of live.included) {
+    const slug = ProductSlugs.publicSlug(product);
+    const item = bySlug.get(slug);
+    assert.ok(item, slug);
+    const page = renderPageBits(product);
+    const dollars = shownDollars(page.priceHtml);
+    assert.equal(item.price, dollars + ' CAD');
+    assert.equal(item.price, (product.amount / 100).toFixed(2) + ' CAD');
+    const withTax = ((product.amount + Math.round(product.amount * 13 / 100)) / 100).toFixed(2);
+    assert.notEqual(item.price, withTax + ' CAD');
+    assert.equal(item.title, cleanText(product.name));
+    assert.equal(item.description.length > 0, true);
+    assert.doesNotMatch(item.title + ' ' + item.description, /<[^>]+>/);
+    assert.equal(item.link, 'https://www.soteriaservices.net/products/' + slug);
+    assert.doesNotMatch(item.link, /sos-/);
+    assert.doesNotMatch(item.id, /^sos-/);
+    assert.match(item.image_link, /^https:\/\//);
+    assert.equal(item.additional_image_link.every((url) => /^https:\/\//.test(url) && url !== item.image_link), true);
+    assert.equal(item.availability, availabilityOf(product));
+    assert.equal(item.condition, 'new');
+    assert.equal(item.google_product_category, '3230');
+    assert.equal(item.product_type, product.category);
+    assert.ok(item.product_type === 'AED Sales' || item.product_type === 'AED Devices');
+    assert.equal(CatalogueSections.productActionKind(product), 'cart');
+    assert.equal(product.mode, 'buy_now');
+    assert.equal(product.price_verified, true);
+    assert.ok(product.amount > 0);
+    if (product.inventory_status === 'quote_required') {
+      assert.equal(item.availability, 'in_stock');
+      assert.match(page.stock, /In stock/);
+    }
+    if (String(product.inventory_status) === 'availability_unknown') {
+      assert.equal(item.availability, 'in_stock');
+      assert.match(page.note, /Availability confirmed after order/);
+    }
+    const button = CatalogueSections.productAction(product, (value) => String(value || ''), () => '/request-quote');
+    assert.match(button, /Add to Cart/);
+  }
+
+  const g5 = bySlug.get('cardiac-science-g5-semi-or-automatic');
+  assert.equal(g5.mpn, undefined);
+  assert.equal(g5.identifier_exists, 'no');
+  assert.equal(g5.brand, 'Cardiac Science');
+  assert.equal(g5.image_link, 'https://www.soteriaservices.net/assets/placeholders/aed.svg');
+  assert.equal(g5.price, '2280.00 CAD');
+  assert.ok(live.warnings.some((warning) => /cardiac-science-g5/.test(warning) && /part number/.test(warning)));
+  assert.ok(live.warnings.some((warning) => /cardiac-science-g5/.test(warning) && /placeholder/.test(warning)));
+
+  const zoll = bySlug.get('zoll-aed-plus');
+  const zollProduct = byId.get('sos-zoll-aed-plus');
+  assert.equal(zoll.price, '2265.00 CAD');
+  assert.equal(zoll.mpn, 'ZOLL AED PLUS');
+  assert.equal(zoll.brand, 'ZOLL');
+  assert.equal(zoll.availability, 'in_stock');
+  assert.equal(zoll.product_type, 'AED Sales');
+  assert.equal(zollProduct.inventory_status, 'quote_required');
+  assert.equal(zoll.identifier_exists, undefined);
+  assert.match(zoll.image_link, /^https:\/\/cdn\.shopify\.com\//);
+
+  assert.equal(bySlug.get('philips-frx').mpn, '861304 R01');
+  assert.equal(bySlug.get('philips-onsite').mpn, 'M5066A C01');
+  assert.equal(bySlug.get('defibtech-lifeline').brand, 'Defibtech');
+  assert.equal(bySlug.get('mediana-hearton-a16').price, '1779.99 CAD');
+
+  const requestParts = live.requestQuote.map((product) => String(product.part_number).replace(/\s*\(.*$/, '').trim()).sort();
+  assert.deepEqual(requestParts, ['99512-000730', 'M5066A R01']);
+  for (const product of live.requestQuote) {
+    assert.equal(product.mode, 'request_quote');
+    assert.equal(product.price_verified, false);
+    assert.match(renderPageBits(product).priceHtml, /Price on request/);
+    assert.match(CatalogueSections.productAction(product, (value) => String(value || '')), /Request a Quote/);
+    assert.equal(bySlug.has(ProductSlugs.publicSlug(product)), false);
+  }
+  const noPriceParts = live.noPrice.map((product) => product.part_number).sort();
+  assert.deepEqual(noPriceParts, ['99425-000025', 'LP1000']);
+  assert.ok(live.noPrice.every((product) => product.mode === 'request_quote' && !(Number(product.amount) > 0)));
+  const borderlineParts = live.borderline.map((product) => product.part_number);
+  assert.ok(borderlineParts.includes('A0565'));
+  assert.ok(borderlineParts.includes('11250-000075'));
+  assert.equal(live.borderline.some((product) => product.category_id === 'prestan-aed-trainers'), true);
+  assert.equal(items.some((item) => /carry bag|trainer|pads|battery/i.test(item.title)), false);
+
+  const robots = fs.readFileSync(path.join(__dirname, '..', 'robots.txt'), 'utf8');
+  assert.doesNotMatch(robots, /^Disallow:\s*\/merchant/m);
+  assert.doesNotMatch(robots, /^Disallow:\s*\/\s*$/m);
+  const sitemap = buildSitemapXml(products, '2026-12-09');
+  assert.doesNotMatch(sitemap, /\/merchant\//);
+  const buildSource = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'build-static.js'), 'utf8');
+  assert.match(buildSource, /writeMerchantFeed/);
+  assert.match(buildSource, /merchant['",\s/\\]+aeds\.xml/);
+
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'aed-feed-'));
+  const written = writeMerchantFeed(path.join(directory, 'merchant', 'aeds.xml'), products);
+  assert.equal(fs.readFileSync(path.join(directory, 'merchant', 'aeds.xml'), 'utf8'), written.xml);
+  assert.equal(written.xml, live.xml);
+
+  delete process.env.ENABLE_STRIPE_SANDBOX_CHECKOUT;
+  delete process.env.STRIPE_SECRET_KEY;
+  delete process.env.VITE_STRIPE_PUBLISHABLE_KEY;
+  const withoutCheckout = buildMerchantFeed(await publicProducts());
+  assert.deepEqual(withoutCheckout.items.map((item) => item.id).sort(), INCLUDED_SLUGS.slice().sort());
+  assert.ok(withoutCheckout.included.every((product) => product.mode === 'request_quote' && CatalogueSections.productActionKind(product) === 'cart'));
+})().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

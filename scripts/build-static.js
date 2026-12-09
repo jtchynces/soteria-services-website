@@ -3,6 +3,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const { rootFiles, assertOutputAssets } = require('./deploy-assets');
 const { writeSitemap, publicProducts, copyProductShells, writeLegacyRedirects, LEGACY_REDIRECTS } = require('./generate-sitemap');
+const { writeMerchantFeed } = require('../lib/merchant-feed');
 const { applyFirstAidTrainingHtml } = require('../lib/first-aid-training-page');
 const { applyPublicAnalyticsHtml } = require('../lib/public-analytics');
 const { prerenderPublicHtml } = require('../lib/prerender');
@@ -70,6 +71,8 @@ fs.writeFileSync(path.join(dist, 'index.html'), await prerenderPublicHtml(shell,
 // Retired sos- addresses stay redirects and are not written as files.
 const products = await publicProducts();
 copyProductShells(dist, path.join(root, 'index.html'), products);
+const merchantFeed = writeMerchantFeed(path.join(dist, 'merchant', 'aeds.xml'), products);
+console.log('Merchant feed: ' + merchantFeed.included.length + ' AED units at /merchant/aeds.xml.');
 
 function stampAnalytics(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
