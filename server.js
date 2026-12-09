@@ -8,8 +8,8 @@ const { supplierReviewsHandler } = require('./lib/supplier');
 const { supplierImportHandler } = require('./lib/supplier-import');
 const { isPrerenderedPath, prerenderPublicHtml } = require('./lib/prerender');
 const { normalizePathname, isNormalizedSpaPath } = require('./lib/site-routes');
-const { applyProductHtml } = require('./lib/product-page-html');
-const TrustStrip = require('./config/trust-strip');
+const { applyProductHtml, fillProductMain, productMainInner } = require('./lib/product-page-html');
+const { captureProductPages } = require('./lib/prerender');
 const { publicProducts } = require('./scripts/generate-sitemap');
 const ProductSlugs = require('./lib/product-slugs');
 const { legacyDestination } = require('./lib/legacy-product-redirect');
@@ -62,6 +62,7 @@ const mimeTypes = {
 };
 
 let publishedProducts;
+let productPages;
 async function publishedProduct(id) {
   if (!publishedProducts) {
     publishedProducts = new Map();
@@ -71,6 +72,7 @@ async function publishedProduct(id) {
       publishedProducts.set(product.id, product);
       publishedProducts.set(ProductSlugs.publicSlug(product), product);
     }
+    productPages = captureProductPages(list);
   }
   return publishedProducts.get(id) || null;
 }
@@ -172,7 +174,7 @@ async function serveSpaShell(res, pathname) {
   if (productMatch) {
     const product = await publishedProduct(productMatch[1]);
     if (product) {
-      const html = TrustStrip.injectIntoMain(applyProductHtml(fs.readFileSync(filePath, 'utf8'), product), TrustStrip.html());
+      const html = fillProductMain(applyProductHtml(fs.readFileSync(filePath, 'utf8'), product), productMainInner(productPages.get(product.id)));
       res.writeHead(200, { 'Content-Type': mimeTypes['.html'] });
       res.end(html);
       return;

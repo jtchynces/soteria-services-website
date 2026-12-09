@@ -105,7 +105,10 @@ function indexHtml() {
   copyProductShells(root, path.join(root, 'index.html'), [{ id: 'sos-zoll-aed-plus', name: 'ZOLL AED Plus', description: 'An AED.' }]);
   const productHtml = fs.readFileSync(path.join(root, 'products', 'zoll-aed-plus', 'index.html'), 'utf8');
   assert.match(productHtml, /<title>ZOLL AED Plus \| Soteria Services<\/title>/);
-  assert.match(productHtml, /<main id="app"><section class="trust-strip"/);
+  assert.match(productHtml, /<main id="app">/);
+  assert.match(productHtml, /<h1>ZOLL AED Plus<\/h1>/);
+  assert.match(productHtml, /An AED\./);
+  assert.match(productHtml, /<section class="trust-strip"/);
   assert.match(productHtml, /Secure checkout by Stripe/);
   assert.doesNotMatch(productHtml, /Google reviews|Training Partner|Wallaceburg/);
 
@@ -123,7 +126,7 @@ function indexHtml() {
     availabilityMarkup: () => '',
     productAction: () => '<button class="btn">Add to cart</button>',
     productDescription: () => '<p>DESC</p>',
-    CatalogueSections: { productActionKind: () => 'cart' }
+    CatalogueSections: Object.assign({}, require('../catalogue-sections'), { productActionKind: () => 'cart' })
   }));
   const detail = context.detail;
   const purchaseAt = detail.indexOf('class="product-purchase"');

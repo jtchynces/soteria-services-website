@@ -64,9 +64,9 @@ for (const route of APP_ROUTES) {
 
 fs.writeFileSync(path.join(dist, 'index.html'), await prerenderPublicHtml(shell, '/'));
 
-// cleanUrls serves /products/<slug> from these shells. Each file has that product's title,
-// description, and canonical URL. The source shell is used so the homepage prerender
-// does not become the product body. The browser still renders the product view.
+// cleanUrls serves /products/<slug> from these shells. Each file uses the public slug
+// and includes that product's title, canonical URL, JSON-LD, and visible body.
+// Retired sos- addresses stay redirects and are not written as files.
 const products = await publicProducts();
 copyProductShells(dist, path.join(root, 'index.html'), products);
 
