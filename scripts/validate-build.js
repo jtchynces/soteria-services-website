@@ -15,6 +15,7 @@ const required = [
   '.env.example',
   'assets/soteria-logo.svg',
   'assets/soteria-logo.png',
+  'assets/soteria-logo-email.png',
   'assets/favicon.svg',
   'config/aed-configurator.json',
   'lib/products.js',

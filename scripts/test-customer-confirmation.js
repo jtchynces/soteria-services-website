@@ -85,7 +85,7 @@ function sampleSession(extra) {
             product: {
               name: 'WHMIS 2015 Online Course',
               description: 'Online course seat.',
-              metadata: { part_number: 'WHMIS-2015', online_course: 'true' }
+              metadata: { product_id: 'crc-online-whmis-2015', part_number: 'WHMIS-2015', online_course: 'true' }
             }
           }
         }
@@ -154,8 +154,10 @@ function captureFetch(sent) {
   assert.match(message.text, /Chatham, ON, N7M 5L1/);
   assert.match(message.text, /CA/);
   assert.match(message.text, new RegExp(ACCESS_NOTE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-  assert.match(message.text, /Pat Example/);
-  assert.match(message.text, /pat@valid\.ca/);
+  assert.match(message.text, /WHMIS 2015 Online Course\nPat Example, pat@valid\.ca/);
+  assert.doesNotMatch(message.text, /crc-online-whmis-2015/);
+  assert.doesNotMatch(message.html, /crc-online-whmis-2015/);
+  assert.match(message.html, /Pat Example, pat@valid\.ca/);
   assert.match(message.text, new RegExp(AVAILABILITY_NOTE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   assert.match(message.text, new RegExp(TAGLINE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   assert.match(message.text, /josh@soteriaservices\.net/);
@@ -169,6 +171,16 @@ function captureFetch(sent) {
   assert.match(message.html, /#607287/);
   assert.match(message.html, /#f5faff/);
   assert.match(message.html, new RegExp('src="' + LOGO_URL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"'));
+  assert.match(message.html, /width="220"/);
+  assert.match(message.html, /height="165"/);
+  assert.match(message.html, /alt="Soteria Services"/);
+  assert.doesNotMatch(message.html, /soteria-logo\.svg/);
+  const logoFile = path.join(__dirname, '../assets/soteria-logo-email.png');
+  const logoBytes = fs.readFileSync(logoFile);
+  assert.ok(logoBytes.length < 60 * 1024);
+  assert.equal(logoBytes.readUInt32BE(16), 440);
+  assert.equal(logoBytes.readUInt32BE(20), 330);
+  assert.match(fs.readFileSync(path.join(__dirname, 'build-static.js'), 'utf8'), /copyDir\(path\.join\(root, 'assets'\)/);
   assert.match(message.html, /role="presentation"/);
   assert.match(message.html, /Prepared Today\. Protected Tomorrow\./);
   assert.equal((message.html.match(/<img\b/g) || []).length, 1);
@@ -202,7 +214,7 @@ function captureFetch(sent) {
   assert.doesNotMatch(scrubbed.text + scrubbed.html + scrubbed.subject, SUPPLIER);
   assert.doesNotMatch(scrubbed.text + scrubbed.html, /sostor|shopify/i);
   assert.equal((scrubbed.html.match(/<img\b/g) || []).length, 1);
-  assert.match(scrubbed.html, /soteria-logo\.svg/);
+  assert.match(scrubbed.html, /soteria-logo-email\.png/);
 
   const overflow = formatCustomerConfirmation(sampleSession({
     metadata: {
@@ -240,6 +252,23 @@ function captureFetch(sent) {
   assert.equal(fallback.to, 'buyer@valid.ca');
   assert.doesNotMatch(fallback.text + fallback.html, PHONE);
 
+  const roster = [
+    'crc-online-whmis-2015 | Pat Example | pat@valid.ca',
+    'crc-online-whmis-2015 | Riley Stone |',
+    'crc-online-dogs-cats | | sam@valid.ca'
+  ].join('\n');
+  const grouped = formatCustomerConfirmation(sampleSession({
+    metadata: { course_students_01: roster.slice(0, 48), course_students_02: roster.slice(48) }
+  }));
+  assert.match(grouped.text, /WHMIS 2015 Online Course\nPat Example, pat@valid\.ca\nRiley Stone\nFirst Aid for Dogs & Cats\nsam@valid\.ca/);
+  assert.doesNotMatch(grouped.text + grouped.html, /crc-online/);
+  const unnamed = formatCustomerConfirmation(sampleSession({
+    metadata: { course_students_01: 'not-a-course | | only@valid.ca' },
+    line_items: { data: [] }
+  }));
+  assert.match(unnamed.text, /Course\nonly@valid\.ca/);
+  assert.doesNotMatch(unnamed.text, /not-a-course/);
+
   const noEmail = formatCustomerConfirmation(sampleSession({ customer_details: { name: 'Ava Stone' }, customer_email: '' }));
   assert.equal(noEmail.to, '');
 
@@ -259,6 +288,7 @@ function captureFetch(sent) {
   assert.match(ownerBefore, /^A Soteria order was completed\. Place the supplier order with SOS only after you confirm stock, tax, and the shipping address\./);
   assert.match(ownerBefore, /Phone: 519-555-0148/);
   assert.match(ownerBefore, /You'll receive course access within 24 hours of payment/);
+  assert.match(ownerBefore, /crc-online-whmis-2015 \| Pat Example \| pat@valid\.ca/);
   assert.match(ownerBefore, /Availability confirmed after order; we'll contact you if there's a delay\./);
   let ownerSent = [];
   const ownerResult = await notifyPaidOrder(stripeFor(() => sampleSession()), eventFor('cs_test_preview_7f3a'), { fetchImpl: captureFetch(ownerSent) });
