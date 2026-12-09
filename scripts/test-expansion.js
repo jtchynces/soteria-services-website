@@ -21,6 +21,7 @@ for (const path of ['/medical-services', '/emergency-management', '/health-safet
   assert.ok(context.metadata[path][0]);
   assert.match(context.routes[path](), /<h1>/);
 }
+assert.match(context.routes['/about'](), /Soteria Services is an authorized training partner and reseller of the Canadian Red Cross\./);
 assert.match(context.routes['/emergency-management'](), /authorization/);
 assert.match(context.routes['/medical-coverage-request'](), /evacuation arrangements/);
 assert.match(context.routes['/medical-coverage-request'](), /Required medical qualifications/);

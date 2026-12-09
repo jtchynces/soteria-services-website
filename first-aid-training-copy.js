@@ -8,7 +8,7 @@ var FirstAidTrainingCopy = {
   CARD_HEADING: 'In-person First Aid and CPR training',
   cardHtml: function (esc) {
     var encode = esc || function (value) { return String(value == null ? '' : value); };
-    return '<section class="section" id="in-person-corporate-training"><div class="card"><h2>' + encode(FirstAidTrainingCopy.CARD_HEADING) + '</h2><p>' + encode(FirstAidTrainingCopy.OFFERING) + '</p><p>' + encode(FirstAidTrainingCopy.AREA) + '</p></div></section>';
+    return '<section class="section" id="in-person-corporate-training"><div class="card"><h2>' + encode(FirstAidTrainingCopy.CARD_HEADING) + '</h2><p>' + encode(FirstAidTrainingCopy.OFFERING) + '</p><p>' + encode(FirstAidTrainingCopy.AREA) + '</p><p>' + encode('Courses delivered as an authorized Canadian Red Cross training partner.') + '</p></div></section>';
   }
 };
 

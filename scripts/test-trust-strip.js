@@ -11,7 +11,7 @@ const LIVE = [
   ['stripe-checkout', 'Secure checkout by Stripe'],
   ['since-2017', 'Since 2017'],
   ['ontario', 'Canadian company in Ontario'],
-  ['red-cross-reseller', 'Authorized reseller of Canadian Red Cross online courses']
+  ['red-cross-reseller', 'Authorized training partner and reseller of the Canadian Red Cross']
 ];
 const DISABLED = ['google-reviews', 'satisfaction-guarantee', 'clients-served', 'aeds-deployed', 'training-partner'];
 
@@ -45,7 +45,7 @@ function indexHtml() {
   assert.equal((html.match(/<svg /g) || []).length, LIVE.length);
   assert.equal((html.match(/aria-hidden="true"/g) || []).length, LIVE.length);
   assert.equal((html.match(/class="trust-strip-label"/g) || []).length, LIVE.length);
-  assert.doesNotMatch(html, /<img\b|<script\b|stripe\.com|google\.com|Wallaceburg|Training Partner|money-back|guarantee|clients served|AEDs deployed/i);
+  assert.doesNotMatch(html, /<img\b|<script\b|stripe\.com|google\.com|Wallaceburg|money-back|guarantee|clients served|AEDs deployed|endorsed by|official certification/i);
   assert.doesNotMatch(html, /SOS|sostor|supplier|Emergency Response Technologies|supplied through/i);
   assert.equal(TrustStrip.items.some((entry) => entry.id === 'sos-supplier'), false);
   assert.match(fs.readFileSync('config/trust-strip.js', 'utf8'), /Do not name suppliers or say where products come from\./);
@@ -110,7 +110,8 @@ function indexHtml() {
   assert.match(productHtml, /An AED\./);
   assert.match(productHtml, /<section class="trust-strip"/);
   assert.match(productHtml, /Secure checkout by Stripe/);
-  assert.doesNotMatch(productHtml, /Google reviews|Training Partner|Wallaceburg/);
+  assert.match(productHtml, /Authorized training partner and reseller of the Canadian Red Cross/);
+  assert.doesNotMatch(productHtml, /Google reviews|Wallaceburg|endorsed by|official certification/);
 
   const context = { TrustStrip, document: { addEventListener() {} }, location: { search: '' }, URLSearchParams };
   vm.createContext(context);
@@ -158,8 +159,8 @@ function indexHtml() {
     assert.match(body, /Secure checkout by Stripe/);
     assert.match(body, /Since 2017/);
     assert.match(body, /Canadian company in Ontario/);
-    assert.match(body, /Authorized reseller of Canadian Red Cross online courses/);
-    assert.doesNotMatch(body, /Google reviews|Training Partner|Wallaceburg|money-back/);
+    assert.match(body, /Authorized training partner and reseller of the Canadian Red Cross/);
+    assert.doesNotMatch(body, /Google reviews|Wallaceburg|money-back|endorsed by|official certification/);
     const strip = body.match(/<section class="trust-strip"[\s\S]*?<\/section>/);
     assert.ok(strip);
     assert.doesNotMatch(strip[0], /SOS|sostor|supplier|Emergency Response Technologies|supplied through/i);
