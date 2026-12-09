@@ -194,7 +194,7 @@ const expansionRoutes = {
 
 function aboutPage() {
   const definition = 'Founded in 2017, Soteria Services is a Wallaceburg, Ontario (Chatham-Kent), Canada emergency preparedness, safety and AED company serving Southwestern Ontario with first aid and CPR/AED training, AED and first aid kit sales, and workplace safety consulting.';
-  const oneStop = 'Soteria Services is a one-stop shop for emergency management, health and safety, and medical services: emergency action plans, trained personnel through first aid, CPR and AED training, first aid kits and AEDs, business continuity plans, and mass respirator fit testing for teams.';
+  const oneStop = 'Soteria Services is a one-stop shop for emergency management, health and safety, and event medical and remote medical services: emergency action plans, trained personnel through first aid, CPR and AED training, first aid kits and AEDs, business continuity plans, and mass respirator fit testing for teams.';
   const sections = [
     ['First aid and CPR/AED training', 'Soteria Services provides first aid and CPR/AED training, including in-person First Aid and CPR training on request for companies and workplaces. Emergency management courses are part of the same work.'],
     ['AEDs, first aid kits, and safety supplies', 'Soteria Services sells AEDs, first aid kits, and safety supplies online. Orders ship within Canada.'],

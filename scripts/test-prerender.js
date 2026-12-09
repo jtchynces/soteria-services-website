@@ -113,7 +113,7 @@ function jsonLd(html) {
       assert.equal(business.founder.name, 'Joshua Chynces');
       assert.ok(names.includes('southwestern Ontario'));
       assert.match(main[0], /Founded in 2017, Soteria Services is a Wallaceburg, Ontario \(Chatham-Kent\), Canada/);
-      assert.match(main[0], /one-stop shop for emergency management, health and safety, and medical services/);
+      assert.match(main[0], /one-stop shop for emergency management, health and safety, and event medical and remote medical services/);
       assert.match(main[0], /mass respirator fit testing for teams/);
       assert.doesNotMatch(main[0], /mass casualty/);
       assert.equal(organization.memberOf, undefined);
