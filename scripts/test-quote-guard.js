@@ -354,12 +354,16 @@ const limitBody = (at) => ({ name: 'Josh Chynces', organization: 'St. Clair Coll
   assert.equal(fetches.at(-1), 'https://challenges.cloudflare.com/turnstile/v0/siteverify');
   global.fetch = async (url, options) => {
     fetches.push(url);
+    if (String(url) !== 'https://challenges.cloudflare.com/turnstile/v0/siteverify') {
+      return { ok: true, status: 200, text: async () => '', json: async () => ({}) };
+    }
     const params = new URLSearchParams(String(options.body));
     assert.equal(params.get('secret'), 'turnstile-secret-test');
     assert.equal(params.get('response'), 'good-token');
     return { json: async () => ({ success: true }) };
   };
   const verified = await post({ ...real, email: 'verified.person@example.com', turnstileToken: 'good-token' }, turnstileHeaders);
+  assert.ok(fetches.includes('https://challenges.cloudflare.com/turnstile/v0/siteverify'));
   assert.equal(verified.status, 200);
   assert.equal(verified.payload.duplicate, false);
   assert.equal(saved.some((row) => row.record.email === 'verified.person@example.com'), true);
