@@ -13,6 +13,10 @@
       "destination": "/api?path=$1"
     },
     {
+      "source": "/products/:slug(sos-.*)",
+      "destination": "/api?path=legacy-product&slug=:slug"
+    },
+    {
       "source": "/admin",
       "destination": "/index"
     },

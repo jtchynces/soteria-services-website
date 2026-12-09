@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const structured = require('../lib/structured-data');
+const ProductSlugs = require('../lib/product-slugs');
 
 function walkProductFiles(dist) {
   const root = path.join(dist, 'products');
@@ -15,7 +16,7 @@ function walkProductFiles(dist) {
 }
 
 function validateDist(dist, products) {
-  const byId = new Map((products || []).map((product) => [product.id, product]));
+  ProductSlugs.use(products || []);
   const home = structured.readJsonLd(fs.readFileSync(path.join(dist, 'index.html'), 'utf8'));
   structured.assertHomepage(home);
   for (const route of ['courses', 'online-courses', 'corporate-training']) {
@@ -37,7 +38,8 @@ function validateDist(dist, products) {
   let offers = 0;
   let courses = 0;
   for (const entry of files) {
-    const product = byId.get(entry.id);
+    if (String(entry.id).startsWith('sos-')) throw new Error('Product HTML is still published at a sos- address: ' + entry.id);
+    const product = ProductSlugs.findProduct(products, entry.id);
     if (!product) throw new Error('Product HTML has no catalogue row: ' + entry.id);
     const html = fs.readFileSync(entry.file, 'utf8');
     const schema = structured.readJsonLd(html);

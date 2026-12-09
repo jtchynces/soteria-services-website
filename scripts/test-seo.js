@@ -70,14 +70,15 @@ function locs(xml) {
   }
   const shellProduct = { id: 'sos-zoll-aed-plus', name: 'ZOLL AED Plus', description: 'An AED from ZOLL. Contact Soteria for a quotation and configuration details.' };
   copyProductShells(shellRoot, path.join(shellRoot, 'index.html'), [shellProduct, 'not a safe id']);
-  const productFile = cleanUrlFile(shellRoot, '/products/sos-zoll-aed-plus');
-  assert.ok(productFile, 'direct /products/<id> must resolve to an HTML file');
+  const productFile = cleanUrlFile(shellRoot, '/products/zoll-aed-plus');
+  assert.ok(productFile, 'direct /products/<slug> must resolve to an HTML file');
+  assert.equal(cleanUrlFile(shellRoot, '/products/sos-zoll-aed-plus'), null);
   const productHtml = fs.readFileSync(productFile, 'utf8');
   assert.notEqual(productHtml, fs.readFileSync(path.join(shellRoot, 'index.html'), 'utf8'));
   assert.match(productHtml, /<title>ZOLL AED Plus \| Soteria Services<\/title>/);
   assert.match(productHtml, /name="description" content="An AED from ZOLL\. Contact Soteria for a quotation and configuration details\."/);
-  assert.match(productHtml, /rel="canonical" href="https:\/\/www\.soteriaservices\.net\/products\/sos-zoll-aed-plus"/);
-  assert.match(productHtml, /property="og:url" content="https:\/\/www\.soteriaservices\.net\/products\/sos-zoll-aed-plus"/);
+  assert.match(productHtml, /rel="canonical" href="https:\/\/www\.soteriaservices\.net\/products\/zoll-aed-plus"/);
+  assert.match(productHtml, /property="og:url" content="https:\/\/www\.soteriaservices\.net\/products\/zoll-aed-plus"/);
   assert.match(productHtml, /property="og:title" content="ZOLL AED Plus \| Soteria Services"/);
   assert.doesNotMatch(productHtml, /<title>AEDs, First Aid Training/);
   assert.doesNotMatch(productHtml, /rel="canonical" href="https:\/\/www\.soteriaservices\.net\/"/);
@@ -85,7 +86,7 @@ function locs(xml) {
   assert.match(ampersand, /<title>Kit &amp; Pack \| Soteria Services<\/title>/);
   assert.match(ampersand, /content="A &quot;quoted&quot; kit &lt;sample>."/);
   assert.equal(productTitle(shellProduct), 'ZOLL AED Plus | Soteria Services');
-  assert.equal(productCanonical('sos-zoll-aed-plus'), 'https://www.soteriaservices.net/products/sos-zoll-aed-plus');
+  assert.equal(productCanonical('sos-zoll-aed-plus'), 'https://www.soteriaservices.net/products/zoll-aed-plus');
   const longDescription = 'Word '.repeat(50).trim();
   assert.equal(productMetaDescription({ name: 'Long', description: longDescription }).length <= 160, true);
   assert.match(productMetaDescription({ name: 'Long', description: longDescription }), /…$/);
@@ -175,7 +176,8 @@ function locs(xml) {
   assert.ok(lastmods.every((value) => /^\d{4}-\d{2}-\d{2}$/.test(value)));
   assert.ok(urls.every((loc) => loc.startsWith('https://www.soteriaservices.net/')));
   assert.doesNotMatch(xml, /https:\/\/soteriaservices\.net\//);
-  assert.ok(urls.includes('https://www.soteriaservices.net/products/sos-zoll-aed-plus'));
+  assert.ok(urls.includes('https://www.soteriaservices.net/products/zoll-aed-plus'));
+  assert.equal(urls.some((loc) => /\/products\/sos-/.test(new URL(loc).pathname)), false);
   assert.ok(urls.includes('https://www.soteriaservices.net/shop'));
   assert.ok(urls.includes('https://www.soteriaservices.net/courses'));
   assert.equal(urls.includes('https://www.soteriaservices.net/first-aid-training'), false);
@@ -190,12 +192,14 @@ function locs(xml) {
     assert.ok(urls.includes(expected), expected);
   }
   const blocked = buildSitemapXml(['sos-zoll-aed-plus', '../secret'], '2026-12-02');
-  assert.match(blocked, /\/products\/sos-zoll-aed-plus/);
+  assert.match(blocked, /\/products\/zoll-aed-plus/);
+  assert.doesNotMatch(blocked, /\/products\/sos-/);
   assert.doesNotMatch(blocked, /secret/);
 
   const onDisk = fs.readFileSync('sitemap.xml', 'utf8');
   const onDiskLocs = locs(onDisk);
-  assert.match(onDisk, /<loc>https:\/\/www\.soteriaservices\.net\/products\/sos-zoll-aed-plus<\/loc><lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
+  assert.match(onDisk, /<loc>https:\/\/www\.soteriaservices\.net\/products\/zoll-aed-plus<\/loc><lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
+  assert.equal(onDiskLocs.some((loc) => /\/products\/sos-/.test(new URL(loc).pathname)), false);
   assert.doesNotMatch(onDisk, /\/checkout/);
   assert.doesNotMatch(onDisk, /\/cart</);
   assert.doesNotMatch(onDisk, /shop-equipment/);
@@ -203,7 +207,9 @@ function locs(xml) {
   assert.doesNotMatch(onDisk, /https:\/\/soteriaservices\.net\//);
   assert.equal(onDiskLocs.length, urls.length);
   for (const id of removedIds) assert.equal(onDiskLocs.includes(SITE + '/products/' + id), false, id);
-  for (const id of addedIds) assert.ok(onDiskLocs.includes(SITE + '/products/' + id), id);
+  const ProductSlugs = require('../lib/product-slugs');
+  ProductSlugs.use(catalogue);
+  for (const id of addedIds) assert.ok(onDiskLocs.includes(SITE + '/products/' + ProductSlugs.publicSlug(id)), id);
 
   const lines = app.split(/\r?\n/);
   const seoLine = lines.find((line) => line.startsWith('const seo='));
@@ -238,7 +244,7 @@ function locs(xml) {
     }
   };
   vm.createContext(context);
-  vm.runInContext(seoLine + '\n' + canonicalLines + '\n' + productSeoLine + '\n' + metaLine + '\nthis.meta = meta; this.canonicalUrl = canonicalUrl; this.productSeo = productSeo;', context);
+  vm.runInContext(fs.readFileSync('lib/product-slugs.js', 'utf8') + '\n' + seoLine + '\n' + canonicalLines + '\n' + productSeoLine + '\n' + metaLine + '\nthis.meta = meta; this.canonicalUrl = canonicalUrl; this.productSeo = productSeo;', context);
   context.meta('/');
   assert.equal(context.document.title, HOME_TITLE);
   assert.equal(elements['meta[property="og:title"]'].attrs.content, HOME_TITLE);
@@ -250,8 +256,11 @@ function locs(xml) {
   assert.equal(elements['meta[property="og:url"]'].attrs.content, 'https://www.soteriaservices.net/shop');
   assert.equal(elements['link[rel="canonical"]'].attrs.href, 'https://www.soteriaservices.net/shop');
   context.meta('/products/sos-zoll-aed-plus');
-  assert.equal(elements['link[rel="canonical"]'].attrs.href, 'https://www.soteriaservices.net/products/sos-zoll-aed-plus');
-  assert.equal(elements['meta[property="og:url"]'].attrs.content, 'https://www.soteriaservices.net/products/sos-zoll-aed-plus');
+  assert.equal(elements['link[rel="canonical"]'].attrs.href, 'https://www.soteriaservices.net/products/zoll-aed-plus');
+  assert.equal(elements['meta[property="og:url"]'].attrs.content, 'https://www.soteriaservices.net/products/zoll-aed-plus');
+  context.meta('/products/zoll-aed-plus');
+  assert.equal(elements['link[rel="canonical"]'].attrs.href, 'https://www.soteriaservices.net/products/zoll-aed-plus');
+  assert.equal(context.document.title, 'ZOLL AED Plus | Soteria Services');
   assert.equal(context.document.title, 'ZOLL AED Plus | Soteria Services');
   assert.equal(elements['meta[name="description"]'].attrs.content, productMetaDescription(context.products()[0]));
   assert.equal(elements['meta[property="og:title"]'].attrs.content, 'ZOLL AED Plus | Soteria Services');

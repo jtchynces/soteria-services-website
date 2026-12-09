@@ -147,18 +147,30 @@ async function textResponse(url, options) {
     assert.match(unknownProduct.body, /<main id="app">/);
     assert.doesNotMatch(unknownProduct.body, /id="not-found"/);
 
-    const knownProduct = await textResponse(base + '/products/sos-zoll-aed-plus');
+    const oldProduct = await fetch(base + '/products/sos-zoll-aed-plus?source=check', { redirect: 'manual' });
+    assert.equal(oldProduct.status, 308);
+    assert.equal(oldProduct.headers.get('location'), '/products/zoll-aed-plus?source=check');
+    await oldProduct.arrayBuffer();
+    const oldBag = await fetch(base + '/products/sos-web-s01759/', { redirect: 'manual' });
+    assert.equal(oldBag.status, 308);
+    assert.equal(oldBag.headers.get('location'), '/products/red-sos-bag');
+    await oldBag.arrayBuffer();
+    const knownProduct = await textResponse(base + '/products/zoll-aed-plus');
     assert.equal(knownProduct.response.status, 200);
     assert.match(knownProduct.body, /<title>ZOLL AED Plus \| Soteria Services<\/title>/);
-    assert.match(knownProduct.body, /rel="canonical" href="https:\/\/www\.soteriaservices\.net\/products\/sos-zoll-aed-plus"/);
+    assert.match(knownProduct.body, /rel="canonical" href="https:\/\/www\.soteriaservices\.net\/products\/zoll-aed-plus"/);
     assert.match(knownProduct.body, /<main id="app">/);
     assert.doesNotMatch(knownProduct.body, /<h1>Page not found<\/h1>/);
+    assert.doesNotMatch(knownProduct.body, /\/products\/sos-/);
     const kit = await textResponse(base + '/products/athletic-standard-utility-box-plastic-medium');
     assert.equal(kit.response.status, 200);
     assert.match(kit.body, /<title>Athletic Standard - Utility Box \(Plastic\) Medium \| Soteria Services<\/title>/);
     assert.match(kit.body, /rel="canonical" href="https:\/\/www\.soteriaservices\.net\/products\/athletic-standard-utility-box-plastic-medium"/);
     assert.doesNotMatch(kit.body, /<h1>Page not found<\/h1>/);
 
+    const slugScript = await fetch(base + '/lib/product-slugs.js');
+    assert.equal(slugScript.status, 200);
+    assert.match(await slugScript.text(), /function publicSlug|publicSlug:/);
     const asset = await fetch(base + '/styles.css');
     assert.equal(asset.status, 200);
     await asset.arrayBuffer();

@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const ProductSlugs = require('../lib/product-slugs');
 
 const SITE = 'https://www.soteriaservices.net';
 
@@ -100,6 +101,7 @@ async function publicProducts() {
       list.push({ ...product, id });
     }
     list.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+    ProductSlugs.use(list);
     return list;
   });
 }
@@ -108,10 +110,18 @@ async function publicProductIds() {
   return (await publicProducts()).map((product) => product.id);
 }
 
+function entrySlug(entry) {
+  if (entry && typeof entry === 'object') return ProductSlugs.publicSlug(entry);
+  return ProductSlugs.publicSlug({ id: entry });
+}
+
 function buildSitemapXml(productIds, lastmod) {
+  const list = Array.isArray(productIds) ? productIds : [];
+  const objects = list.filter((entry) => entry && typeof entry === 'object' && entry.id);
+  if (objects.length) ProductSlugs.use(objects);
   const urls = PUBLIC_PAGES.map(pageLoc);
-  for (const id of productIds) {
-    const safe = safeProductId(id);
+  for (const entry of list) {
+    const safe = safeProductId(entrySlug(entry));
     if (safe) urls.push(pageLoc('/products/' + encodeURIComponent(safe)));
   }
   const blocked = /\/checkout(?:\/|$)|\/cart(?:\/|$)|\/shop-equipment(?:\/|$)/;
@@ -122,7 +132,7 @@ function buildSitemapXml(productIds, lastmod) {
 }
 
 async function sitemapXml(lastmod = new Date().toISOString().slice(0, 10)) {
-  return buildSitemapXml(await publicProductIds(), lastmod);
+  return buildSitemapXml(await publicProducts(), lastmod);
 }
 
 async function writeSitemap(file, lastmod) {
@@ -131,17 +141,29 @@ async function writeSitemap(file, lastmod) {
   return xml;
 }
 
+const LEGACY_REDIRECTS = path.join(__dirname, '..', 'data', 'legacy-product-redirects.json');
+
+function writeLegacyRedirects(file, products) {
+  ProductSlugs.use(products);
+  const map = ProductSlugs.legacyMap();
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(map, null, 2) + '\n');
+  return map;
+}
+
 function copyProductShells(distDir, indexFile, products) {
   const { applyProductHtml } = require('../lib/product-page-html');
   const TrustStrip = require('../config/trust-strip');
+  const records = (Array.isArray(products) ? products : []).filter((entry) => entry && typeof entry === 'object' && entry.id);
+  if (records.length) ProductSlugs.use(records);
   const shell = fs.readFileSync(indexFile, 'utf8');
   for (const entry of products) {
     const product = entry && typeof entry === 'object' ? entry : { id: entry, name: entry, description: '' };
-    const safe = safeProductId(product.id);
-    if (!safe) continue;
+    const safe = safeProductId(ProductSlugs.publicSlug(product));
+    if (!safe || safe.startsWith('sos-')) continue;
     const target = path.join(distDir, 'products', safe);
     fs.mkdirSync(target, { recursive: true });
-    const stamped = applyProductHtml(shell, { ...product, id: safe });
+    const stamped = applyProductHtml(shell, product);
     fs.writeFileSync(path.join(target, 'index.html'), TrustStrip.injectIntoMain(stamped, TrustStrip.html()));
   }
 }
@@ -156,12 +178,17 @@ module.exports = {
   buildSitemapXml,
   sitemapXml,
   writeSitemap,
-  copyProductShells
+  copyProductShells,
+  writeLegacyRedirects,
+  LEGACY_REDIRECTS
 };
 
 if (require.main === module) {
   const target = path.join(__dirname, '..', 'sitemap.xml');
-  writeSitemap(target).then(() => {
+  publicProducts().then((products) => {
+    writeLegacyRedirects(LEGACY_REDIRECTS, products);
+    return writeSitemap(target);
+  }).then(() => {
     console.log('Wrote ' + target);
   }).catch((error) => {
     console.error(error);

@@ -11,6 +11,8 @@ const { normalizePathname, isNormalizedSpaPath } = require('./lib/site-routes');
 const { applyProductHtml } = require('./lib/product-page-html');
 const TrustStrip = require('./config/trust-strip');
 const { publicProducts } = require('./scripts/generate-sitemap');
+const ProductSlugs = require('./lib/product-slugs');
+const { legacyDestination } = require('./lib/legacy-product-redirect');
 
 const envPath = path.join(__dirname, '.env');
 if (fs.existsSync(envPath)) {
@@ -63,7 +65,12 @@ let publishedProducts;
 async function publishedProduct(id) {
   if (!publishedProducts) {
     publishedProducts = new Map();
-    for (const product of await publicProducts()) publishedProducts.set(product.id, product);
+    const list = await publicProducts();
+    ProductSlugs.use(list);
+    for (const product of list) {
+      publishedProducts.set(product.id, product);
+      publishedProducts.set(ProductSlugs.publicSlug(product), product);
+    }
   }
   return publishedProducts.get(id) || null;
 }
@@ -77,6 +84,20 @@ const server = http.createServer(async (req, res) => {
     '/first-aid-training': '/courses'
   };
   const requestPath = url.pathname.replace(/\/$/, '') || '/';
+  const legacyProduct = ['GET', 'HEAD'].includes(req.method) && /^\/products\/([^/]+)$/.exec(requestPath);
+  if (legacyProduct) {
+    let key = legacyProduct[1];
+    try { key = decodeURIComponent(key); } catch (error) { key = ''; }
+    const location = legacyDestination(key, url.searchParams);
+    if (location) {
+      res.writeHead(308, {
+        Location: location,
+        'Cache-Control': 'public, max-age=31536000'
+      });
+      res.end();
+      return;
+    }
+  }
   if (['GET', 'HEAD'].includes(req.method) && permanentRedirects[requestPath]) {
     res.writeHead(308, { Location: permanentRedirects[requestPath] + url.search });
     res.end();
@@ -105,7 +126,7 @@ const server = http.createServer(async (req, res) => {
   if (!pathname) return serveNotFound(res);
 
   const safeUrl = pathname === '/' ? '' : pathname.replace(/^\/+/, '');
-  const publicFiles = new Set(['index.html', 'app.js', 'featured.js', 'catalogue-sections.js', 'first-aid-training-copy.js', 'expansion.js', 'supplier-admin.js', 'aed-sheet.js', 'aed-catalog.js', 'quote-cart.js', 'installation-eligibility.js', 'address-complete.js', 'checkout-totals.js', 'lib/hst.js', 'lib/shipping.js', 'lib/structured-data.js', 'styles.css', 'robots.txt', 'sitemap.xml']);
+  const publicFiles = new Set(['index.html', 'app.js', 'featured.js', 'catalogue-sections.js', 'first-aid-training-copy.js', 'expansion.js', 'supplier-admin.js', 'aed-sheet.js', 'aed-catalog.js', 'quote-cart.js', 'installation-eligibility.js', 'address-complete.js', 'checkout-totals.js', 'lib/hst.js', 'lib/shipping.js', 'lib/product-slugs.js', 'lib/structured-data.js', 'styles.css', 'robots.txt', 'sitemap.xml']);
   const allowedAsset = /^(assets|config)\/[a-zA-Z0-9_./-]+$/.test(safeUrl) && !safeUrl.split('/').includes('..');
   if (safeUrl && !publicFiles.has(safeUrl) && !allowedAsset && path.extname(safeUrl)) {
     res.writeHead(403);
