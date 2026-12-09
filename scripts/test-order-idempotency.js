@@ -98,10 +98,17 @@ process.env.ORDER_NOTIFICATION_FROM = 'Soteria <orders@soteriaservices.net>';
 delete process.env.ORDER_NOTIFICATION_EMAIL;
 delete process.env.ORDER_CHAT_WEBHOOK_URL;
 delete process.env.MAIL_PROVIDER;
+delete process.env.CUSTOMER_CONFIRMATION_FROM;
 
 const { stripeWebhook } = require('../lib/commerce');
 const { saveOrderRecord } = require('../lib/content');
 const { clearNotifiedOrders } = require('../lib/order-notification');
+const { clearCustomerConfirmations } = require('../lib/customer-confirmation');
+
+function clearNotices() {
+  clearNotifiedOrders();
+  clearCustomerConfirmations();
+}
 
 const emails = [];
 global.fetch = async (url, init) => {
@@ -161,7 +168,7 @@ function paidRows(sessionId) {
 }
 
 (async () => {
-  clearNotifiedOrders();
+  clearNotices();
   const started = await saveOrderRecord({
     customer: 'Ava Stone',
     organization: 'Acme',
@@ -184,23 +191,31 @@ function paidRows(sessionId) {
   assert.equal(paidRows('cs_test_started').length, 1);
   assert.equal(upserts[0].onConflict, 'paid_checkout_session_id');
   assert.equal(upserts[0].ignoreDuplicates, true);
-  assert.equal(emails.length, 1);
-  assert.match(emails[0].subject, /cs_test_started/);
+  assert.equal(emails.length, 2);
+  assert.match(emails[0].subject, /^Soteria order cs_test_started/);
+  assert.match(emails[0].text, /^A Soteria order was completed in test mode\./);
+  assert.equal(emails[0].to[0], 'josh@soteriaservices.net');
+  assert.equal(emails[0].reply_to, undefined);
+  assert.equal(emails[1].to[0], 'ava@valid.ca');
+  assert.equal(emails[1].from, 'Soteria Services <orders@soteriaservices.net>');
+  assert.equal(emails[1].reply_to, 'josh@soteriaservices.net');
+  assert.match(emails[1].subject, /cs_test_started/);
+  assert.doesNotMatch(emails[1].text + emails[1].html, /555|Soteria Pulse|sostor\.com|SOS Emergency Response Technologies/i);
 
-  clearNotifiedOrders();
+  clearNotices();
   const replay = await post(completedEvent('evt_started_paid', 'cs_test_started'));
   assert.equal(replay.status, 200);
   assert.equal(replay.body.duplicate, true);
   assert.equal(paidRows('cs_test_started').length, 1);
-  assert.equal(emails.length, 1);
+  assert.equal(emails.length, 2);
 
   const renamed = await post(completedEvent('evt_started_paid_again', 'cs_test_started'));
   assert.equal(renamed.status, 200);
   assert.equal(renamed.body.duplicate, true);
   assert.equal(paidRows('cs_test_started').length, 1);
-  assert.equal(emails.length, 1);
+  assert.equal(emails.length, 2);
 
-  clearNotifiedOrders();
+  clearNotices();
   const beforeConcurrentEmails = emails.length;
   const [left, right] = await Promise.all([
     post(completedEvent('evt_concurrent_a', 'cs_test_concurrent')),
@@ -210,14 +225,14 @@ function paidRows(sessionId) {
   assert.equal(right.status, 200);
   assert.equal([left.body.duplicate, right.body.duplicate].filter(Boolean).length, 1);
   assert.equal(paidRows('cs_test_concurrent').length, 1);
-  assert.equal(emails.length, beforeConcurrentEmails + 1);
+  assert.equal(emails.length, beforeConcurrentEmails + 2);
   assert.match(emails[emails.length - 1].subject, /cs_test_concurrent/);
 
   const other = await post(completedEvent('evt_other', 'cs_test_other'));
   assert.equal(other.status, 200);
   assert.equal(other.body.duplicate, false);
   assert.equal(paidRows('cs_test_other').length, 1);
-  assert.equal(emails.length, beforeConcurrentEmails + 2);
+  assert.equal(emails.length, beforeConcurrentEmails + 4);
 
   const beforeIntent = rows.length;
   const beforeIntentEmails = emails.length;
@@ -303,6 +318,22 @@ function paidRows(sessionId) {
   assert.equal(emails.length, beforeReject.emails);
   assert.equal(paidRows('cs_test_forged').length, 0);
   assert.equal(paidRows('cs_test_unsigned').length, 0);
+
+  const beforeCustomerFailure = emails.length;
+  const savedFetch = global.fetch;
+  global.fetch = async (url, init) => {
+    const body = JSON.parse(init.body);
+    if (body.to && body.to[0] === 'ava@valid.ca') return { ok: false, status: 500, text: async () => 'rejected' };
+    return savedFetch(url, init);
+  };
+  const customerDown = await post(completedEvent('evt_customer_down', 'cs_test_customer_down'));
+  global.fetch = savedFetch;
+  assert.equal(customerDown.status, 200);
+  assert.equal(customerDown.body.duplicate, false);
+  assert.equal(paidRows('cs_test_customer_down').length, 1);
+  assert.equal(emails.length, beforeCustomerFailure + 1);
+  assert.match(emails[emails.length - 1].subject, /^Soteria order cs_test_customer_down/);
+  assert.equal(emails[emails.length - 1].to[0], 'josh@soteriaservices.net');
 
   console.log('Order idempotency checks passed.');
 })().catch((error) => {
