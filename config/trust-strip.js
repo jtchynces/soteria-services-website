@@ -1,4 +1,5 @@
 // Trust strip. Josh edits this file.
+// Do not name suppliers or say where products come from.
 //
 // Each item needs:
 //   id       stable name, not shown
@@ -39,14 +40,6 @@ var TrustStrip = (function () {
       enabled: true,
       label: 'Canadian company in Ontario',
       icon: 'pin',
-      href: ''
-    },
-    // Catalogue and order notes use SOS (sostor.com) as the supplier. The site does not say "authorized dealer".
-    {
-      id: 'sos-supplier',
-      enabled: true,
-      label: 'Products supplied through SOS Emergency Response Technologies',
-      icon: 'box',
       href: ''
     },
     // The online courses page says these courses are offered as an authorized reseller.

@@ -106,7 +106,8 @@ const server = http.createServer(async (req, res) => {
 
   const safeUrl = pathname === '/' ? '' : pathname.replace(/^\/+/, '');
   const publicFiles = new Set(['index.html', 'app.js', 'featured.js', 'catalogue-sections.js', 'first-aid-training-copy.js', 'expansion.js', 'supplier-admin.js', 'aed-sheet.js', 'aed-catalog.js', 'quote-cart.js', 'installation-eligibility.js', 'address-complete.js', 'checkout-totals.js', 'lib/hst.js', 'lib/shipping.js', 'lib/structured-data.js', 'styles.css', 'robots.txt', 'sitemap.xml']);
-  const allowedAsset = /^(assets|config)\/[a-zA-Z0-9_./-]+$/.test(safeUrl) && !safeUrl.split('/').includes('..');
+  const publicConfig = new Set(['config/business.js', 'config/shipping.js', 'config/trust-strip.js']);
+  const allowedAsset = (/^assets\/[a-zA-Z0-9_./-]+$/.test(safeUrl) || publicConfig.has(safeUrl)) && !safeUrl.split('/').includes('..');
   if (safeUrl && !publicFiles.has(safeUrl) && !allowedAsset && path.extname(safeUrl)) {
     res.writeHead(403);
     res.end('Forbidden');
