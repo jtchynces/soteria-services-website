@@ -9,6 +9,7 @@ const { supplierImportHandler } = require('./lib/supplier-import');
 const { isPrerenderedPath, prerenderPublicHtml } = require('./lib/prerender');
 const { normalizePathname, isNormalizedSpaPath } = require('./lib/site-routes');
 const { applyProductHtml, fillProductMain, productMainInner } = require('./lib/product-page-html');
+const { applyPublicAnalyticsHtml } = require('./lib/public-analytics');
 const { captureProductPages } = require('./lib/prerender');
 const { publicProducts } = require('./scripts/generate-sitemap');
 const ProductSlugs = require('./lib/product-slugs');
@@ -131,7 +132,7 @@ const server = http.createServer(async (req, res) => {
   if (!pathname) return serveNotFound(res);
 
   const safeUrl = pathname === '/' ? '' : pathname.replace(/^\/+/, '');
-  const publicFiles = new Set(['index.html', 'app.js', 'featured.js', 'catalogue-sections.js', 'first-aid-training-copy.js', 'expansion.js', 'supplier-admin.js', 'aed-sheet.js', 'aed-catalog.js', 'quote-cart.js', 'installation-eligibility.js', 'address-complete.js', 'checkout-totals.js', 'lib/hst.js', 'lib/shipping.js', 'lib/product-slugs.js', 'lib/structured-data.js', 'styles.css', 'robots.txt', 'sitemap.xml']);
+  const publicFiles = new Set(['index.html', 'app.js', 'featured.js', 'catalogue-sections.js', 'first-aid-training-copy.js', 'expansion.js', 'supplier-admin.js', 'aed-sheet.js', 'aed-catalog.js', 'quote-cart.js', 'installation-eligibility.js', 'address-complete.js', 'checkout-totals.js', 'analytics.js', 'lib/hst.js', 'lib/shipping.js', 'lib/product-slugs.js', 'lib/structured-data.js', 'styles.css', 'robots.txt', 'sitemap.xml']);
   const publicConfig = new Set(['config/business.js', 'config/shipping.js', 'config/trust-strip.js']);
   const allowedAsset = (/^assets\/[a-zA-Z0-9_./-]+$/.test(safeUrl) || publicConfig.has(safeUrl)) && !safeUrl.split('/').includes('..');
   if (safeUrl && !publicFiles.has(safeUrl) && !allowedAsset && path.extname(safeUrl)) {
@@ -163,7 +164,7 @@ const server = http.createServer(async (req, res) => {
 
 async function serveSpaShell(res, pathname) {
   const filePath = path.join(root, 'index.html');
-  const shell = fs.readFileSync(filePath, 'utf8');
+  const shell = applyPublicAnalyticsHtml(fs.readFileSync(filePath, 'utf8'));
   if (isPrerenderedPath(pathname)) {
     const html = await prerenderPublicHtml(shell, pathname);
     res.writeHead(200, { 'Content-Type': mimeTypes['.html'] });
@@ -174,14 +175,14 @@ async function serveSpaShell(res, pathname) {
   if (productMatch) {
     const product = await publishedProduct(productMatch[1]);
     if (product) {
-      const html = fillProductMain(applyProductHtml(fs.readFileSync(filePath, 'utf8'), product), productMainInner(productPages.get(product.id)));
+      const html = applyPublicAnalyticsHtml(fillProductMain(applyProductHtml(shell, product), productMainInner(productPages.get(product.id))));
       res.writeHead(200, { 'Content-Type': mimeTypes['.html'] });
       res.end(html);
       return;
     }
   }
   res.writeHead(200, { 'Content-Type': mimeTypes['.html'] });
-  fs.createReadStream(filePath).pipe(res);
+  res.end(shell);
 }
 
 function serveNotFound(res) {

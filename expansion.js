@@ -215,7 +215,7 @@ document.addEventListener('submit', async event => {
     const response=await fetch('/api/quote-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:data.get('name'),email:data.get('email'),organization:data.get('organization'),phone:data.get('phone'),serviceInterest:'Online course inquiry',message:'Course: '+course.name+' ['+course.id+']\nPreferred language: '+data.get('language'),...quoteGuardBody(data)})});
     const result=await jsonResponse(response);
     if (!response.ok) throw new Error(result.error||'Your inquiry could not be submitted.');
-    setMessage('online-inquiry-message','<p class="notice">Your enrollment inquiry was received. Enrollment and access are not yet confirmed.</p>'); form.reset();
+    setMessage('online-inquiry-message','<p class="notice">Your enrollment inquiry was received. Enrollment and access are not yet confirmed.</p>'); if (typeof SoteriaAnalytics !== 'undefined') SoteriaAnalytics.generateLead('course_inquiry'); form.reset();
   } catch(error) { setMessage('online-inquiry-message','<p class="notice" role="alert">'+esc(error.message||'Your inquiry could not be submitted.')+'</p>'); }
   finally { button.disabled=false; }
 });
@@ -232,7 +232,7 @@ document.addEventListener('submit', async event => {
     const response = await fetch('/api/quote-request', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ name:data.get('name'), organization:data.get('organization'), email:data.get('email'), phone:data.get('phone'), serviceInterest:'Soteria Ready', tier:data.get('tier'), deliveryLocation:data.get('location'), aedModel:data.get('aedModel'), orderReference:data.get('orderReference'), message, ...quoteGuardBody(data) }) });
     const result = await jsonResponse(response);
     if (!response.ok) throw new Error(result.error || 'Your request could not be submitted.');
-    setMessage('ready-message','<p class="notice">Your request was received. Soteria Services will follow up.</p>'); form.reset();
+    setMessage('ready-message','<p class="notice">Your request was received. Soteria Services will follow up.</p>'); if (typeof SoteriaAnalytics !== 'undefined') SoteriaAnalytics.generateLead('quote'); form.reset();
   } catch (error) { setMessage('ready-message','<p class="notice" role="alert">'+esc(error.message||'Your request could not be submitted.')+'</p>'); }
   finally { button.disabled = false; }
 });
@@ -252,6 +252,7 @@ document.addEventListener('submit', async event => {
     const result = await jsonResponse(response);
     if (!response.ok) throw new Error(result.error || 'Your inquiry could not be submitted.');
     setMessage('business-inquiry-message', '<p class="notice">Your inquiry was received. Soteria Services will follow up.</p>');
+    if (typeof SoteriaAnalytics !== 'undefined') SoteriaAnalytics.generateLead(medical ? 'contact' : 'course_inquiry');
     form.reset();
   } catch (error) {
     setMessage('business-inquiry-message', '<p class="notice" role="alert">' + esc(error.message) + '</p>');

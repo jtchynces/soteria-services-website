@@ -4,6 +4,7 @@ const { execFileSync } = require('child_process');
 const { rootFiles, assertOutputAssets } = require('./deploy-assets');
 const { writeSitemap, publicProducts, copyProductShells, writeLegacyRedirects, LEGACY_REDIRECTS } = require('./generate-sitemap');
 const { applyFirstAidTrainingHtml } = require('../lib/first-aid-training-page');
+const { applyPublicAnalyticsHtml } = require('../lib/public-analytics');
 const { prerenderPublicHtml } = require('../lib/prerender');
 const { APP_ROUTES } = require('../lib/site-routes');
 
@@ -69,6 +70,17 @@ fs.writeFileSync(path.join(dist, 'index.html'), await prerenderPublicHtml(shell,
 // Retired sos- addresses stay redirects and are not written as files.
 const products = await publicProducts();
 copyProductShells(dist, path.join(root, 'index.html'), products);
+
+function stampAnalytics(dir) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) stampAnalytics(full);
+    else if (entry.name.endsWith('.html')) {
+      fs.writeFileSync(full, applyPublicAnalyticsHtml(fs.readFileSync(full, 'utf8')));
+    }
+  }
+}
+stampAnalytics(dist);
 
 require('./validate-structured-data').validateDist(dist, products);
 assertOutputAssets(dist);

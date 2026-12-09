@@ -258,6 +258,7 @@ const QuoteCart = (() => {
       const response = await fetch('/api/create-checkout-session', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ items:buy.map(row => ({ productId:row.item.productId, quantity:row.item.quantity, participants:row.item.participants })), fulfilment: fulfilment, installationRequested: fulfilment === 'install', shippingService: service ? service.value : '', shippingAddress: { country:'CA', line1:(document.getElementById('install-line1')||{}).value||'', city:(document.getElementById('install-city')||{}).value||'', province:(document.getElementById('install-province')||{}).value||'', postal: postal ? postal.value : '' } }) });
       const result = await jsonResponse(response);
       if (!response.ok) throw new Error(result.error || 'Checkout is not available.');
+      if (typeof SoteriaAnalytics !== 'undefined') SoteriaAnalytics.beginCheckout(result.order);
       location.href = result.url;
     } catch (error) { setMessage('unified-checkout-message','<p class="notice" role="alert">'+esc(error.message)+'</p>'); }
     finally { busy = false; button.disabled = false; }
@@ -326,6 +327,7 @@ const QuoteCart = (() => {
       if (!response.ok) throw new Error(result.error || 'Your quote request could not be submitted.');
       write({ items:[], services:[], requestId:'' });
       notice = 'Quote request received. Soteria Services will follow up.';
+      if (typeof SoteriaAnalytics !== 'undefined') SoteriaAnalytics.generateLead('quote');
       render();
     } catch (error) { setMessage('quote-cart-message','<p class="notice" role="alert">'+esc(error.message || 'Your quote request could not be submitted.')+'</p>'); }
     finally { busy = false; if (button) { button.disabled = false; button.textContent = label; } }
