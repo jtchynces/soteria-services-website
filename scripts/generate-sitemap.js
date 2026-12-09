@@ -153,19 +153,22 @@ function writeLegacyRedirects(file, products) {
 }
 
 function copyProductShells(distDir, indexFile, products) {
-  const { applyProductHtml } = require('../lib/product-page-html');
-  const TrustStrip = require('../config/trust-strip');
+  const { applyProductHtml, fillProductMain, productMainInner } = require('../lib/product-page-html');
+  const { captureProductPages } = require('../lib/prerender');
   const records = (Array.isArray(products) ? products : []).filter((entry) => entry && typeof entry === 'object' && entry.id);
   if (records.length) ProductSlugs.use(records);
   const shell = fs.readFileSync(indexFile, 'utf8');
+  const pages = captureProductPages(records);
   for (const entry of products) {
     const product = entry && typeof entry === 'object' ? entry : { id: entry, name: entry, description: '' };
     const safe = safeProductId(ProductSlugs.publicSlug(product));
     if (!safe || safe.startsWith('sos-')) continue;
+    const captured = pages.get(product.id);
+    if (!captured || captured.slug !== safe) throw new Error('Product shell slug does not match the public address for ' + product.id);
     const target = path.join(distDir, 'products', safe);
     fs.mkdirSync(target, { recursive: true });
-    const stamped = applyProductHtml(shell, product);
-    fs.writeFileSync(path.join(target, 'index.html'), TrustStrip.injectIntoMain(stamped, TrustStrip.html()));
+    const stamped = fillProductMain(applyProductHtml(shell, product), productMainInner(captured));
+    fs.writeFileSync(path.join(target, 'index.html'), stamped);
   }
 }
 
