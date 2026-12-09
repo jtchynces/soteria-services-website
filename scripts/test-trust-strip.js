@@ -91,7 +91,7 @@ function indexHtml() {
   assert.throws(() => TrustStrip.injectIntoMain('<main id="app"><p>kept</p></main>', html), /empty <main id="app">/);
 
   const app = fs.readFileSync('app.js', 'utf8');
-  assert.match(app, /Book a Discovery Call'\)\+\(typeof TrustStrip!=='undefined'\?TrustStrip\.html\(\):''\)\+'<section class="section" id="featured">/);
+  assert.match(app, /Book a Discovery Call'\)\+\(typeof TrustStrip!=='undefined'\?TrustStrip\.html\(\):''\)\+'<section class="section" id="soteria-definition">/);
   assert.match(app, /product-detail">'\+purchase\+\(typeof TrustStrip!=='undefined'\?TrustStrip\.html\(\):''\)\+'<div class="product-follow">/);
   const expansion = fs.readFileSync('expansion.js', 'utf8');
   assert.match(expansion, /medical\?'':trustStripMarkup\(\)/);
@@ -160,7 +160,8 @@ function indexHtml() {
     assert.match(body, /Since 2017/);
     assert.match(body, /Canadian company in Ontario/);
     assert.match(body, /Authorized training partner and reseller of the Canadian Red Cross/);
-    assert.doesNotMatch(body, /Google reviews|Wallaceburg|money-back|endorsed by|official certification/);
+    assert.doesNotMatch(body, /Google reviews|money-back|endorsed by|official certification/);
+    if (page !== home) assert.doesNotMatch(body, /Wallaceburg/);
     const strip = body.match(/<section class="trust-strip"[\s\S]*?<\/section>/);
     assert.ok(strip);
     assert.doesNotMatch(strip[0], /SOS|sostor|supplier|Emergency Response Technologies|supplied through/i);
@@ -168,7 +169,12 @@ function indexHtml() {
     placedBelowHero(body);
   }
   const homeBody = main(home);
-  assert.ok(homeBody.indexOf('id="trust-strip"') < homeBody.indexOf('id="featured"'));
+  assert.match(homeBody, /Wallaceburg, Ontario \(Chatham-Kent\), Canada/);
+  assert.ok(homeBody.indexOf('id="trust-strip"') < homeBody.indexOf('id="soteria-definition"'));
+  assert.ok(homeBody.indexOf('id="soteria-definition"') < homeBody.indexOf('id="featured"'));
+  const homeStrip = homeBody.match(/<section class="trust-strip"[\s\S]*?<\/section>/);
+  assert.ok(homeStrip);
+  assert.doesNotMatch(homeStrip[0], /Wallaceburg/);
   const courseBody = main(courses);
   assert.ok(courseBody.indexOf('id="trust-strip"') < courseBody.indexOf('id="in-person-corporate-training"'));
   assert.match(courseBody, /Lambton County \(Sarnia\)/);

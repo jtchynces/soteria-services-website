@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const { PUBLIC_PAGES, buildSitemapXml, publicProductIds, publicProducts, copyProductShells, SITE } = require('./generate-sitemap');
 const { applyProductHtml, productTitle, productMetaDescription, productCanonical } = require('../lib/product-page-html');
 
-const HOME_TITLE = 'AEDs, First Aid Training & Safety Services in Ontario | Soteria Services';
+const HOME_TITLE = 'Soteria Services | Emergency Preparedness in Wallaceburg, Ontario';
 const OLD_TITLE = 'Stripe Checkout for Training, AEDs & Safety Services';
 
 function cleanUrlFile(rootDir, pathname) {
@@ -86,7 +86,7 @@ function locs(xml) {
   assert.match(productHtml, /rel="canonical" href="https:\/\/www\.soteriaservices\.net\/products\/zoll-aed-plus"/);
   assert.match(productHtml, /property="og:url" content="https:\/\/www\.soteriaservices\.net\/products\/zoll-aed-plus"/);
   assert.match(productHtml, /property="og:title" content="ZOLL AED Plus \| Soteria Services"/);
-  assert.doesNotMatch(productHtml, /<title>AEDs, First Aid Training/);
+  assert.doesNotMatch(productHtml, /<title>Soteria Services \| Emergency Preparedness in Wallaceburg/);
   assert.doesNotMatch(productHtml, /rel="canonical" href="https:\/\/www\.soteriaservices\.net\/"/);
   const ampersand = applyProductHtml(fs.readFileSync(path.join(shellRoot, 'index.html'), 'utf8'), { id: 'kit&pack', name: 'Kit & Pack', description: 'A "quoted" kit <sample>.' });
   assert.match(ampersand, /<title>Kit &amp; Pack \| Soteria Services<\/title>/);
@@ -109,8 +109,8 @@ function locs(xml) {
   assert.match(app, new RegExp(HOME_TITLE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   assert.doesNotMatch(app, new RegExp(OLD_TITLE));
   assert.doesNotMatch(html, new RegExp(OLD_TITLE));
-  assert.match(html, /<title>AEDs, First Aid Training &amp; Safety Services in Ontario \| Soteria Services<\/title>/);
-  assert.match(html, /property="og:title" content="AEDs, First Aid Training &amp; Safety Services in Ontario \| Soteria Services"/);
+  assert.match(html, /<title>Soteria Services \| Emergency Preparedness in Wallaceburg, Ontario<\/title>/);
+  assert.match(html, /property="og:title" content="Soteria Services \| Emergency Preparedness in Wallaceburg, Ontario"/);
   assert.match(html, /property="og:url" content="https:\/\/www\.soteriaservices\.net\/"/);
   assert.match(html, /rel="canonical" href="https:\/\/www\.soteriaservices\.net\/"/);
   assert.doesNotMatch(html, /https:\/\/soteriaservices\.net\//);
@@ -363,7 +363,7 @@ function locs(xml) {
   assert.match(stamped, /Lambton County \(Sarnia\), Chatham-Kent \(Chatham\), and Essex County \(Windsor\)/);
   assert.match(stamped, /Soteria can travel further on request/);
   assert.match(stamped, /<main id="app">/);
-  assert.doesNotMatch(stamped, /<title>AEDs, First Aid Training/);
+  assert.doesNotMatch(stamped, /<title>Soteria Services \| Emergency Preparedness in Wallaceburg/);
   assert.doesNotMatch(stamped, /rel="canonical" href="https:\/\/www\.soteriaservices\.net\/"/);
   assert.match(buildSource, /route === 'courses' \? applyFirstAidTrainingHtml/);
   assert.doesNotMatch(buildSource, /'first-aid-training'/);
