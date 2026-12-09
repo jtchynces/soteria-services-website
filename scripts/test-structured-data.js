@@ -47,6 +47,9 @@ function jsonOf(html) {
   };
   const pricedSchema = structured.productGraph(priced);
   structured.assertProduct(pricedSchema, priced);
+  assert.equal(structured.findType(pricedSchema, 'Product').brand.name, 'Zoll');
+  const philips = structured.productGraph({ ...priced, id: 'philips-aed', name: 'Philips OnSite AED', brand: 'Philips', description: 'An AED from Philips.' });
+  assert.equal(structured.findType(philips, 'Product').brand.name, 'Philips');
   const offer = structured.findType(pricedSchema, 'Product').offers;
   assert.equal(offer.price, '2265.00');
   assert.equal(offer.priceCurrency, 'CAD');
@@ -107,6 +110,16 @@ function jsonOf(html) {
   structured.assertNoForbidden(ready, '/soteria-ready');
 
   const products = await publicProducts();
+  assert.equal(products.filter((product) => /sostor|emergency response technologies|^sos(?:\s+technologies)?$/i.test(String(product.brand || ''))).length, 0);
+  const heartsine = products.find((product) => /\bHeartSine\b/i.test(product.name));
+  assert.ok(heartsine);
+  assert.equal(structured.brandName(heartsine), 'HeartSine');
+  const philipsProduct = products.find((product) => product.brand === 'Philips' || product.brand === 'PHILIPS');
+  assert.ok(philipsProduct);
+  assert.equal(structured.brandName(philipsProduct), philipsProduct.brand);
+  const prestan = products.find((product) => product.brand === 'Prestan');
+  assert.ok(prestan);
+  assert.equal(structured.brandName(prestan), 'Prestan');
   let offers = 0;
   let coursePages = 0;
   const stamped = applyProductHtml(shell, { id: 'kit&pack', name: 'Kit & Pack', description: 'A "quoted" kit <sample>.' });
