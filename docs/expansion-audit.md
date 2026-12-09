@@ -6,7 +6,7 @@ Audit baseline: local repository `main` at `efebc83`. This is an inventory of th
 
 - Vanilla HTML, CSS and JavaScript with a Node HTTP server for local use; `npm run build` validates and copies static files into `dist`.
 - Vercel serves the static site and one API dispatcher; the repository points to `jtchynces/soteria-services-website` on GitHub. A Vercel Git connection and production branch cannot be established from the checked-in configuration. Do not push, merge or deploy before checking Vercel project settings and receiving approval.
-- Existing routes include training, AED sales, event medical, mask fit testing, Pulse, contact, legal pages, product details, a configurator, cart and admin pages. Existing URLs should be retained.
+- Existing routes include training, AED sales, event medical, mask fit testing, Soteria Ready, contact, legal pages, product details, a configurator, cart and admin pages. Existing URLs should be retained. The public marketing site does not promote Soteria Pulse. `/soteria-pulse` redirects to `/soteria-ready`.
 - Supabase Auth and profile roles protect admin functions. Products, site settings, services, orders and quote requests use Supabase when configured. The actual live schema, policies, credentials and stored data have not been inspected or modified.
 - At the audit baseline Stripe Checkout created server-priced sessions for individual catalog items. Taxes, shipping and refunds needed further implementation and verification. Stripe payment test credentials and a real sandbox transaction have not been verified.
 - Configurator prices were present without verified sourcing. Existing entries are disabled on the development branch pending verification. No supplier content or prices have been imported.

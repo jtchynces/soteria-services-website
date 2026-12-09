@@ -33,6 +33,7 @@ function jsonLd(html) {
     '/medical-services',
     '/request-quote',
     '/soteria-ready',
+    '/why-soteria',
     '/privacy-policy',
     '/terms-of-use',
     '/accessibility-statement'
@@ -136,11 +137,14 @@ function jsonLd(html) {
       '/medical-services': 'Request Medical Coverage',
       '/request-quote': 'id="quote-form"',
       '/soteria-ready': 'id="ready-inquiry"',
+      '/why-soteria': 'Why Soteria?',
       '/privacy-policy': 'Privacy Policy',
       '/terms-of-use': 'Terms of Use',
       '/accessibility-statement': 'Accessibility'
     };
     if (snippets[route]) assert.match(main[0], new RegExp(snippets[route].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), route);
+    assert.doesNotMatch(html, /Soteria Pulse/);
+    assert.doesNotMatch(html, /pulse\.soteriaservices\.net/);
     const images = [...html.matchAll(/<img\b[^>]*\bsrc="(https?:\/\/[^"]+)"/g)].map((match) => match[1]);
     for (const src of images) assert.match(src, /^https:\/\/cdn\.shopify\.com\//, src);
   }

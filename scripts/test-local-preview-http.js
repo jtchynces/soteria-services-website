@@ -29,11 +29,25 @@ async function verify(preview) {
     if (preview) {
       assert.ok(catalog.products.some(item => item.category === 'Prestan Manikins'));
       assert.ok(catalog.products.every(item => item.mode === 'request_quote'));
-      for (const page of ['/shop-equipment', '/courses', '/corporate-training', '/medical-services', '/emergency-management', '/health-safety', '/admin/products']) {
+      for (const page of ['/shop', '/courses', '/corporate-training', '/medical-services', '/emergency-management', '/health-safety', '/admin/products', '/why-soteria']) {
         const response = await fetch(base + page);
         assert.equal(response.status, 200, page);
         assert.match(await response.text(), /<main id="app">/);
       }
+      const why = await fetch(base + '/why-soteria');
+      const whyHtml = await why.text();
+      assert.match(whyHtml, /<title>Why Soteria\? \| Prepared Today\. Protected Tomorrow\.<\/title>/);
+      assert.match(whyHtml, /rel="canonical" href="https:\/\/www\.soteriaservices\.net\/why-soteria"/);
+      assert.doesNotMatch(whyHtml, /rel="canonical" href="https:\/\/www\.soteriaservices\.net\/"/);
+      for (const [oldPath, destination] of [['/soteria-pulse', '/soteria-ready'], ['/shop-equipment', '/shop'], ['/products', '/shop']]) {
+        const redirect = await fetch(base + oldPath + '?source=check', { redirect: 'manual' });
+        assert.equal(redirect.status, 308, oldPath);
+        assert.equal(redirect.headers.get('location'), destination + '?source=check');
+        await redirect.arrayBuffer();
+      }
+      const product = await fetch(base + '/products/sos-zoll-aed-plus', { redirect: 'manual' });
+      assert.equal(product.status, 200);
+      assert.match(await product.text(), /rel="canonical" href="https:\/\/www\.soteriaservices\.net\/products\/sos-zoll-aed-plus"/);
       for (const oldPath of ['/event-medical-services', '/remote-medical-services']) {
         const redirect = await fetch(base + oldPath + '?source=check', { redirect: 'manual' });
         assert.equal(redirect.status, 308);

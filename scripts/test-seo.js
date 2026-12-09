@@ -30,7 +30,13 @@ function locs(xml) {
     { source: '/event-medical-services', destination: '/medical-services', permanent: true },
     { source: '/remote-medical-services', destination: '/medical-services', permanent: true },
     { source: '/first-aid-training', destination: '/courses', permanent: true },
-    { source: '/first-aid-training/', destination: '/courses', permanent: true }
+    { source: '/first-aid-training/', destination: '/courses', permanent: true },
+    { source: '/soteria-pulse', destination: '/soteria-ready', permanent: true },
+    { source: '/soteria-pulse/', destination: '/soteria-ready', permanent: true },
+    { source: '/shop-equipment', destination: '/shop', permanent: true },
+    { source: '/shop-equipment/', destination: '/shop', permanent: true },
+    { source: '/products', destination: '/shop', permanent: true },
+    { source: '/products/', destination: '/shop', permanent: true }
   ]);
   assert.equal(vercel.rewrites[0].source, '/api/(.*)');
   assert.equal(vercel.rewrites[0].destination, '/api?path=$1');
@@ -180,8 +186,10 @@ function locs(xml) {
   assert.ok(urls.includes('https://www.soteriaservices.net/courses'));
   assert.equal(urls.includes('https://www.soteriaservices.net/first-aid-training'), false);
   assert.ok(urls.includes('https://www.soteriaservices.net/soteria-ready'));
-  assert.ok(urls.includes('https://www.soteriaservices.net/soteria-pulse'));
+  assert.ok(urls.includes('https://www.soteriaservices.net/why-soteria'));
+  assert.equal(urls.includes('https://www.soteriaservices.net/soteria-pulse'), false);
   assert.equal(urls.includes('https://www.soteriaservices.net/shop-equipment'), false);
+  assert.equal(urls.includes('https://www.soteriaservices.net/products'), false);
   assert.ok(urls.every((loc) => !/\/checkout(?:\/|$)/.test(new URL(loc).pathname)));
   assert.ok(urls.every((loc) => !/\/cart(?:\/|$)/.test(new URL(loc).pathname)));
   assert.equal(new Set(urls).size, urls.length);
@@ -199,6 +207,7 @@ function locs(xml) {
   assert.doesNotMatch(onDisk, /\/checkout/);
   assert.doesNotMatch(onDisk, /\/cart</);
   assert.doesNotMatch(onDisk, /shop-equipment/);
+  assert.doesNotMatch(onDisk, /soteria-pulse/);
   assert.doesNotMatch(onDisk, /<loc>https:\/\/www\.soteriaservices\.net\/first-aid-training<\/loc>/);
   assert.doesNotMatch(onDisk, /https:\/\/soteriaservices\.net\//);
   assert.equal(onDiskLocs.length, urls.length);

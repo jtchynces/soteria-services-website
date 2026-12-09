@@ -8,7 +8,10 @@ const { PUBLIC_PAGES } = require('./generate-sitemap');
 const REDIRECTS = {
   '/event-medical-services': '/medical-services',
   '/remote-medical-services': '/medical-services',
-  '/first-aid-training': '/courses'
+  '/first-aid-training': '/courses',
+  '/soteria-pulse': '/soteria-ready',
+  '/shop-equipment': '/shop',
+  '/products': '/shop'
 };
 
 function pageHtml() {
@@ -34,7 +37,13 @@ async function textResponse(url, options) {
     { source: '/event-medical-services', destination: '/medical-services', permanent: true },
     { source: '/remote-medical-services', destination: '/medical-services', permanent: true },
     { source: '/first-aid-training', destination: '/courses', permanent: true },
-    { source: '/first-aid-training/', destination: '/courses', permanent: true }
+    { source: '/first-aid-training/', destination: '/courses', permanent: true },
+    { source: '/soteria-pulse', destination: '/soteria-ready', permanent: true },
+    { source: '/soteria-pulse/', destination: '/soteria-ready', permanent: true },
+    { source: '/shop-equipment', destination: '/shop', permanent: true },
+    { source: '/shop-equipment/', destination: '/shop', permanent: true },
+    { source: '/products', destination: '/shop', permanent: true },
+    { source: '/products/', destination: '/shop', permanent: true }
   ]);
   assert.equal(hasSoft404Rewrite(vercel.rewrites), false);
   assert.equal(vercel.rewrites.some((rewrite) => rewrite.source === '/products/(.*)'), true);
