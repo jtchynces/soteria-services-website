@@ -187,7 +187,8 @@ function jsonLd(html) {
       assert.match(main[0], /Southwestern Ontario/);
       assert.match(main[0], /Chatham-Kent/);
       assert.match(main[0], /one-stop shop for emergency management, health and safety, and event medical and remote medical services/);
-      assert.match(main[0], /mass respirator fit testing for teams/);
+      assert.match(main[0], /business continuity plans/);
+      assert.doesNotMatch(main[0], /respirator|mask fit|fit testing/i);
       assert.match(main[0], /Is Your Organization Ready for an Emergency\?/);
       assert.match(main[0], /Let us help you protect your people, strengthen your preparedness, and build a safer workplace\./);
       assert.match(main[0], /href="\/request-quote"/);

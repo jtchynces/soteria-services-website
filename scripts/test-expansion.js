@@ -28,7 +28,7 @@ assert.match(about, /We help businesses, industries, communities, and organizati
 assert.match(about, /Southwestern Ontario/);
 assert.match(about, /Chatham-Kent/);
 assert.match(about, /one-stop shop for emergency management, health and safety, and event medical and remote medical services/);
-assert.match(about, /mass respirator fit testing for teams/);
+assert.doesNotMatch(about, /respirator|mask fit|fit testing/i);
 assert.match(about, /id="about-cta"/);
 assert.match(about, /Is Your Organization Ready for an Emergency\?/);
 assert.match(about, /href="\/request-quote"/);

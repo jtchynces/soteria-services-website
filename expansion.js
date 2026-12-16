@@ -199,7 +199,7 @@ function aboutPhoneLink() {
 
 function aboutPage() {
   const intro = 'Founded in 2017, Soteria Services is a Canadian emergency preparedness, health and safety, and training company headquartered in Wallaceburg, Ontario. We help businesses, industries, communities, and organizations protect their people, strengthen operational resilience, and prepare for emergencies through professional training, specialized equipment, consulting, and emergency response solutions. From everyday workplace safety to complex emergency preparedness, Soteria Services is your trusted partner in building safer, more resilient organizations.';
-  const oneStop = 'We are a one-stop shop for emergency management, health and safety, and event medical and remote medical services: emergency action plans, trained personnel through first aid, CPR and AED training, first aid kits and AEDs, business continuity plans, and mass respirator fit testing for teams.';
+  const oneStop = 'We are a one-stop shop for emergency management, health and safety, and event medical and remote medical services: emergency action plans, trained personnel through first aid, CPR and AED training, first aid kits and AEDs, and business continuity plans.';
   const sections = [
     ['First aid and CPR/AED training', 'We provide first aid and CPR/AED training, including in-person First Aid and CPR training on request for companies and workplaces. Emergency management courses are part of the same work.'],
     ['AEDs, first aid kits, and safety supplies', 'We sell AEDs, first aid kits, and safety supplies online. Orders ship within Canada.'],
