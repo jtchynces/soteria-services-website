@@ -68,6 +68,7 @@ function businessInquiry(kind) {
 function equipmentCategory(category) { return CatalogueSections.isEquipmentCategory(category); }
 function publicShopProduct(product) {
   if (!product || product.enabled === false) return false;
+  if (CatalogueSections.isInternalNonProduct(product)) return false;
   if (/pulse/i.test([product.name, product.category, product.id].join(' '))) return false;
   if (CatalogueSections.isSupplierTrainingCourse(product) || CatalogueSections.isRedCrossCourse(product) || CatalogueSections.isTrainingProduct(product)) return false;
   return CatalogueSections.isEquipmentProduct(product) || CatalogueSections.isAedPageProduct(product);

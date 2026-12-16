@@ -70,6 +70,18 @@ var CatalogueSections = {
     if (CatalogueSections.isSupplierTrainingCourse(product)) return false;
     return CatalogueSections.isEquipmentCategory(product && product.category);
   },
+  // Checkout adjustments stored as catalogue rows. They are not shop products.
+  isInternalNonProduct(product) {
+    const id = String(product && product.id || '');
+    if (id === 'sos-web-deposit' || id === 'sos-web-travel' || id === 'sos-web-discount') return true;
+    if (id === 'deposit' || id === 'travel-expense' || id === 'discount-of-5') return true;
+    const name = String(product && product.name || '').trim().toLowerCase();
+    const part = String(product && product.part_number || '').trim().toUpperCase();
+    if (part === 'DEPOSIT' && name === 'deposit') return true;
+    if (part === 'TRAVEL' && name === 'travel expense') return true;
+    if (part === 'DISCOUNT' && name === 'discount of 5%') return true;
+    return false;
+  },
   // Known out of stock only. Unknown, missing, and in-stock text do not match.
   // app.js cart() and quote-cart.js repeat this pattern where this object may be absent.
   knownOutOfStock(product) {
