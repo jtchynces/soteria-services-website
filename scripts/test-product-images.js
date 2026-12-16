@@ -1,5 +1,7 @@
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const { applyProductImages } = require('../lib/product-images');
+const { sizeFromBuffer } = require('../lib/image-dimensions');
 const sections = require('../catalogue-sections');
 const catalogue = require('../config/sos-catalogue.json');
 
@@ -18,9 +20,49 @@ assert.match(accessory.image, /cdn\.shopify\.com/);
 assert.equal(cr2.image_source, 'sibling-model');
 assert.match(cr2.image, /LIFEPAKCR2|cdn\.shopify\.com/);
 assert.equal(onsite.image_source, 'sibling-name');
-assert.equal(g5.image_source, 'placeholder');
-assert.equal(g5.image_placeholder, 'aed');
-assert.match(g5.image, /^\/assets\/placeholders\/aed\.svg$/);
+assert.equal(g5.image_source, 'local-photo');
+assert.equal(g5.image_placeholder, '');
+assert.equal(g5.image, '/assets/products/cardiac-science-powerheart-g5.jpg');
+assert.equal(g5.image_url, g5.image);
+assert.equal(g5.image_alt, g5.name);
+const g5File = fs.readFileSync('assets/products/cardiac-science-powerheart-g5.jpg');
+const g5Size = sizeFromBuffer(g5File);
+assert.equal(g5File[0], 0xff);
+assert.equal(g5File[1], 0xd8);
+assert.ok(g5Size && Math.max(g5Size.width, g5Size.height) >= 800);
+assert.equal(g5.image_width, g5Size.width);
+assert.equal(g5.image_height, g5Size.height);
+const kept = applyProductImages([{
+  id: 'sos-aed-g5s-90c-or-g5a-90c',
+  name: 'Cardiac Science G5 Semi or Automatic',
+  part_number: 'G5S-90C or G5A-90C',
+  category: 'AED Devices',
+  image: 'https://cdn.shopify.com/s/files/1/example/g5.jpg'
+}])[0];
+assert.equal(kept.image, 'https://cdn.shopify.com/s/files/1/example/g5.jpg');
+assert.notEqual(kept.image_source, 'local-photo');
+const replaced = applyProductImages([{
+  id: 'cardiac-science-g5-semi-or-automatic',
+  name: 'Cardiac Science G5 Semi or Automatic',
+  part_number: 'G5A-90C',
+  category: 'AED Devices',
+  image: 'https://www.soteriaservices.net/assets/placeholders/aed.svg',
+  image_placeholder: 'aed'
+}])[0];
+assert.equal(replaced.image, '/assets/products/cardiac-science-powerheart-g5.jpg');
+assert.equal(replaced.image_placeholder, '');
+assert.equal(replaced.image_source, 'local-photo');
+const otherPlaceholder = applyProductImages([{
+  id: 'other-aed',
+  name: 'Other AED',
+  part_number: 'OTHER-1',
+  category: 'AED Devices',
+  image: '/assets/placeholders/aed.svg',
+  image_placeholder: 'aed'
+}])[0];
+assert.equal(otherPlaceholder.image, '/assets/placeholders/aed.svg');
+assert.equal(otherPlaceholder.image_placeholder, 'aed');
+assert.notEqual(otherPlaceholder.image_source, 'local-photo');
 const sources = {};
 const placeholders = {};
 for (const product of filled) {
@@ -31,7 +73,9 @@ assert.equal(sources['sibling-name'], 3);
 assert.equal(sources['sibling-skin'], 1);
 assert.equal(sources['sibling-model'], 1);
 assert.ok(filled.every((product) => product.image));
-assert.ok(filled.filter((product) => product.image_source !== 'catalogue' && product.image_source !== 'placeholder').every((product) => product.image.startsWith('https://cdn.shopify.com/')));
+const localPhotos = filled.filter((product) => product.image.startsWith('/assets/products/'));
+assert.deepEqual(localPhotos.map((product) => product.part_number), ['G5S-90C or G5A-90C']);
+assert.ok(filled.filter((product) => product.image_source !== 'catalogue' && product.image_source !== 'placeholder' && product.image_source !== 'local-photo').every((product) => product.image.startsWith('https://cdn.shopify.com/')));
 const markup = sections.productDescriptionMarkup({ description: 'Bandage contents '.repeat(30) }, (value) => value, true);
 assert.match(markup, /What's inside/);
 assert.match(markup, /product-contents compact/);
