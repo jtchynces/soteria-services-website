@@ -59,7 +59,8 @@ const mimeTypes = {
   '.jpeg': 'image/jpeg',
   '.ico': 'image/x-icon',
   '.txt': 'text/plain; charset=utf-8',
-  '.xml': 'application/xml; charset=utf-8'
+  '.xml': 'application/xml; charset=utf-8',
+  '.pdf': 'application/pdf'
 };
 
 let publishedProducts;
@@ -89,6 +90,9 @@ const server = http.createServer(async (req, res) => {
     '/shop-equipment': '/shop',
     '/products': '/shop'
   };
+  const movedPermanently = {
+    '/mask-fit-testing': '/health-safety'
+  };
   const requestPath = url.pathname.replace(/\/$/, '') || '/';
   const legacyProduct = ['GET', 'HEAD'].includes(req.method) && /^\/products\/([^/]+)$/.exec(requestPath);
   if (legacyProduct) {
@@ -103,6 +107,14 @@ const server = http.createServer(async (req, res) => {
       res.end();
       return;
     }
+  }
+  if (['GET', 'HEAD'].includes(req.method) && movedPermanently[requestPath]) {
+    res.writeHead(301, {
+      Location: movedPermanently[requestPath] + url.search,
+      'Cache-Control': 'public, max-age=31536000'
+    });
+    res.end();
+    return;
   }
   if (['GET', 'HEAD'].includes(req.method) && permanentRedirects[requestPath]) {
     res.writeHead(308, { Location: permanentRedirects[requestPath] + url.search });
@@ -132,7 +144,7 @@ const server = http.createServer(async (req, res) => {
   if (!pathname) return serveNotFound(res);
 
   const safeUrl = pathname === '/' ? '' : pathname.replace(/^\/+/, '');
-  const publicFiles = new Set(['index.html', 'app.js', 'featured.js', 'catalogue-sections.js', 'first-aid-training-copy.js', 'expansion.js', 'supplier-admin.js', 'aed-sheet.js', 'aed-catalog.js', 'quote-cart.js', 'installation-eligibility.js', 'address-complete.js', 'checkout-totals.js', 'analytics.js', 'lib/hst.js', 'lib/shipping.js', 'lib/product-slugs.js', 'lib/structured-data.js', 'styles.css', 'robots.txt', 'sitemap.xml']);
+  const publicFiles = new Set(['index.html', 'app.js', 'featured.js', 'catalogue-sections.js', 'first-aid-training-copy.js', 'course-sheets.js', 'expansion.js', 'supplier-admin.js', 'aed-sheet.js', 'aed-catalog.js', 'quote-cart.js', 'installation-eligibility.js', 'address-complete.js', 'checkout-totals.js', 'analytics.js', 'lib/hst.js', 'lib/shipping.js', 'lib/product-slugs.js', 'lib/structured-data.js', 'styles.css', 'robots.txt', 'sitemap.xml']);
   const publicConfig = new Set(['config/business.js', 'config/shipping.js', 'config/trust-strip.js']);
   const allowedAsset = (/^assets\/[a-zA-Z0-9_./-]+$/.test(safeUrl) || publicConfig.has(safeUrl)) && !safeUrl.split('/').includes('..');
   if (safeUrl && !publicFiles.has(safeUrl) && !allowedAsset && path.extname(safeUrl)) {
