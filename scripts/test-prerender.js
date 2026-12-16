@@ -111,6 +111,8 @@ function jsonLd(html) {
       assert.equal(organization.founder.name, 'Joshua Chynces');
       assert.equal(organization.founder.jobTitle, 'Founder and Emergency Preparedness Consultant');
       assert.equal(business.founder.name, 'Joshua Chynces');
+      assert.equal(organization.telephone, '+1-548-378-2140');
+      assert.equal(business.telephone, '+1-548-378-2140');
       assert.ok(names.includes('southwestern Ontario'));
       assert.match(main[0], /Founded in 2017, Soteria Services is a Wallaceburg, Ontario \(Chatham-Kent\), Canada/);
       assert.match(main[0], /one-stop shop for emergency management, health and safety, and event medical and remote medical services/);
@@ -122,13 +124,13 @@ function jsonLd(html) {
       assert.equal(business.award, undefined);
       assert.ok(schema['@graph'].some((node) => node['@type'] === 'WebSite'));
       assert.equal(business.email, 'josh@soteriaservices.net');
-      assert.equal(business.telephone, undefined);
       assert.equal(business.address.addressLocality, 'Wallaceburg');
       assert.equal(business.address.streetAddress, undefined);
       for (const name of ['Chatham-Kent', 'Windsor-Essex', 'Sarnia-Lambton', 'London', 'southwestern Ontario']) {
         assert.ok(names.includes(name), name);
       }
-      assert.doesNotMatch(JSON.stringify(schema), /Soteria Pulse|pulse\.soteriaservices\.net|"telephone"/);
+      assert.doesNotMatch(JSON.stringify(schema), /Soteria Pulse|pulse\.soteriaservices\.net/);
+      assert.doesNotMatch(JSON.stringify(schema), /555-0100/);
     }
     if (route === '/courses') {
       assert.match(html, /First Aid and CPR Training in Chatham-Kent, Sarnia, Windsor \| Soteria Services/);
@@ -179,7 +181,30 @@ function jsonLd(html) {
     };
     if (snippets[route]) assert.match(main[0], new RegExp(snippets[route].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), route);
     assert.match(html, /<p>Authorized training partner and reseller of the Canadian Red Cross\.<\/p>/);
-    if (route === '/about') assert.match(main[0], /Soteria Services is an authorized training partner and reseller of the Canadian Red Cross\./);
+    if (route === '/about') {
+      assert.match(main[0], /Founded in 2017, Soteria Services is a Canadian emergency preparedness, health and safety, and training company headquartered in Wallaceburg, Ontario\./);
+      assert.match(main[0], /Soteria Services is an authorized training partner and reseller of the Canadian Red Cross\./);
+      assert.match(main[0], /Southwestern Ontario/);
+      assert.match(main[0], /Chatham-Kent/);
+      assert.match(main[0], /one-stop shop for emergency management, health and safety, and event medical and remote medical services/);
+      assert.match(main[0], /business continuity plans/);
+      assert.doesNotMatch(main[0], /respirator|mask fit|fit testing/i);
+      assert.match(main[0], /Is Your Organization Ready for an Emergency\?/);
+      assert.match(main[0], /Let us help you protect your people, strengthen your preparedness, and build a safer workplace\./);
+      assert.match(main[0], /href="\/request-quote"/);
+      assert.match(main[0], /Speak With Our Team/);
+      assert.match(main[0], /href="tel:\+15483782140"/);
+      assert.match(main[0], />548-378-2140</);
+      assert.doesNotMatch(main[0], /Joshua|Josh|Chynces|josh@/i);
+      assert.doesNotMatch(html, /Joshua|Chynces|josh@/i);
+      assert.doesNotMatch(JSON.stringify(schema), /Joshua|Chynces|founder|Person/i);
+    }
+    if (route === '/contact') {
+      assert.match(main[0], /href="tel:\+15483782140"/);
+      assert.match(main[0], />548-378-2140</);
+    }
+    assert.match(html, /class="nav-quote" href="\/request-quote"/);
+    assert.match(html, /class="footer-phone" data-company-phone href="tel:\+15483782140">548-378-2140</);
     if (route === '/online-courses') assert.match(main[0], /These online courses are offered as an authorized reseller\./);
     assert.doesNotMatch(html, /Soteria Pulse/);
     assert.doesNotMatch(html, /pulse\.soteriaservices\.net/);
