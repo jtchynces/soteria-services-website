@@ -62,7 +62,7 @@ const { legacyDestination, legacyProductRedirect } = require('../lib/legacy-prod
   const rewrite = vercel.rewrites.find((entry) => entry.source === '/products/:slug(sos-.*)');
   assert.ok(rewrite);
   assert.equal(rewrite.destination, '/api?path=legacy-product&slug=:slug');
-  assert.ok(vercel.rewrites.findIndex((entry) => entry.source === '/products/:slug(sos-.*)') < vercel.rewrites.findIndex((entry) => entry.source === '/products/(.*)'));
+  assert.equal(vercel.rewrites.some((entry) => entry.source === '/products/(.*)'), false);
 
   const res = {
     status: 0,

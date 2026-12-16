@@ -213,6 +213,8 @@ assert.match(robots, /^User-agent: \*$/m);
 assert.match(robots, /^Allow: \/$/m);
 assert.match(robots, /^Disallow: \/checkout$/m);
 assert.match(robots, /^Disallow: \/cart$/m);
+assert.match(robots, /^Disallow: \/quote-cart$/m);
+assert.match(robots, /^Disallow: \/admin$/m);
 assert.match(robots, /^Sitemap: https:\/\/www\.soteriaservices\.net\/sitemap\.xml$/m);
 const sitemap = fs.readFileSync('sitemap.xml', 'utf8');
 assert.match(sitemap, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);

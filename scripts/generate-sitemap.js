@@ -1,6 +1,8 @@
 const fs = require('fs');
 const path = require('path');
 const ProductSlugs = require('../lib/product-slugs');
+const CatalogueSections = require('../catalogue-sections');
+const { INTERNAL_PRODUCT_SLUGS } = require('../lib/indexing');
 
 const SITE = 'https://www.soteriaservices.net';
 
@@ -122,8 +124,11 @@ function buildSitemapXml(productIds, lastmod) {
   if (objects.length) ProductSlugs.use(objects);
   const urls = PUBLIC_PAGES.map(pageLoc);
   for (const entry of list) {
+    if (entry && typeof entry === 'object' && CatalogueSections.isInternalNonProduct(entry)) continue;
+    const rawId = typeof entry === 'object' ? entry.id : entry;
+    if (CatalogueSections.isInternalNonProduct({ id: rawId })) continue;
     const safe = safeProductId(entrySlug(entry));
-    if (safe) urls.push(pageLoc('/products/' + encodeURIComponent(safe)));
+    if (safe && !INTERNAL_PRODUCT_SLUGS.has(safe)) urls.push(pageLoc('/products/' + encodeURIComponent(safe)));
   }
   const blocked = /\/checkout(?:\/|$)|\/cart(?:\/|$)|\/shop-equipment(?:\/|$)/;
   const body = urls.filter((loc) => !blocked.test(new URL(loc).pathname)).map((loc) => {

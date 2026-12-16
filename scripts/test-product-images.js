@@ -74,7 +74,30 @@ assert.equal(sources['sibling-skin'], 1);
 assert.equal(sources['sibling-model'], 1);
 assert.ok(filled.every((product) => product.image));
 const localPhotos = filled.filter((product) => product.image.startsWith('/assets/products/'));
-assert.deepEqual(localPhotos.map((product) => product.part_number), ['G5S-90C or G5A-90C']);
+assert.deepEqual(localPhotos.map((product) => product.part_number).sort(), [
+  '861304 R01 (w/case & 2 sets of pads)',
+  'DCF-100',
+  'DCF-E100',
+  'DCF-E2310CA',
+  'DCF-E2310PCA',
+  'G5S-90C or G5A-90C'
+]);
+const official = {
+  'DCF-100': '/assets/products/defibtech-lifeline-aed.jpg',
+  'DCF-E100': '/assets/products/defibtech-lifeline-aed.jpg',
+  'DCF-E2310CA': '/assets/products/defibtech-lifeline-view-aed.jpg',
+  'DCF-E2310PCA': '/assets/products/defibtech-lifeline-view-aed.jpg',
+  '861304 R01 (w/case & 2 sets of pads)': '/assets/products/philips-heartstart-frx.jpg'
+};
+for (const [part, image] of Object.entries(official)) {
+  const product = filled.find((item) => item.part_number === part);
+  assert.equal(product.image_source, 'local-photo', part);
+  assert.equal(product.image, image, part);
+  const size = sizeFromBuffer(fs.readFileSync(image.slice(1)));
+  assert.ok(size && size.width >= 500 && size.height >= 500, part + ' ' + JSON.stringify(size));
+  assert.equal(product.image_width, size.width);
+  assert.equal(product.image_height, size.height);
+}
 assert.ok(filled.filter((product) => product.image_source !== 'catalogue' && product.image_source !== 'placeholder' && product.image_source !== 'local-photo').every((product) => product.image.startsWith('https://cdn.shopify.com/')));
 const markup = sections.productDescriptionMarkup({ description: 'Bandage contents '.repeat(30) }, (value) => value, true);
 assert.match(markup, /What's inside/);

@@ -17,7 +17,8 @@ process.env.NODE_ENV = 'production';
 const { getProductList, DEFAULT_CONTENT } = require('../lib/content');
 const trainingIds = require('../lib/soteria-training').courses().map((course) => course.id);
 const file = pricedProducts();
-const priced = file.find((product) => product.category === 'AED Devices' && product.amount > 0 && product.part_number && product.image);
+const localPhotoParts = new Set(['DCF-100', 'DCF-E100', 'DCF-E2310CA', 'DCF-E2310PCA', 'G5S-90C or G5A-90C']);
+const priced = file.find((product) => product.category === 'AED Devices' && product.amount > 0 && product.part_number && /^https?:\/\//.test(product.image || '') && !localPhotoParts.has(product.part_number) && !String(product.part_number).includes('861304'));
 const zeroTarget = file.find((product) => product.id !== priced.id && product.amount > 0 && product.name && product.part_number);
 const rows = [
   { id: priced.id, category: 'AED Sales', name: 'Admin renamed AED', description: 'Kept', amount: 25000, currency: 'cad', mode: 'request_quote', enabled: true, image_url: 'https://admin.example/old.png', cost_cents: 999, cost_basis: 'secret', distributor_cost: 1 },

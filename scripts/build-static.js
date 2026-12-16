@@ -8,6 +8,7 @@ const { applyFirstAidTrainingHtml } = require('../lib/first-aid-training-page');
 const { applyPublicAnalyticsHtml } = require('../lib/public-analytics');
 const { prerenderPublicHtml } = require('../lib/prerender');
 const { APP_ROUTES } = require('../lib/site-routes');
+const { applyIndexingHtml } = require('../lib/indexing');
 
 const root = process.cwd();
 const dist = path.join(root, 'dist');
@@ -60,7 +61,7 @@ for (const route of APP_ROUTES) {
   // and no catch-all rewrite, so Vercel serves dist/404.html with HTTP 404.
   // /courses keeps the First Aid and CPR title, canonical, and visible service-area card.
   const prepared = route === 'courses' ? applyFirstAidTrainingHtml(shell) : shell;
-  const html = await prerenderPublicHtml(prepared, '/' + route);
+  const html = applyIndexingHtml(await prerenderPublicHtml(prepared, '/' + route), '/' + route);
   fs.writeFileSync(path.join(target, 'index.html'), html);
 }
 
