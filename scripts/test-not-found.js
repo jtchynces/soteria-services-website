@@ -43,7 +43,9 @@ async function textResponse(url, options) {
     { source: '/shop-equipment', destination: '/shop', permanent: true },
     { source: '/shop-equipment/', destination: '/shop', permanent: true },
     { source: '/products', destination: '/shop', permanent: true },
-    { source: '/products/', destination: '/shop', permanent: true }
+    { source: '/products/', destination: '/shop', permanent: true },
+    { source: '/mask-fit-testing', destination: '/health-safety', statusCode: 301 },
+    { source: '/mask-fit-testing/', destination: '/health-safety', statusCode: 301 }
   ]);
   assert.equal(hasSoft404Rewrite(vercel.rewrites), false);
   assert.equal(vercel.rewrites.some((rewrite) => rewrite.source === '/products/(.*)'), true);
@@ -66,6 +68,8 @@ async function textResponse(url, options) {
   assert.match(html, /href="\/shop"/);
   assert.match(html, /href="\/courses"/);
   assert.match(html, /<p>Authorized training partner and reseller of the Canadian Red Cross\.<\/p>/);
+  assert.match(html, /class="nav-quote" href="\/request-quote">Request a Quote<\/a>/);
+  assert.match(html, /class="footer-phone" data-company-phone href="tel:\+15483782140">548-378-2140<\/a>/);
   assert.doesNotMatch(html, /src="\/app\.js"/);
   assert.doesNotMatch(html, /data-link/);
   assert.ok(require('../scripts/deploy-assets').rootFiles.includes('404.html'));
@@ -137,6 +141,13 @@ async function textResponse(url, options) {
         assert.equal(redirect.headers.get('location'), destination + '?source=check');
         await redirect.arrayBuffer();
       }
+    }
+
+    for (const suffix of ['', '/']) {
+      const held = await fetch(base + '/mask-fit-testing' + suffix + '?source=check', { redirect: 'manual' });
+      assert.equal(held.status, 301, '/mask-fit-testing' + suffix);
+      assert.equal(held.headers.get('location'), '/health-safety?source=check');
+      await held.arrayBuffer();
     }
 
     for (const missing of ['/not-a-real-page', '/not-a-real-page/', '/admin/not-a-page', '/checkout/not-a-page', '/missing/nested/page']) {
