@@ -148,19 +148,19 @@ function readyPrefill() {
 }
 function readyMark(on) {
   return on
-    ? '<td>Yes<span class="visually-hidden">, included</span></td>'
-    : '<td><span aria-hidden="true">—</span><span class="visually-hidden">Not included</span></td>';
+    ? '<td class="ready-yes"><span aria-hidden="true">✓</span><span class="visually-hidden">Included</span></td>'
+    : '<td><span class="visually-hidden">Not included</span></td>';
 }
 function readyComparisonTable() {
   const rows = [
     ['Pad and battery expiry tracking with reorder reminder emails', [1, 1, 1, 1]],
-    ['Yearly AED and first aid kit inspection', [0, 1, 0, 0]],
-    ['Monthly inspections and reports', [0, 0, 1, 1]],
+    ['Yearly AED and first aid kit inspection', [0, 1, 1, 1]],
     ['Inspection report and certificate', [0, 1, 1, 1]],
+    ['Monthly inspections and reports', [0, 0, 1, 1]],
     ['Priority service', [0, 0, 1, 1]],
     ['Inventory tracking', [0, 0, 1, 1]],
     ['Yearly preparedness review', [0, 0, 1, 1]],
-    ['Additional equipment and preparedness categories (fire extinguishers, bleeding control kits, eyewash, oxygen, naloxone, emergency lighting, exit maps etc.)', [0, 0, 0, 1]]
+    ['Additional equipment and preparedness categories (fire extinguishers, eyewash, naloxone and more)', [0, 0, 0, 1]]
   ];
   const head = '<thead><tr><th scope="col">Feature</th><th scope="col">Bronze</th><th scope="col">Silver</th><th scope="col">Gold</th><th scope="col">Complete</th></tr></thead>';
   const body = rows.map((row) => '<tr><th scope="row">' + esc(row[0]) + '</th>' + row[1].map(readyMark).join('') + '</tr>').join('');
