@@ -5,6 +5,7 @@ const rootFiles = [
   'index.html',
   'styles.css',
   'app.js',
+  'nav.js',
   'featured.js',
   'catalogue-sections.js',
   'first-aid-training-copy.js',
