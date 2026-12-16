@@ -90,6 +90,34 @@ assert.equal(context.isCourseOrService({ category:'First Aid Supplies', name:'Tr
 assert.equal(context.isOtherSupply({ name:'Nitrile Gloves', category:'Gloves', description:'Exam gloves', enabled:true }), true);
 assert.equal(context.isOtherSupply({ name:'Deluxe Skeleton', category:'Manikins & Supplies', description:'Deluxe Skeleton Reproduction', enabled:true }), true);
 assert.equal(context.isOtherSupply({ name:'ZOLL AED 3', category:'AED Devices', description:'Defibrillator', enabled:true }), false);
+assert.equal(context.isMenuAedProduct({ name:'ZOLL AED 3', category:'AED Devices' }), true);
+assert.equal(context.isMenuAedProduct({ name:'Lifeline AED', category:'AED Sales' }), true);
+assert.equal(context.isMenuAedProduct({ name:'LP1000', category:'Stryker', mode:'request_quote', amount:0 }), true);
+assert.equal(context.isMenuAedProduct({ name:'Adult Pads', category:'AED Pads & Batteries' }), false);
+
+canonical.href = 'https://www.soteriaservices.net/shop';
+ogUrl.content = canonical.href;
+context.location.search = '?category=AED%20Devices';
+const devicesOnly = context.shopEquipment();
+assert.match(devicesOnly, /<h1>Shop Equipment<\/h1>/);
+assert.match(devicesOnly, /<option value="AED Devices" selected>/);
+assert.match(devicesOnly, /ZOLL AED 3/);
+assert.doesNotMatch(devicesOnly, /Lifeline AED/);
+assert.doesNotMatch(devicesOnly, /Adult Pads/);
+assert.equal(canonical.href, 'https://www.soteriaservices.net/shop');
+
+context.location.search = '?group=aeds';
+const aeds = context.shopEquipment();
+assert.match(aeds, /<h1>AEDs<\/h1>/);
+assert.match(aeds, /AED devices and packages\./);
+assert.match(aeds, /ZOLL AED 3/);
+assert.match(aeds, /Lifeline AED/);
+assert.doesNotMatch(aeds, /Adult Pads/);
+assert.doesNotMatch(aeds, /AED Wall Cabinet/);
+assert.doesNotMatch(aeds, /PRESTAN Adult/);
+assert.equal(canonical.href, 'https://www.soteriaservices.net/shop?group=aeds');
+assert.equal(ogUrl.content, 'https://www.soteriaservices.net/shop?group=aeds');
+assert.equal(context.document.title, 'AEDs | Soteria Services');
 assert.equal(context.isOtherSupply({ name:'Training Program', category:'First Aid Supplies', description:'Training Program', enabled:true }), false);
 assert.equal(context.isPrestanTrainingProduct({ name:'Little Anne Lungs', category:'Manikins & Supplies', description:'For use with a CPR training manikin' }), true);
 assert.equal(context.isPrestanTrainingProduct({ name:'PRESTAN Adult', category:'PRESTAN Equipment', description:'Manikin' }), true);
@@ -140,7 +168,7 @@ for (const file of ['index.html', '404.html']) {
   const html = fs.readFileSync(file, 'utf8');
   const menu = html.match(/id="nav-shop"[\s\S]*?<\/div>/);
   assert.ok(menu, file);
-  assert.match(menu[0], /href="\/shop"(?: data-link)?>All Products<\/a><a href="\/shop\?category=AED%20Devices"(?: data-link)?>AEDs<\/a><a href="\/shop\?group=aed-accessories"(?: data-link)?>AED Accessories<\/a><a href="\/shop\?category=First%20Aid%20Kits%20%26%20Refills"(?: data-link)?>First Aid Kits<\/a><a href="\/shop\?group=prestan"(?: data-link)?>Prestan Training<\/a><a href="\/shop\?group=supplies"(?: data-link)?>Other Supplies<\/a>/);
+  assert.match(menu[0], /href="\/shop"(?: data-link)?>All Products<\/a><a href="\/shop\?group=aeds"(?: data-link)?>AEDs<\/a><a href="\/shop\?group=aed-accessories"(?: data-link)?>AED Accessories<\/a><a href="\/shop\?category=First%20Aid%20Kits%20%26%20Refills"(?: data-link)?>First Aid Kits<\/a><a href="\/shop\?group=prestan"(?: data-link)?>Prestan Training<\/a><a href="\/shop\?group=supplies"(?: data-link)?>Other Supplies<\/a>/);
   assert.doesNotMatch(menu[0], /aed-sales-programs|AED Programs/);
 }
 assert.match(fs.readFileSync('app.js', 'utf8'), /'\/aed-sales-programs':\(\)=>servicePage\('aed-sales-programs'\)/);

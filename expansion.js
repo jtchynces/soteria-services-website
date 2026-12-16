@@ -105,6 +105,9 @@ function isTrainingManikinProduct(product) {
 function isShopAedProduct(product) {
   return ['aed devices', 'aed sales', 'aed pads & batteries', 'aed accessories', 'physio aed', 'stryker'].includes(shopCategoryName(product));
 }
+function isMenuAedProduct(product) {
+  return ['aed devices', 'aed sales', 'physio aed', 'stryker'].includes(shopCategoryName(product));
+}
 function isFirstAidKitProduct(product) {
   const category = shopCategoryName(product);
   return category === 'first aid kits' || category === 'first aid kits & refills';
@@ -125,6 +128,12 @@ function isOtherSupply(product) {
   return true;
 }
 const SHOP_GROUPS = {
+  aeds: {
+    id: 'aeds',
+    heading: 'AEDs',
+    summary: 'AED devices and packages.',
+    matches: isMenuAedProduct
+  },
   'aed-accessories': {
     id: 'aed-accessories',
     heading: 'AED Accessories',
