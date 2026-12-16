@@ -9,7 +9,12 @@ const catalog = [
   { name:'PRESTAN Adult', category:'PRESTAN Equipment', description:'Manikin' },
   { name:'Adult Pads', category:'AED Pads & Batteries', description:'Replacement pads' },
   { name:'AED Wall Cabinet', category:'AED Accessories', description:'Cabinet' },
-  { name:'ZOLL AED 3', category:'AED Devices', description:'Defibrillator' }
+  { name:'ZOLL AED 3', category:'AED Devices', description:'Defibrillator' },
+  { name:'Nitrile Gloves', category:'Gloves', description:'Exam gloves' },
+  { name:'Training Program', category:'First Aid Supplies', description:'Training Program' },
+  { name:'Little Anne Lungs', category:'Manikins & Supplies', description:'For use with a CPR training manikin' },
+  { name:'Deluxe Skeleton', category:'Manikins & Supplies', description:'Deluxe Skeleton Reproduction' },
+  { name:'CPR Prompt Heads', category:'CPR Prompt', description:'Extra head pack' }
 ];
 const canonical = { href: 'https://www.soteriaservices.net/shop' };
 const ogUrl = { content: 'https://www.soteriaservices.net/shop' };
@@ -75,12 +80,67 @@ const allProducts = context.shopEquipment();
 assert.match(allProducts, /<h1>Shop Equipment<\/h1>/);
 assert.match(allProducts, /ZOLL AED 3/);
 assert.match(allProducts, /Adult Pads/);
+assert.doesNotMatch(allProducts, /shop-pager/);
+
+assert.equal(context.isTrainingManikinProduct({ category:'CPR Prompt', name:'CPR Prompt Heads', description:'Extra head pack' }), true);
+assert.equal(context.isTrainingManikinProduct({ category:'Manikins & Supplies', name:'Little Anne Lungs', description:'For use with a CPR training manikin' }), true);
+assert.equal(context.isTrainingManikinProduct({ category:'Manikins & Supplies', name:'Deluxe Skeleton', description:'Deluxe Skeleton Reproduction' }), false);
+assert.equal(context.isCourseOrService({ category:'CPR', name:'Standard First Aid Training', description:'Standard First Aid Training' }), true);
+assert.equal(context.isCourseOrService({ category:'First Aid Supplies', name:'Training Program', description:'Training Program' }), true);
+assert.equal(context.isOtherSupply({ name:'Nitrile Gloves', category:'Gloves', description:'Exam gloves', enabled:true }), true);
+assert.equal(context.isOtherSupply({ name:'Deluxe Skeleton', category:'Manikins & Supplies', description:'Deluxe Skeleton Reproduction', enabled:true }), true);
+assert.equal(context.isOtherSupply({ name:'ZOLL AED 3', category:'AED Devices', description:'Defibrillator', enabled:true }), false);
+assert.equal(context.isOtherSupply({ name:'Training Program', category:'First Aid Supplies', description:'Training Program', enabled:true }), false);
+assert.equal(context.isPrestanTrainingProduct({ name:'Little Anne Lungs', category:'Manikins & Supplies', description:'For use with a CPR training manikin' }), true);
+assert.equal(context.isPrestanTrainingProduct({ name:'PRESTAN Adult', category:'PRESTAN Equipment', description:'Manikin' }), true);
+
+context.location.search = '?group=prestan';
+const prestan = context.shopEquipment();
+assert.match(prestan, /<h1>Prestan Training<\/h1>/);
+assert.match(prestan, /PRESTAN Adult/);
+assert.match(prestan, /Little Anne Lungs/);
+assert.match(prestan, /CPR Prompt Heads/);
+assert.doesNotMatch(prestan, /Deluxe Skeleton/);
+assert.doesNotMatch(prestan, /ZOLL AED 3/);
+assert.doesNotMatch(prestan, /Nitrile Gloves/);
+assert.equal(canonical.href, 'https://www.soteriaservices.net/shop?group=prestan');
+assert.equal(context.document.title, 'Prestan Training | Soteria Services');
+
+context.location.search = '?group=supplies';
+const suppliesPage = context.shopEquipment();
+assert.match(suppliesPage, /<h1>Other Supplies<\/h1>/);
+assert.match(suppliesPage, /First aid and workplace safety supplies\./);
+assert.match(suppliesPage, /Nitrile Gloves/);
+assert.match(suppliesPage, /Deluxe Skeleton/);
+assert.doesNotMatch(suppliesPage, /Training Program/);
+assert.doesNotMatch(suppliesPage, /Little Anne Lungs/);
+assert.doesNotMatch(suppliesPage, /BZK Antiseptic/);
+assert.doesNotMatch(suppliesPage, /Adult Pads/);
+assert.match(suppliesPage, /<option value="Gloves"/);
+assert.equal(canonical.href, 'https://www.soteriaservices.net/shop?group=supplies');
+assert.equal(ogUrl.content, 'https://www.soteriaservices.net/shop?group=supplies');
+
+const many = Array.from({ length: 49 }, (_, index) => ({ name: 'Glove ' + index, category: 'Gloves', description: 'Nitrile', enabled: true }));
+const suppliesGroup = context.shopGroup('?group=supplies');
+const firstPage = context.shopResultsMarkup(many, '', '', suppliesGroup, 1);
+const secondPage = context.shopResultsMarkup(many, '', '', suppliesGroup, 2);
+assert.match(firstPage, /Showing 1–48 of 49/);
+assert.match(firstPage, /Glove 0/);
+assert.doesNotMatch(firstPage, /Glove 48/);
+assert.match(secondPage, /Showing 49–49 of 49/);
+assert.match(secondPage, /Glove 48/);
+assert.equal((firstPage.match(/<article>/g) || []).length + (secondPage.match(/<article>/g) || []).length, 49);
+
+context.location.search = '';
+const unpaged = context.shopResultsMarkup(many, '', '', null, 1);
+assert.equal((unpaged.match(/<article>/g) || []).length, 49);
+assert.doesNotMatch(unpaged, /shop-pager/);
 
 for (const file of ['index.html', '404.html']) {
   const html = fs.readFileSync(file, 'utf8');
   const menu = html.match(/id="nav-shop"[\s\S]*?<\/div>/);
   assert.ok(menu, file);
-  assert.match(menu[0], /href="\/shop"(?: data-link)?>All Products<\/a><a href="\/shop\?category=AED%20Devices"(?: data-link)?>AEDs<\/a><a href="\/shop\?group=aed-accessories"(?: data-link)?>AED Accessories<\/a><a href="\/shop\?category=First%20Aid%20Kits%20%26%20Refills"(?: data-link)?>First Aid Kits<\/a>/);
+  assert.match(menu[0], /href="\/shop"(?: data-link)?>All Products<\/a><a href="\/shop\?category=AED%20Devices"(?: data-link)?>AEDs<\/a><a href="\/shop\?group=aed-accessories"(?: data-link)?>AED Accessories<\/a><a href="\/shop\?category=First%20Aid%20Kits%20%26%20Refills"(?: data-link)?>First Aid Kits<\/a><a href="\/shop\?group=prestan"(?: data-link)?>Prestan Training<\/a><a href="\/shop\?group=supplies"(?: data-link)?>Other Supplies<\/a>/);
   assert.doesNotMatch(menu[0], /aed-sales-programs|AED Programs/);
 }
 assert.match(fs.readFileSync('app.js', 'utf8'), /'\/aed-sales-programs':\(\)=>servicePage\('aed-sales-programs'\)/);
