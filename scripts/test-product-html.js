@@ -66,7 +66,13 @@ function mainOf(html) {
     assert.match(html, new RegExp('data-prerender="' + ('/products/' + slug).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"'));
     assert.doesNotMatch(html, /href="\/products\/sos-/);
     assert.doesNotMatch(html, /rel="canonical" href="https:\/\/www\.soteriaservices\.net\/products\/sos-/);
-    assert.ok(locs.has(canonical), canonical);
+    if (CatalogueSections.isInternalNonProduct(product)) {
+      assert.equal(locs.has(canonical), false, canonical);
+      assert.match(html, /name="robots" content="noindex"/, slug);
+    } else {
+      assert.ok(locs.has(canonical), canonical);
+      assert.doesNotMatch(html, /name="robots" content="noindex"/, slug);
+    }
     const schema = JSON.parse(html.match(/<script type="application\/ld\+json" id="schema-json">([\s\S]*?)<\/script>/)[1]);
     const graph = JSON.stringify(schema);
     assert.match(graph, new RegExp(canonical.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
@@ -116,6 +122,10 @@ function mainOf(html) {
     outOfStock: outOfStock.length,
     withSpecs: withSpecs.length
   }));
+  for (const id of ['sos-web-deposit', 'sos-web-travel', 'sos-web-discount']) {
+    assert.equal(CatalogueSections.isInternalNonProduct(products.find((product) => product.id === id)), true, id);
+  }
+  assert.match(fs.readFileSync('expansion.js', 'utf8'), /CatalogueSections\.isInternalNonProduct\(product\)/);
   console.log('Product HTML checks passed.');
 })().catch((error) => {
   console.error(error);

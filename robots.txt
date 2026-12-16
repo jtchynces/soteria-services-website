@@ -2,5 +2,7 @@ User-agent: *
 Allow: /
 Disallow: /checkout
 Disallow: /cart
+Disallow: /quote-cart
+Disallow: /admin
 
 Sitemap: https://www.soteriaservices.net/sitemap.xml

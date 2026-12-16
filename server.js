@@ -14,6 +14,7 @@ const { captureProductPages } = require('./lib/prerender');
 const { publicProducts } = require('./scripts/generate-sitemap');
 const ProductSlugs = require('./lib/product-slugs');
 const { legacyDestination } = require('./lib/legacy-product-redirect');
+const { applyIndexingHtml, applyNoindexHeader, isNoindexPath } = require('./lib/indexing');
 
 const envPath = path.join(__dirname, '.env');
 if (fs.existsSync(envPath)) {
@@ -162,31 +163,37 @@ const server = http.createServer(async (req, res) => {
   return serveNotFound(res);
 });
 
+function htmlHeaders() {
+  return { 'Content-Type': mimeTypes['.html'] };
+}
+
 async function serveSpaShell(res, pathname) {
   const filePath = path.join(root, 'index.html');
   const shell = applyPublicAnalyticsHtml(fs.readFileSync(filePath, 'utf8'));
-  if (isPrerenderedPath(pathname)) {
-    const html = await prerenderPublicHtml(shell, pathname);
-    res.writeHead(200, { 'Content-Type': mimeTypes['.html'] });
+  if (pathname.startsWith('/products/')) {
+    const productMatch = /^\/products\/([^/]+)$/.exec(pathname);
+    const product = productMatch ? await publishedProduct(productMatch[1]) : null;
+    if (!product) return serveNotFound(res);
+    const html = applyIndexingHtml(applyPublicAnalyticsHtml(fillProductMain(applyProductHtml(shell, product), productMainInner(productPages.get(product.id)))), pathname);
+    applyNoindexHeader(res, pathname);
+    res.writeHead(200, htmlHeaders());
     res.end(html);
     return;
   }
-  const productMatch = /^\/products\/([^/]+)$/.exec(pathname);
-  if (productMatch) {
-    const product = await publishedProduct(productMatch[1]);
-    if (product) {
-      const html = applyPublicAnalyticsHtml(fillProductMain(applyProductHtml(shell, product), productMainInner(productPages.get(product.id))));
-      res.writeHead(200, { 'Content-Type': mimeTypes['.html'] });
-      res.end(html);
-      return;
-    }
+  if (isPrerenderedPath(pathname)) {
+    const html = await prerenderPublicHtml(shell, pathname);
+    res.writeHead(200, htmlHeaders());
+    res.end(html);
+    return;
   }
-  res.writeHead(200, { 'Content-Type': mimeTypes['.html'] });
-  res.end(shell);
+  applyNoindexHeader(res, pathname);
+  res.writeHead(200, htmlHeaders());
+  res.end(isNoindexPath(pathname) ? applyIndexingHtml(shell, pathname) : shell);
 }
 
 function serveNotFound(res) {
   const filePath = path.join(root, '404.html');
+  res.setHeader('X-Robots-Tag', 'noindex');
   res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
   if (!fs.existsSync(filePath)) {
     res.end('Not found');

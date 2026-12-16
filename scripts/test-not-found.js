@@ -46,7 +46,14 @@ async function textResponse(url, options) {
     { source: '/products/', destination: '/shop', permanent: true }
   ]);
   assert.equal(hasSoft404Rewrite(vercel.rewrites), false);
-  assert.equal(vercel.rewrites.some((rewrite) => rewrite.source === '/products/(.*)'), true);
+  assert.equal(vercel.rewrites.some((rewrite) => rewrite.source === '/products/(.*)'), false);
+  assert.equal(vercel.rewrites.some((rewrite) => rewrite.source === '/products/:slug(sos-.*)'), true);
+  const robotsHeader = (source) => (vercel.headers || []).find((group) => group.source === source);
+  for (const source of ['/cart', '/quote-cart', '/admin', '/admin/(.*)', '/checkout', '/checkout/(.*)', '/products/deposit', '/products/travel-expense', '/products/discount-of-5']) {
+    const group = robotsHeader(source);
+    assert.ok(group, source);
+    assert.equal(group.headers.find((header) => header.key === 'X-Robots-Tag').value, 'noindex');
+  }
   assert.equal(vercel.rewrites[0].source, '/api/(.*)');
   const headerGroup = (vercel.headers || []).find((group) => group.source === '/(.*)');
   assert.ok(headerGroup);
@@ -75,8 +82,7 @@ async function textResponse(url, options) {
   for (const page of PUBLIC_PAGES) assert.equal(isSpaPath(page), true, page);
   for (const route of APP_ROUTES) assert.equal(isSpaPath('/' + route), true, route);
   assert.equal(isSpaPath('/products/sos-zoll-aed-plus'), true);
-  // Unknown product slugs stay on the SPA shell. The catalogue is loaded in the
-  // browser, including products published after the static build.
+  // Product-shaped URLs reach the product renderer, which returns 404 when the slug is unknown.
   assert.equal(isSpaPath('/products/not-a-real-product'), true);
   assert.equal(isSpaPath('/not-a-real-page'), false);
   assert.equal(isSpaPath('/admin/not-a-page'), false);
@@ -155,9 +161,21 @@ async function textResponse(url, options) {
     }
 
     const unknownProduct = await textResponse(base + '/products/not-a-real-product');
-    assert.equal(unknownProduct.response.status, 200);
-    assert.match(unknownProduct.body, /<main id="app">/);
-    assert.doesNotMatch(unknownProduct.body, /id="not-found"/);
+    assert.equal(unknownProduct.response.status, 404);
+    assert.match(unknownProduct.body, /<h1>Page not found<\/h1>/);
+    assert.match(unknownProduct.body, /name="robots" content="noindex"/);
+    assert.equal(unknownProduct.response.headers.get('x-robots-tag'), 'noindex');
+    assert.doesNotMatch(unknownProduct.body, /<main id="app">/);
+    assert.doesNotMatch(unknownProduct.body, /rel="canonical" href="https:\/\/www\.soteriaservices\.net\/"/);
+
+    for (const hidden of ['/cart', '/quote-cart', '/admin', '/admin/settings', '/admin/orders', '/checkout/success', '/checkout/cancel']) {
+      const page = await textResponse(base + hidden);
+      assert.equal(page.response.status, 200, hidden);
+      assert.match(page.body, /name="robots" content="noindex"/, hidden);
+      assert.equal(page.response.headers.get('x-robots-tag'), 'noindex', hidden);
+      assert.match(page.body, new RegExp('rel="canonical" href="https://www\\.soteriaservices\\.net' + hidden.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"'), hidden);
+      assert.doesNotMatch(page.body, /<h1>Page not found<\/h1>/);
+    }
 
     const oldProduct = await fetch(base + '/products/sos-zoll-aed-plus?source=check', { redirect: 'manual' });
     assert.equal(oldProduct.status, 308);
@@ -176,6 +194,21 @@ async function textResponse(url, options) {
     assert.equal(oldBag.status, 308);
     assert.equal(oldBag.headers.get('location'), '/products/red-sos-bag');
     await oldBag.arrayBuffer();
+    const deposit = await textResponse(base + '/products/deposit');
+    assert.equal(deposit.response.status, 200);
+    assert.match(deposit.body, /<title>Deposit \| Soteria Services<\/title>/);
+    assert.match(deposit.body, /rel="canonical" href="https:\/\/www\.soteriaservices\.net\/products\/deposit"/);
+    assert.match(deposit.body, /name="robots" content="noindex"/);
+    assert.equal(deposit.response.headers.get('x-robots-tag'), 'noindex');
+    assert.doesNotMatch(deposit.body, /<h1>Page not found<\/h1>/);
+    const travel = await textResponse(base + '/products/travel-expense');
+    assert.equal(travel.response.status, 200);
+    assert.match(travel.body, /name="robots" content="noindex"/);
+    assert.equal(travel.response.headers.get('x-robots-tag'), 'noindex');
+    const discount = await textResponse(base + '/products/discount-of-5');
+    assert.equal(discount.response.status, 200);
+    assert.match(discount.body, /name="robots" content="noindex"/);
+
     const knownProduct = await textResponse(base + '/products/zoll-aed-plus');
     assert.equal(knownProduct.response.status, 200);
     assert.match(knownProduct.body, /<title>ZOLL AED Plus \| Soteria Services<\/title>/);

@@ -34,7 +34,7 @@ const required = [
 for (const file of required) {
   if (!fs.existsSync(file)) throw new Error('Missing required launch file: ' + file);
 }
-for (const file of ['app.js','catalogue-sections.js','expansion.js','supplier-admin.js','aed-catalog.js','quote-cart.js','installation-eligibility.js','server.js','lib/products.js','lib/sos-quote-catalog.js','lib/sos-first-aid-catalog.js','lib/pulse.js','lib/commerce.js','lib/installation.js','lib/order-notification.js','lib/customer-confirmation.js','lib/email-layout.js','lib/quote-confirmation.js','lib/order-chat.js','lib/supplier.js','lib/supplier-import.js','api/index.js','lib/auth.js','lib/content.js','lib/merchant-feed.js','first-aid-training-copy.js','lib/first-aid-training-page.js','lib/product-page-html.js','lib/product-slugs.js','lib/legacy-product-redirect.js','lib/structured-data.js','lib/business-profile.js','config/business.js','lib/red-cross-online-courses.js','lib/catalogue-categories.js','lib/aed-included.js','lib/soteria-training.js','lib/env-flag.js','lib/hst.js','lib/quote-notification.js','lib/quote-guard.js','lib/checkout-summary.js','lib/canada-post.js','address-complete.js','checkout-totals.js','analytics.js','lib/public-analytics.js','config/shipping.js','config/trust-strip.js']) {
+for (const file of ['app.js','catalogue-sections.js','expansion.js','supplier-admin.js','aed-catalog.js','quote-cart.js','installation-eligibility.js','server.js','lib/products.js','lib/sos-quote-catalog.js','lib/sos-first-aid-catalog.js','lib/pulse.js','lib/commerce.js','lib/installation.js','lib/order-notification.js','lib/customer-confirmation.js','lib/email-layout.js','lib/quote-confirmation.js','lib/order-chat.js','lib/supplier.js','lib/supplier-import.js','api/index.js','lib/auth.js','lib/content.js','lib/merchant-feed.js','first-aid-training-copy.js','lib/first-aid-training-page.js','lib/product-page-html.js','lib/indexing.js','lib/product-slugs.js','lib/legacy-product-redirect.js','lib/structured-data.js','lib/business-profile.js','config/business.js','lib/red-cross-online-courses.js','lib/catalogue-categories.js','lib/aed-included.js','lib/soteria-training.js','lib/env-flag.js','lib/hst.js','lib/quote-notification.js','lib/quote-guard.js','lib/checkout-summary.js','lib/canada-post.js','address-complete.js','checkout-totals.js','analytics.js','lib/public-analytics.js','config/shipping.js','config/trust-strip.js']) {
   new vm.Script(fs.readFileSync(file, 'utf8'), { filename: file });
 }
 const apiSource = fs.readFileSync('api/index.js', 'utf8');
@@ -87,9 +87,12 @@ if (rewrites[0]?.source !== '/api/(.*)' || rewrites[0]?.destination !== '/api?pa
 if (vercelConfig.cleanUrls === true && rewrites.some((rewrite) => String(rewrite.destination || '').endsWith('.html'))) {
   throw new Error('cleanUrls removes .html from the filesystem, so a rewrite to /index.html returns NOT_FOUND. Use /index.');
 }
-const productRewrite = rewrites.find((rewrite) => rewrite.source === '/products/(.*)');
-if (!productRewrite || !spaShell(productRewrite.destination)) {
-  throw new Error('Direct /products/<id> requests must rewrite to the cleanUrls SPA shell (/index).');
+if (rewrites.some((rewrite) => rewrite.source === '/products/(.*)' || rewrite.source === '/products/:path*')) {
+  throw new Error('Unknown /products/<slug> requests must not rewrite to the homepage. A missing product file should return 404.html.');
+}
+const legacyProduct = rewrites.find((rewrite) => rewrite.source === '/products/:slug(sos-.*)');
+if (!legacyProduct || legacyProduct.destination !== '/api?path=legacy-product&slug=:slug') {
+  throw new Error('Retired sos- product addresses must keep their redirect rewrite.');
 }
 const { APP_ROUTES, hasSoft404Rewrite } = require('../lib/site-routes');
 const { PUBLIC_PAGES } = require('./generate-sitemap');

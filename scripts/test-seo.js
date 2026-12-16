@@ -41,9 +41,8 @@ function locs(xml) {
   assert.equal(vercel.rewrites[0].source, '/api/(.*)');
   assert.equal(vercel.rewrites[0].destination, '/api?path=$1');
   assert.ok(vercel.rewrites.every((rewrite) => !String(rewrite.destination).endsWith('.html')));
-  const productRewrite = vercel.rewrites.find((rewrite) => rewrite.source === '/products/(.*)');
-  assert.ok(productRewrite);
-  assert.equal(productRewrite.destination, '/index');
+  assert.equal(vercel.rewrites.find((rewrite) => rewrite.source === '/products/(.*)'), undefined);
+  assert.equal(vercel.rewrites.find((rewrite) => rewrite.source === '/products/:slug(sos-.*)').destination, '/api?path=legacy-product&slug=:slug');
   const { APP_ROUTES, isSpaPath, hasSoft404Rewrite } = require('../lib/site-routes');
   assert.equal(hasSoft404Rewrite(vercel.rewrites), false);
   assert.equal(/^\/products\/(.*)$/.test('/products/sos-zoll-aed-plus'), true);
@@ -118,6 +117,8 @@ function locs(xml) {
   const robots = fs.readFileSync('robots.txt', 'utf8');
   assert.match(robots, /^Disallow: \/checkout$/m);
   assert.match(robots, /^Disallow: \/cart$/m);
+  assert.match(robots, /^Disallow: \/quote-cart$/m);
+  assert.match(robots, /^Disallow: \/admin$/m);
   assert.match(robots, /^Sitemap: https:\/\/www\.soteriaservices\.net\/sitemap\.xml$/m);
   assert.doesNotMatch(robots, /https:\/\/soteriaservices\.net\//);
 
@@ -192,6 +193,10 @@ function locs(xml) {
   assert.equal(urls.includes('https://www.soteriaservices.net/soteria-pulse'), false);
   assert.equal(urls.includes('https://www.soteriaservices.net/shop-equipment'), false);
   assert.equal(urls.includes('https://www.soteriaservices.net/products'), false);
+  assert.equal(urls.includes('https://www.soteriaservices.net/products/deposit'), false);
+  assert.equal(urls.includes('https://www.soteriaservices.net/products/travel-expense'), false);
+  assert.equal(urls.includes('https://www.soteriaservices.net/products/discount-of-5'), false);
+  assert.equal(urls.some((loc) => /\/admin(?:\/|$)/.test(new URL(loc).pathname)), false);
   assert.ok(urls.every((loc) => !/\/checkout(?:\/|$)/.test(new URL(loc).pathname)));
   assert.ok(urls.every((loc) => !/\/cart(?:\/|$)/.test(new URL(loc).pathname)));
   assert.equal(new Set(urls).size, urls.length);
@@ -210,6 +215,20 @@ function locs(xml) {
   assert.equal(onDiskLocs.some((loc) => /\/products\/sos-/.test(new URL(loc).pathname)), false);
   assert.doesNotMatch(onDisk, /\/checkout/);
   assert.doesNotMatch(onDisk, /\/cart</);
+  assert.doesNotMatch(onDisk, /\/products\/deposit</);
+  assert.doesNotMatch(onDisk, /\/products\/travel-expense</);
+  assert.doesNotMatch(onDisk, /\/products\/discount-of-5</);
+  const redirectPaths = new Set((vercel.redirects || []).map((rule) => String(rule.source || '').replace(/\/+$/, '') || '/'));
+  const legacy = JSON.parse(fs.readFileSync('data/legacy-product-redirects.json', 'utf8'));
+  for (const loc of onDiskLocs) {
+    const locPath = new URL(loc).pathname.replace(/\/+$/, '') || '/';
+    assert.equal(redirectPaths.has(locPath), false, loc);
+    if (locPath.startsWith('/products/')) {
+      const slug = decodeURIComponent(locPath.slice('/products/'.length));
+      assert.equal(Object.prototype.hasOwnProperty.call(legacy, slug), false, loc);
+    }
+  }
+  assert.ok(onDiskLocs.includes('https://www.soteriaservices.net/mask-fit-testing'));
   assert.doesNotMatch(onDisk, /shop-equipment/);
   assert.doesNotMatch(onDisk, /soteria-pulse/);
   assert.doesNotMatch(onDisk, /<loc>https:\/\/www\.soteriaservices\.net\/first-aid-training<\/loc>/);
@@ -246,7 +265,10 @@ function locs(xml) {
     FirstAidTrainingCopy: require('../lib/first-aid-training-page'),
     document: {
       title: '',
-      head: { appendChild(node) { elements['link[rel="canonical"]'] = node; } },
+      head: { appendChild(node) {
+        if (node.attrs && node.attrs.rel === 'canonical') elements['link[rel="canonical"]'] = node;
+        if (node.attrs && node.attrs.name === 'robots') elements['meta[name="robots"]'] = node;
+      } },
       querySelector: (selector) => elements[selector] || null,
       createElement: element,
       getElementById: () => ({ textContent: '' })
