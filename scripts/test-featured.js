@@ -79,7 +79,8 @@ const expectedParts = ['DCF-E100', 'DCF-100', 'DCF-E2310PCA', 'DCF-E2310CA', 'A1
   assert.match(shop, /id="shop-search"/);
   assert.match(shop, /id="shop-category"/);
   assert.match(shop, /AED Devices/);
-  assert.match(shop, /href="\/courses"/);
+  assert.match(shop, /<a class="btn" href="\/aed-configurator" data-link>Build an AED Package<\/a>/);
+  assert.doesNotMatch(shop, /All courses|href="\/courses"/);
   assert.doesNotMatch(shop, /Pulse/);
   const courses = context.routes['/courses']();
   assert.match(courses, /Available Training/);

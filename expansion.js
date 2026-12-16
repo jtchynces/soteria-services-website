@@ -228,6 +228,11 @@ function paintShopResults() {
   syncShopHeading(category, group);
   results.innerHTML = shopResultsMarkup(products().filter(publicShopProduct), query, category, group, shopResultPage);
 }
+function shopPackagePrompt(group) {
+  if (group && group.id === 'aeds') return '<p class="aed-package-link"><a href="/aed-configurator" data-link>Build an AED Package</a></p>';
+  if (group) return '';
+  return '<div class="actions"><a class="btn" href="/aed-configurator" data-link>Build an AED Package</a></div>';
+}
 function shopEquipment() {
   const inventory = products().filter(publicShopProduct);
   const categories = shopCategoryLabels(inventory);
@@ -237,7 +242,7 @@ function shopEquipment() {
   shopResultPage = 1;
   if (group) markShopGroupCanonical(group);
   const view = shopViewHeading(selected, group);
-  return hero(view.title, view.summary, 'Contact Us') + '<section class="section"><div class="form-grid"><div class="field"><label for="shop-search">Search products</label><input id="shop-search" type="search" placeholder="Search equipment"></div><div class="field"><label for="shop-category">Category</label><select id="shop-category"><option value="">All categories</option>' + categories.map(category => '<option value="'+esc(category)+'" '+(category===selected?'selected':'')+'>'+esc(category)+'</option>').join('') + '</select></div></div><div class="actions"><a class="btn secondary" href="/courses" data-link>All courses</a></div><div id="shop-results" style="margin-top:24px">' + shopResultsMarkup(inventory, '', selected, group) + '</div></section>';
+  return hero(view.title, view.summary, 'Contact Us') + '<section class="section"><div class="form-grid"><div class="field"><label for="shop-search">Search products</label><input id="shop-search" type="search" placeholder="Search equipment"></div><div class="field"><label for="shop-category">Category</label><select id="shop-category"><option value="">All categories</option>' + categories.map(category => '<option value="'+esc(category)+'" '+(category===selected?'selected':'')+'>'+esc(category)+'</option>').join('') + '</select></div></div>' + shopPackagePrompt(group) + '<div id="shop-results" style="margin-top:24px">' + shopResultsMarkup(inventory, '', selected, group) + '</div></section>';
 }
 
 const crcLoginNote = 'After purchase, you\'ll receive an email with instructions to log in to your course.';
