@@ -11,7 +11,9 @@
     { "source": "/shop-equipment", "destination": "/shop", "permanent": true },
     { "source": "/shop-equipment/", "destination": "/shop", "permanent": true },
     { "source": "/products", "destination": "/shop", "permanent": true },
-    { "source": "/products/", "destination": "/shop", "permanent": true }
+    { "source": "/products/", "destination": "/shop", "permanent": true },
+    { "source": "/mask-fit-testing", "destination": "/health-safety", "statusCode": 301 },
+    { "source": "/mask-fit-testing/", "destination": "/health-safety", "statusCode": 301 }
   ],
   "rewrites": [
     {

@@ -28,7 +28,6 @@ function jsonLd(html) {
     '/aed-sales-programs',
     '/emergency-management',
     '/health-safety',
-    '/mask-fit-testing',
     '/medical-coverage-request',
     '/medical-services',
     '/request-quote',
@@ -116,7 +115,8 @@ function jsonLd(html) {
       assert.ok(names.includes('southwestern Ontario'));
       assert.match(main[0], /Founded in 2017, Soteria Services is a Wallaceburg, Ontario \(Chatham-Kent\), Canada/);
       assert.match(main[0], /one-stop shop for emergency management, health and safety, and event medical and remote medical services/);
-      assert.match(main[0], /mass respirator fit testing for teams/);
+      assert.match(main[0], /first aid kits and AEDs, and business continuity plans/);
+      assert.doesNotMatch(main[0], /mass respirator fit testing for teams/);
       assert.doesNotMatch(main[0], /mass casualty/);
       assert.equal(organization.memberOf, undefined);
       assert.equal(organization.award, undefined);
@@ -147,6 +147,12 @@ function jsonLd(html) {
       assert.equal(schema.provider.memberOf, undefined);
       assert.equal(schema.provider.award, undefined);
       assert.match(html, /Courses delivered as an authorized Canadian Red Cross training partner\./);
+      assert.match(html, /Download course info sheet \(PDF\)/);
+      assert.match(html, /href="\/assets\/course-sheets\/first-aid-cpr-program\.pdf" target="_blank" rel="noopener noreferrer"/);
+      assert.match(html, /href="\/assets\/course-sheets\/basic-life-support\.pdf" target="_blank"/);
+      assert.match(html, /href="\/assets\/course-sheets\/oxygen-therapy\.pdf" target="_blank"/);
+      assert.match(html, /href="\/assets\/course-sheets\/first-responder\.pdf" target="_blank"/);
+      assert.match(html, /href="\/assets\/course-sheets\/emergency-medical-responder\.pdf" target="_blank"/);
     } else if (route === '/online-courses' || route === '/corporate-training') {
       assert.equal(schema['@type'], 'Course');
       assert.equal(schema.provider.description, 'Soteria Services is an authorized training partner and reseller of the Canadian Red Cross.');
@@ -169,7 +175,6 @@ function jsonLd(html) {
       '/aed-sales-programs': 'AED Sales Ontario',
       '/emergency-management': 'authorization',
       '/health-safety': 'WHMIS',
-      '/mask-fit-testing': 'Mask Fit Testing',
       '/medical-coverage-request': 'evacuation arrangements',
       '/medical-services': 'Request Medical Coverage',
       '/request-quote': 'id="quote-form"',
@@ -206,6 +211,7 @@ function jsonLd(html) {
     assert.match(html, /class="nav-quote" href="\/request-quote"/);
     assert.match(html, /class="footer-phone" data-company-phone href="tel:\+15483782140">548-378-2140</);
     if (route === '/online-courses') assert.match(main[0], /These online courses are offered as an authorized reseller\./);
+    assert.doesNotMatch(html, /mask fit|fit testing|respirator fit/i);
     assert.doesNotMatch(html, /Soteria Pulse/);
     assert.doesNotMatch(html, /pulse\.soteriaservices\.net/);
     const images = [...html.matchAll(/<img\b[^>]*\bsrc="(https?:\/\/[^"]+)"/g)].map((match) => match[1]);

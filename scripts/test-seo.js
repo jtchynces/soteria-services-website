@@ -36,7 +36,9 @@ function locs(xml) {
     { source: '/shop-equipment', destination: '/shop', permanent: true },
     { source: '/shop-equipment/', destination: '/shop', permanent: true },
     { source: '/products', destination: '/shop', permanent: true },
-    { source: '/products/', destination: '/shop', permanent: true }
+    { source: '/products/', destination: '/shop', permanent: true },
+    { source: '/mask-fit-testing', destination: '/health-safety', statusCode: 301 },
+    { source: '/mask-fit-testing/', destination: '/health-safety', statusCode: 301 }
   ]);
   assert.equal(vercel.rewrites[0].source, '/api/(.*)');
   assert.equal(vercel.rewrites[0].destination, '/api?path=$1');
@@ -228,10 +230,10 @@ function locs(xml) {
       assert.equal(Object.prototype.hasOwnProperty.call(legacy, slug), false, loc);
     }
   }
-  assert.ok(onDiskLocs.includes('https://www.soteriaservices.net/mask-fit-testing'));
   assert.doesNotMatch(onDisk, /shop-equipment/);
   assert.doesNotMatch(onDisk, /soteria-pulse/);
   assert.doesNotMatch(onDisk, /<loc>https:\/\/www\.soteriaservices\.net\/first-aid-training<\/loc>/);
+  assert.doesNotMatch(onDisk, /mask-fit-testing/);
   assert.doesNotMatch(onDisk, /https:\/\/soteriaservices\.net\//);
   assert.equal(onDiskLocs.length, urls.length);
   for (const id of removedIds) assert.equal(onDiskLocs.includes(SITE + '/products/' + id), false, id);

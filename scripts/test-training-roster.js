@@ -98,7 +98,8 @@ function roster(list) {
   assert.doesNotMatch(index, />Soteria Pulse</);
   assert.doesNotMatch(app, /soteria-pulse/);
   assert.doesNotMatch(app, /history\.replaceState\(null,'','\/soteria-ready'\)/);
-  assert.match(app, /filter==='Mask Fit'\?'':/);
+  assert.doesNotMatch(app, /filter==='Mask Fit'/);
+  assert.doesNotMatch(app, /serviceOptions=\[[^\]]*Mask Fit Testing/);
   assert.match(app, /contact_for_pricing/);
   const priceStart = app.indexOf('function productPriceMarkup');
   const priceFn = app.slice(priceStart, app.indexOf('function productCard'));
