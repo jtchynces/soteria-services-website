@@ -99,7 +99,7 @@ function jsonLd(html) {
       const names = business.areaServed.map((area) => area.name || area);
       const organization = schema['@graph'].find((node) => node['@type'] === 'Organization');
       const redCrossRole = 'Soteria Services is an authorized training partner and reseller of the Canadian Red Cross.';
-      const definition = 'Founded in 2017, Soteria Services is a Wallaceburg, Ontario (Chatham-Kent), Canada emergency preparedness, safety and AED company serving Southwestern Ontario with first aid and CPR/AED training, AED and first aid kit sales, and workplace safety consulting.';
+      const definition = 'Soteria Services provides emergency preparedness, workplace safety, professional training, AED solutions and medical services to businesses, industries, communities and organizations across Southwestern Ontario. Founded in 2017 in Wallaceburg, Ontario (Chatham-Kent), Canada.';
       const orgDescription = definition + ' ' + redCrossRole;
       assert.ok(organization);
       assert.equal(organization.description, orgDescription);
@@ -113,9 +113,13 @@ function jsonLd(html) {
       assert.equal(organization.telephone, '+1-548-378-2140');
       assert.equal(business.telephone, '+1-548-378-2140');
       assert.ok(names.includes('southwestern Ontario'));
-      assert.match(main[0], /Founded in 2017, Soteria Services is a Wallaceburg, Ontario \(Chatham-Kent\), Canada/);
-      assert.match(main[0], /one-stop shop for emergency management, health and safety, and event medical and remote medical services/);
-      assert.match(main[0], /first aid kits and AEDs, and business continuity plans/);
+      assert.match(main[0], /Your Partner in Safety, Preparedness and Emergency Response/);
+      assert.match(main[0], /Protect your people\. Strengthen your organization\. Be ready when it matters most\./);
+      assert.match(main[0], /Founded in 2017 in Wallaceburg, Ontario \(Chatham-Kent\), Canada/);
+      assert.match(main[0], /across Southwestern Ontario/);
+      assert.match(main[0], /id="home-cta"/);
+      assert.match(main[0], /548-378-2140/);
+      assert.doesNotMatch(main[0], /Joshua|Chynces|one-stop shop|mask fit|Soteria Pulse/i);
       assert.doesNotMatch(main[0], /mass respirator fit testing for teams/);
       assert.doesNotMatch(main[0], /mass casualty/);
       assert.equal(organization.memberOf, undefined);

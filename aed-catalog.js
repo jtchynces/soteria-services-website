@@ -2,12 +2,12 @@ const AedCatalog = (() => {
   // Bindings require an exact catalog identity as well as a reviewed manufacturer model.
   // Accessory parts were checked against the supplied June 2026 AED price list.
   const bindings = Object.freeze({
-    'sos-zoll-aed-3': { name: 'ZOLL AED 3', model: 'ZOLL AED 3' },
+    'sos-zoll-aed-3': { name: 'ZOLL AED 3, semi-automatic or automatic', model: 'ZOLL AED 3' },
     'sos-zoll-aed-plus': { name: 'ZOLL AED Plus', model: 'ZOLL AED Plus' },
-    'sos-defibtech-lifeline': { name: 'Defibtech Lifeline AED', model: 'DDU-100' },
-    'sos-lifeline-view': { name: 'Defibtech Lifeline View AED', model: 'DDU-2300' },
-    'sos-lifeline-view-adult-pads': { name: 'Defibtech Lifeline View Adult Pads', model: 'DDP-2001', kind: 'model-specific' },
-    'sos-zoll-aed-3-battery': { name: 'ZOLL AED 3 Battery Pack', model: '8000-000696', kind: 'model-specific' }
+    'sos-defibtech-lifeline': { name: 'Defibtech Lifeline AED (DCF-100)', model: 'DDU-100' },
+    'sos-lifeline-view': { name: 'Defibtech Lifeline View AED (DCF-E2310CA)', model: 'DDU-2300' },
+    'sos-lifeline-view-adult-pads': { name: 'Defibtech Lifeline View Adult Electrode (DDP-2001)', model: 'DDP-2001', kind: 'model-specific' },
+    'sos-zoll-aed-3-battery': { name: 'ZOLL AED 3 Battery Pack (8000-000696)', model: '8000-000696', kind: 'model-specific' }
   });
   const relationships = Object.freeze([
     { device: 'ZOLL AED 3', part: '8000-000696', source: 'https://www.zoll.com/en-gb/products/accessories/by-product/aed-3' },

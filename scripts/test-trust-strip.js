@@ -91,7 +91,7 @@ function indexHtml() {
   assert.throws(() => TrustStrip.injectIntoMain('<main id="app"><p>kept</p></main>', html), /empty <main id="app">/);
 
   const app = fs.readFileSync('app.js', 'utf8');
-  assert.match(app, /Book a Discovery Call'\)\+\(typeof TrustStrip!=='undefined'\?TrustStrip\.html\(\):''\)\+'<section class="section" id="soteria-definition">/);
+  assert.match(app, /TrustStrip\.html\(\):''\)\+'<section class="section" id="services">/);
   assert.match(app, /product-detail">'\+purchase\+\(typeof TrustStrip!=='undefined'\?TrustStrip\.html\(\):''\)\+'<div class="product-follow">/);
   const expansion = fs.readFileSync('expansion.js', 'utf8');
   assert.match(expansion, /medical\?'':trustStripMarkup\(\)/);
@@ -170,8 +170,11 @@ function indexHtml() {
   }
   const homeBody = main(home);
   assert.match(homeBody, /Wallaceburg, Ontario \(Chatham-Kent\), Canada/);
-  assert.ok(homeBody.indexOf('id="trust-strip"') < homeBody.indexOf('id="soteria-definition"'));
-  assert.ok(homeBody.indexOf('id="soteria-definition"') < homeBody.indexOf('id="featured"'));
+  assert.ok(homeBody.indexOf('id="trust-strip"') < homeBody.indexOf('id="services"'));
+  assert.ok(homeBody.indexOf('id="services"') < homeBody.indexOf('id="why-soteria-home"'));
+  assert.ok(homeBody.indexOf('id="why-soteria-home"') < homeBody.indexOf('id="featured"'));
+  assert.ok(homeBody.indexOf('id="featured"') < homeBody.indexOf('id="soteria-ready-teaser"'));
+  assert.ok(homeBody.indexOf('id="soteria-ready-teaser"') < homeBody.indexOf('id="home-cta"'));
   const homeStrip = homeBody.match(/<section class="trust-strip"[\s\S]*?<\/section>/);
   assert.ok(homeStrip);
   assert.doesNotMatch(homeStrip[0], /Wallaceburg/);

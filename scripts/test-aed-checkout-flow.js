@@ -20,13 +20,13 @@ const AedCatalog = require('../aed-catalog');
 const CatalogueSections = require('../catalogue-sections');
 
 const expected = [
-  ['DCF-E100', 'sos-aed-dcf-e100', 'Defibtech Lifeline Package'],
-  ['DCF-100', 'sos-defibtech-lifeline', 'Defibtech Lifeline basic'],
-  ['DCF-E2310PCA', 'sos-aed-dcf-e2310pca', 'Defibtech View Package'],
-  ['DCF-E2310CA', 'sos-lifeline-view', 'Defibtech View basic'],
-  ['A16M', 'sos-aed-a16m', 'Mediana HeartOn A16'],
-  ['ZOLL AED PLUS', 'sos-zoll-aed-plus', 'Zoll AED Plus'],
-  ['ZOLL AED 3', 'sos-zoll-aed-3', 'Zoll 3 Semi-auto or auto']
+  ['DCF-E100', 'sos-aed-dcf-e100', 'Defibtech Lifeline AED Package (DCF-E100)'],
+  ['DCF-100', 'sos-defibtech-lifeline', 'Defibtech Lifeline AED (DCF-100)'],
+  ['DCF-E2310PCA', 'sos-aed-dcf-e2310pca', 'Defibtech Lifeline View AED Package, bilingual (DCF-E2310PCA)'],
+  ['DCF-E2310CA', 'sos-lifeline-view', 'Defibtech Lifeline View AED (DCF-E2310CA)'],
+  ['A16M', 'sos-aed-a16m', 'Mediana HeartOn A16 AED (A16M)'],
+  ['ZOLL AED PLUS', 'sos-zoll-aed-plus', 'ZOLL AED Plus'],
+  ['ZOLL AED 3', 'sos-zoll-aed-3', 'ZOLL AED 3, semi-automatic or automatic']
 ];
 
 const source = fs.readFileSync('app.js', 'utf8').split(/\r?\n/);
