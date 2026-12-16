@@ -17,7 +17,7 @@ delete process.env.STRIPE_SECRET_KEY;
 const merged = mergePreview(quote.concat(aid).map(product => ({ ...product, image: product.image_url })));
 assert.ok(merged.length > quote.length);
 assert.ok(merged.every(product => product.mode === 'request_quote'));
-assert.equal(merged.find(product => product.id === 'sos-zoll-aed-3').name, 'ZOLL AED 3');
+assert.equal(merged.find(product => product.id === 'sos-zoll-aed-3').name, 'ZOLL AED 3, semi-automatic or automatic');
 assert.ok(merged.find(product => product.id === 'sos-zoll-aed-3').amount > 0);
 assert.ok(!JSON.stringify(merged).includes('cost_cents'));
 console.log('Priced catalogue checks passed.');

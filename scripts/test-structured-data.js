@@ -68,7 +68,7 @@ function jsonOf(html) {
   const forcedPhone = structured.homepageGraph({ telephone: '555-0100', googleBusinessProfileUrl: 'https://pulse.soteriaservices.net/', sameAs: ['https://pulse.soteriaservices.net/about'], streetAddress: '' });
   structured.assertHomepage(forcedPhone);
   const redCrossRole = 'Soteria Services is an authorized training partner and reseller of the Canadian Red Cross.';
-  const definition = 'Founded in 2017, Soteria Services is a Wallaceburg, Ontario (Chatham-Kent), Canada emergency preparedness, safety and AED company serving Southwestern Ontario with first aid and CPR/AED training, AED and first aid kit sales, and workplace safety consulting.';
+  const definition = 'Soteria Services provides emergency preparedness, workplace safety, professional training, AED solutions and medical services to businesses, industries, communities and organizations across Southwestern Ontario. Founded in 2017 in Wallaceburg, Ontario (Chatham-Kent), Canada.';
   const homeOrg = forcedPhone['@graph'].find((node) => node['@type'] === 'Organization');
   const homeBiz = forcedPhone['@graph'].find((node) => node['@type'] === 'MedicalBusiness');
   assert.equal(homeOrg.description, definition + ' ' + redCrossRole);

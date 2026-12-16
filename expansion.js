@@ -275,21 +275,42 @@ function readyPrefill() {
     return JSON.parse(sessionStorage.getItem('soteria-ready-prefill') || 'null');
   } catch (error) { return null; }
 }
+function readyMark(on) {
+  return on
+    ? '<td class="ready-yes"><span aria-hidden="true">✓</span><span class="visually-hidden">Included</span></td>'
+    : '<td><span class="visually-hidden">Not included</span></td>';
+}
+function readyComparisonTable() {
+  const rows = [
+    ['Pad and battery expiry tracking with reorder reminder emails', [1, 1, 1, 1]],
+    ['Yearly AED and first aid kit inspection', [0, 1, 1, 1]],
+    ['Inspection report and certificate', [0, 1, 1, 1]],
+    ['Monthly inspections and reports', [0, 0, 1, 1]],
+    ['Priority service', [0, 0, 1, 1]],
+    ['Inventory tracking', [0, 0, 1, 1]],
+    ['Yearly preparedness review', [0, 0, 1, 1]],
+    ['Additional equipment and preparedness categories (fire extinguishers, eyewash, naloxone and more)', [0, 0, 0, 1]]
+  ];
+  const head = '<thead><tr><th scope="col">Feature</th><th scope="col">Bronze</th><th scope="col">Silver</th><th scope="col">Gold</th><th scope="col">Complete</th></tr></thead>';
+  const body = rows.map((row) => '<tr><th scope="row">' + esc(row[0]) + '</th>' + row[1].map(readyMark).join('') + '</tr>').join('');
+  const price = '<tr><th scope="row">Price</th><td>Free with AED purchase</td><td>Request a quote</td><td>Request a quote</td><td>Request a quote</td></tr>';
+  return '<div class="table-wrap ready-compare"><table><caption>Soteria Ready package comparison</caption>' + head + '<tbody>' + body + price + '</tbody></table></div>';
+}
 function soteriaReady() {
   const prefill = readyPrefill();
   const fromAed = !!(prefill && prefill.fromAedOrder);
   const tiers = fromAed ? [
     ['Silver', 'Annual AED and first aid kit inspections, a report and certificate.'],
-    ['Gold', 'Monthly visits and reports, priority service, inventory tracking and an annual preparedness review.'],
+    ['Gold', 'Monthly inspections and reports, priority service, inventory tracking and an annual preparedness review.'],
     ['Complete', 'Gold services plus additional equipment and preparedness categories for review.']
   ] : [
     ['Bronze', 'Included with every AED purchase. Purchase your AED from us, and we keep track of your pad and battery expiry dates and send you a reorder reminder email. Replacement pads and batteries are not included.'],
     ['Silver', 'Annual AED and first aid kit inspections, a report and certificate.'],
-    ['Gold', 'Monthly visits and reports, priority service, inventory tracking and an annual preparedness review.'],
+    ['Gold', 'Monthly inspections and reports, priority service, inventory tracking and an annual preparedness review.'],
     ['Complete', 'Gold services plus additional equipment and preparedness categories for review.']
   ];
   const equipment = ['Fire extinguishers','Bleeding control kits','Eyewash stations','Oxygen kits','Naloxone kits','Emergency lighting','Exit maps','Emergency contacts','Emergency preparedness review'];
-  return hero('Soteria Ready','Preparedness services tailored to your locations and equipment.','Contact Us')+'<section class="section"><div class="grid two">'+tiers.map(tier=>'<article><h2>'+esc(tier[0])+'</h2><p>'+esc(tier[1])+'</p><p><a href="#ready-inquiry">Request a quote</a></p></article>').join('')+'</div><p>Scope, pricing and service arrangements are confirmed in writing. Services do not guarantee legal compliance.</p><p>Includes Soteria Ready Bronze: Purchase your AED from us, and we keep track of your pad and battery expiry dates and send you a reorder reminder email. Replacement pads and batteries are not included.</p><form id="ready-inquiry" class="card"><h2>Request a Soteria Ready Quote</h2>'+quoteGuardMarkup('ready-website')+'<input type="hidden" name="aedModel" value="'+esc(fromAed?prefill.aedModels||'':'')+'"><input type="hidden" name="orderReference" value="'+esc(fromAed?prefill.reference||'':'')+'"><div class="form-grid"><div class="field"><label for="ready-tier">Package</label><select id="ready-tier" name="tier">'+tiers.map(tier=>'<option>'+esc(tier[0])+'</option>').join('')+'</select></div>'+[['aeds','Number of AEDs'],['kits','Number of first aid kits'],['buildings','Number of buildings'],['locations','Number of locations']].map(([name,label])=>'<div class="field"><label for="ready-'+name+'">'+label+'</label><input id="ready-'+name+'" name="'+name+'" type="number" min="0" max="10000" value="0"></div>').join('')+'<div class="field"><label for="ready-location">Service location</label><input id="ready-location" name="location" required maxlength="200"></div><div class="field"><label for="ready-name">Name</label><input id="ready-name" name="name" required maxlength="150"></div><div class="field"><label for="ready-organization">Organization</label><input id="ready-organization" name="organization" maxlength="150"></div><div class="field"><label for="ready-email">Email</label><input id="ready-email" name="email" type="email" required maxlength="254"></div><div class="field"><label for="ready-phone">Phone</label><input id="ready-phone" name="phone" type="tel" maxlength="50"></div><div class="field full"><label for="ready-needs">Additional needs</label><textarea id="ready-needs" name="needs" maxlength="2000"></textarea></div></div><fieldset><legend>Additional equipment and preparedness</legend>'+equipment.map((item,index)=>'<label><input type="checkbox" name="equipment" value="'+esc(item)+'"> '+esc(item)+'</label>').join(' ')+'</fieldset><button class="btn" type="submit">Request Quote</button><div id="ready-message" role="status"></div></form></section>';
+  return hero('Soteria Ready','Preparedness services tailored to your locations and equipment.','Contact Us')+'<section class="section"><div class="grid two">'+tiers.map(tier=>'<article><h2>'+esc(tier[0])+'</h2><p>'+esc(tier[1])+'</p><p><a href="#ready-inquiry">Request a quote</a></p></article>').join('')+'</div>'+readyComparisonTable()+'<p>Scope, pricing and service arrangements are confirmed in writing. Services do not guarantee legal compliance.</p><p>Includes Soteria Ready Bronze: Purchase your AED from us, and we keep track of your pad and battery expiry dates and send you a reorder reminder email. Replacement pads and batteries are not included.</p><form id="ready-inquiry" class="card"><h2>Request a Soteria Ready Quote</h2>'+quoteGuardMarkup('ready-website')+'<input type="hidden" name="aedModel" value="'+esc(fromAed?prefill.aedModels||'':'')+'"><input type="hidden" name="orderReference" value="'+esc(fromAed?prefill.reference||'':'')+'"><div class="form-grid"><div class="field"><label for="ready-tier">Package</label><select id="ready-tier" name="tier">'+tiers.map(tier=>'<option>'+esc(tier[0])+'</option>').join('')+'</select></div>'+[['aeds','Number of AEDs'],['kits','Number of first aid kits'],['buildings','Number of buildings'],['locations','Number of locations']].map(([name,label])=>'<div class="field"><label for="ready-'+name+'">'+label+'</label><input id="ready-'+name+'" name="'+name+'" type="number" min="0" max="10000" value="0"></div>').join('')+'<div class="field"><label for="ready-location">Service location</label><input id="ready-location" name="location" required maxlength="200"></div><div class="field"><label for="ready-name">Name</label><input id="ready-name" name="name" required maxlength="150"></div><div class="field"><label for="ready-organization">Organization</label><input id="ready-organization" name="organization" maxlength="150"></div><div class="field"><label for="ready-email">Email</label><input id="ready-email" name="email" type="email" required maxlength="254"></div><div class="field"><label for="ready-phone">Phone</label><input id="ready-phone" name="phone" type="tel" maxlength="50"></div><div class="field full"><label for="ready-needs">Additional needs</label><textarea id="ready-needs" name="needs" maxlength="2000"></textarea></div></div><fieldset><legend>Additional equipment and preparedness</legend>'+equipment.map((item,index)=>'<label><input type="checkbox" name="equipment" value="'+esc(item)+'"> '+esc(item)+'</label>').join(' ')+'</fieldset><button class="btn" type="submit">Request Quote</button><div id="ready-message" role="status"></div></form></section>';
 }
 
 const expansionRoutes = {

@@ -19,7 +19,8 @@ assert.equal(accessory.image_source, 'sibling-skin');
 assert.match(accessory.image, /cdn\.shopify\.com/);
 assert.equal(cr2.image_source, 'sibling-model');
 assert.match(cr2.image, /LIFEPAKCR2|cdn\.shopify\.com/);
-assert.equal(onsite.image_source, 'sibling-name');
+assert.equal(onsite.image_source, 'sibling-model');
+assert.match(onsite.image, /^https?:\/\//);
 assert.equal(g5.image_source, 'local-photo');
 assert.equal(g5.image_placeholder, '');
 assert.equal(g5.image, '/assets/products/cardiac-science-powerheart-g5.jpg');
@@ -69,9 +70,9 @@ for (const product of filled) {
   if (product.image_source === 'placeholder') placeholders[product.category] = (placeholders[product.category] || 0) + 1;
   else if (product.image_source && product.image_source !== 'catalogue') sources[product.image_source] = (sources[product.image_source] || 0) + 1;
 }
-assert.equal(sources['sibling-name'], 3);
+assert.equal(sources['sibling-name'], 2);
 assert.equal(sources['sibling-skin'], 1);
-assert.equal(sources['sibling-model'], 1);
+assert.equal(sources['sibling-model'], 2);
 assert.ok(filled.every((product) => product.image));
 const localPhotos = filled.filter((product) => product.image.startsWith('/assets/products/'));
 assert.deepEqual(localPhotos.map((product) => product.part_number).sort(), [

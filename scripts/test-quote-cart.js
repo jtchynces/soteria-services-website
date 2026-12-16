@@ -59,7 +59,7 @@ const aed='sos-zoll-aed-3', battery='sos-zoll-aed-3-battery', pads='sos-lifeline
   assert.equal(submitButton.disabled, true);
   pendingRelease(); await first;
   assert.equal(saved.length, 1);
-  assert.match(saved[0].notes, /ZOLL AED 3 \[sos-zoll-aed-3\] x 1/);
+  assert.match(saved[0].notes, /ZOLL AED 3, semi-automatic or automatic \[sos-zoll-aed-3\] x 1/);
   assert.match(saved[0].notes, /8000-000696.*x 2/);
   assert.match(saved[0].notes, /Ontario Sec\. 9.*x 3/);
   assert.match(saved[0].notes, /Training inquiry/);
