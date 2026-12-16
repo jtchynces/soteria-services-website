@@ -25,8 +25,11 @@ const {
   availabilityOf,
   manufacturerPart,
   buildMerchantFeed,
+  shippingOffer,
   writeMerchantFeed
 } = require('../lib/merchant-feed');
+const shippingConfig = require('../config/shipping');
+const { quoteShipping } = require('../lib/shipping');
 const { publicProducts, buildSitemapXml } = require('./generate-sitemap');
 
 const SUPPLIER = /sostor\.com|SOS Emergency Response Technologies|SOS Technologies|\bSOSTOR\b|\bsostor\b|supplied through/i;
@@ -73,21 +76,59 @@ function assertWellFormed(xml) {
   assert.deepEqual(stack, []);
 }
 
+function fieldMap(block) {
+  const fields = {};
+  const extras = [];
+  for (const match of block.matchAll(/<(g:[a-z_]+|[a-z_]+)>([\s\S]*?)<\/\1>/g)) {
+    const name = match[1].replace(/^g:/, '');
+    const value = unescapeXml(match[2]);
+    if (name === 'additional_image_link') extras.push(value);
+    else if (name === 'shipping') fields.shipping_xml = value;
+    else if (fields[name] === undefined) fields[name] = value;
+    else assert.equal(fields[name], value, name);
+  }
+  fields.additional_image_link = extras;
+  return fields;
+}
+
+function shippingFrom(block) {
+  const blocks = [...block.matchAll(/<g:shipping>([\s\S]*?)<\/g:shipping>/g)];
+  assert.equal(blocks.length, 1);
+  const inner = blocks[0][1];
+  const read = (name) => {
+    const match = inner.match(new RegExp('<g:' + name + '>([\\s\\S]*?)</g:' + name + '>'));
+    assert.ok(match, 'g:' + name);
+    return unescapeXml(match[1].trim());
+  };
+  return { country: read('country'), service: read('service'), price: read('price') };
+}
+
 function feedItems(xml) {
   const blocks = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((match) => match[1]);
   return blocks.map((block) => {
-    const fields = {};
-    const extras = [];
-    for (const match of block.matchAll(/<(g:[a-z_]+|[a-z_]+)>([\s\S]*?)<\/\1>/g)) {
-      const name = match[1].replace(/^g:/, '');
-      const value = unescapeXml(match[2]);
-      if (name === 'additional_image_link') extras.push(value);
-      else if (fields[name] === undefined) fields[name] = value;
-      else assert.equal(fields[name], value, name);
-    }
-    fields.additional_image_link = extras;
+    const fields = fieldMap(block);
+    fields.shipping = shippingFrom(block);
     return fields;
   });
+}
+
+function expectedShipping(product) {
+  const line = {
+    catalogue: product.catalogue || 'aed',
+    shippable: product.shippable !== false,
+    amount: Number(product.amount) || 0,
+    quantity: 1,
+    shipping: product.shipping || {}
+  };
+  const quoted = quoteShipping([line], { country: shippingConfig.country });
+  assert.equal(quoted.status, 'priced');
+  const price = (quoted.amountCents / 100).toFixed(2) + ' ' + String(shippingConfig.currency || 'cad').toUpperCase();
+  const offer = shippingOffer(product);
+  assert.equal(offer.country, String(shippingConfig.country).toUpperCase());
+  assert.equal(offer.service, 'Standard');
+  assert.equal(offer.price, price);
+  assert.equal(offer.amountCents, quoted.amountCents);
+  return offer;
 }
 
 function pageSource() {
@@ -244,7 +285,6 @@ function unit(overrides) {
   const live = buildMerchantFeed(products);
   assertWellFormed(live.xml);
   assert.match(live.xml, /<rss version="2\.0" xmlns:g="http:\/\/base\.google\.com\/ns\/1\.0">/);
-  assert.doesNotMatch(live.xml, /<g:shipping[\s>]/);
   assert.doesNotMatch(live.xml, SUPPLIER);
   assert.doesNotMatch(unescapeXml(live.xml), SUPPLIER);
 
@@ -265,6 +305,17 @@ function unit(overrides) {
     assert.equal(item.price, (product.amount / 100).toFixed(2) + ' CAD');
     const withTax = ((product.amount + Math.round(product.amount * 13 / 100)) / 100).toFixed(2);
     assert.notEqual(item.price, withTax + ' CAD');
+    const shipping = expectedShipping(product);
+    assert.deepEqual(item.shipping, { country: String(shippingConfig.country).toUpperCase(), service: 'Standard', price: shipping.price });
+    assert.equal(item.shipping.country, String(shippingConfig.country).toUpperCase());
+    assert.equal(shipping.amountCents, shippingConfig.fulfilment.ship.shippingCents);
+    assert.equal(item.shipping.price, (shippingConfig.fulfilment.ship.shippingCents / 100).toFixed(2) + ' CAD');
+    const taxedShipping = ((shipping.amountCents + Math.round(shipping.amountCents * 13 / 100)) / 100).toFixed(2);
+    assert.notEqual(item.shipping.price, taxedShipping + ' CAD');
+    const kg = Number(product.shipping && product.shipping.weight_kg);
+    const lb = Number(product.shipping && product.shipping.weight_lbs);
+    if (kg > 0 || lb > 0) assert.match(item.shipping_weight, /^(?:\d+(?:\.\d+)?) (?:kg|lb)$/);
+    else assert.equal(item.shipping_weight, undefined);
     assert.equal(item.title, cleanText(product.name));
     assert.equal(item.description.length > 0, true);
     assert.doesNotMatch(item.title + ' ' + item.description, /<[^>]+>/);
@@ -298,10 +349,12 @@ function unit(overrides) {
   assert.equal(g5.mpn, undefined);
   assert.equal(g5.identifier_exists, 'no');
   assert.equal(g5.brand, 'Cardiac Science');
-  assert.equal(g5.image_link, 'https://www.soteriaservices.net/assets/placeholders/aed.svg');
+  assert.equal(g5.image_link, 'https://www.soteriaservices.net/assets/products/cardiac-science-powerheart-g5.jpg');
   assert.equal(g5.price, '2280.00 CAD');
+  assert.equal(g5.shipping.price, '19.99 CAD');
+  assert.equal(g5.shipping_weight, undefined);
   assert.ok(live.warnings.some((warning) => /cardiac-science-g5/.test(warning) && /part number/.test(warning)));
-  assert.ok(live.warnings.some((warning) => /cardiac-science-g5/.test(warning) && /placeholder/.test(warning)));
+  assert.equal(live.warnings.some((warning) => /cardiac-science-g5/.test(warning) && /placeholder/.test(warning)), false);
 
   const zoll = bySlug.get('zoll-aed-plus');
   const zollProduct = byId.get('sos-zoll-aed-plus');
@@ -345,6 +398,57 @@ function unit(overrides) {
   const buildSource = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'build-static.js'), 'utf8');
   assert.match(buildSource, /writeMerchantFeed/);
   assert.match(buildSource, /merchant['",\s/\\]+aeds\.xml/);
+
+  const small = unit({
+    id: 'fixture-small-aed',
+    name: 'Small AED',
+    part_number: 'SMALL-1',
+    amount: 1500,
+    catalogue: 'aed',
+    shippable: true,
+    shipping: {}
+  });
+  const smallFeed = buildMerchantFeed([small]);
+  const smallItem = feedItems(smallFeed.xml)[0];
+  assert.equal(smallItem.shipping.price, '5.99 CAD');
+  assert.equal(smallItem.shipping.price, expectedShipping(small).price);
+  assert.equal(smallItem.shipping_weight, undefined);
+  assert.doesNotMatch(smallFeed.xml, /<g:shipping_weight>/);
+
+  const weighed = unit({
+    id: 'fixture-weighed-aed',
+    name: 'Weighed AED',
+    part_number: 'WEIGH-1',
+    amount: 10000,
+    catalogue: 'aed',
+    shippable: true,
+    shipping: { weight_kg: 2.6, weight_lbs: 5.7 }
+  });
+  const weighedFeed = buildMerchantFeed([weighed]);
+  const weighedItem = feedItems(weighedFeed.xml)[0];
+  assert.equal(weighedItem.shipping.price, '19.99 CAD');
+  assert.equal(weighedItem.shipping_weight, '2.6 kg');
+  assert.match(weighedFeed.xml, /<g:shipping_weight>2\.6 kg<\/g:shipping_weight>/);
+  const poundsOnly = unit({
+    id: 'fixture-pounds-aed',
+    name: 'Pounds AED',
+    part_number: 'LB-1',
+    amount: 10000,
+    catalogue: 'aed',
+    shippable: true,
+    shipping: { weight_lbs: 5 }
+  });
+  assert.equal(feedItems(buildMerchantFeed([poundsOnly]).xml)[0].shipping_weight, '5 lb');
+  const zeroWeight = unit({
+    id: 'fixture-zero-weight',
+    name: 'Zero Weight AED',
+    part_number: 'ZERO-1',
+    amount: 10000,
+    catalogue: 'aed',
+    shippable: true,
+    shipping: { weight_kg: 0, weight_lbs: 0 }
+  });
+  assert.equal(feedItems(buildMerchantFeed([zeroWeight]).xml)[0].shipping_weight, undefined);
 
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'aed-feed-'));
   const written = writeMerchantFeed(path.join(directory, 'merchant', 'aeds.xml'), products);
