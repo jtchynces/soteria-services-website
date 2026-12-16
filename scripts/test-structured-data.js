@@ -78,12 +78,15 @@ function jsonOf(html) {
   assert.equal(homeOrg.founder.name, 'Joshua Chynces');
   assert.equal(homeOrg.founder.jobTitle, 'Founder and Emergency Preparedness Consultant');
   assert.equal(homeBiz.founder['@type'], 'Person');
+  assert.equal(homeOrg.telephone, '+1-548-378-2140');
+  assert.equal(homeBiz.telephone, '+1-548-378-2140');
   assert.ok(homeBiz.areaServed.some((area) => area.name === 'southwestern Ontario'));
   assert.equal(homeOrg.memberOf, undefined);
   assert.equal(homeOrg.award, undefined);
   assert.equal(homeBiz.memberOf, undefined);
   assert.equal(homeBiz.award, undefined);
-  assert.equal(JSON.stringify(forcedPhone).includes('telephone'), false);
+  assert.equal(JSON.stringify(forcedPhone).includes('555-0100'), false);
+  assert.equal(JSON.stringify(forcedPhone).includes('+1-548-378-2140'), true);
   assert.equal(JSON.stringify(forcedPhone).includes('pulse.soteriaservices.net'), false);
   assert.equal(forcedPhone['@graph'].find((node) => node['@type'] === 'MedicalBusiness').sameAs, undefined);
 
