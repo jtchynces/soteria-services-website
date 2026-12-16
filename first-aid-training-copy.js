@@ -8,7 +8,12 @@ var FirstAidTrainingCopy = {
   CARD_HEADING: 'In-person First Aid and CPR training',
   cardHtml: function (esc) {
     var encode = esc || function (value) { return String(value == null ? '' : value); };
-    return '<section class="section" id="in-person-corporate-training"><div class="card"><h2>' + encode(FirstAidTrainingCopy.CARD_HEADING) + '</h2><p>' + encode(FirstAidTrainingCopy.OFFERING) + '</p><p>' + encode(FirstAidTrainingCopy.AREA) + '</p><p>' + encode('Courses delivered as an authorized Canadian Red Cross training partner.') + '</p></div></section>';
+    return '<section class="section" id="in-person-corporate-training"><div class="card"><h2>' + encode(FirstAidTrainingCopy.CARD_HEADING) + '</h2><p>' + encode(FirstAidTrainingCopy.OFFERING) + '</p><p>' + encode(FirstAidTrainingCopy.AREA) + '</p><p>' + encode('Courses delivered as an authorized Canadian Red Cross training partner.') + '</p>' + FirstAidTrainingCopy.programSheet(encode) + '</div></section>';
+  },
+  programSheet: function (esc) {
+    var encode = esc || function (value) { return String(value == null ? '' : value); };
+    if (typeof CourseSheets !== 'undefined' && CourseSheets.programLinkHtml) return CourseSheets.programLinkHtml(encode);
+    return '<p class="course-sheet"><a href="/assets/course-sheets/first-aid-cpr-program.pdf" target="_blank" rel="noopener noreferrer">Download course info sheet (PDF)</a></p>';
   }
 };
 
