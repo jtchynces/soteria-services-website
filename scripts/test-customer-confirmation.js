@@ -78,14 +78,14 @@ function sampleSession(extra) {
           }
         },
         {
-          description: 'WHMIS 2015',
+          description: 'WHMIS 2022',
           quantity: 1,
           price: {
             unit_amount: 2495,
             product: {
-              name: 'WHMIS 2015 Online Course',
+              name: 'WHMIS 2022 Online Course',
               description: 'Online course seat.',
-              metadata: { product_id: 'crc-online-whmis-2015', part_number: 'WHMIS-2015', online_course: 'true' }
+              metadata: { product_id: 'crc-online-whmis-2015', part_number: 'WHMIS-2022', online_course: 'true' }
             }
           }
         }
@@ -140,7 +140,8 @@ function captureFetch(sent) {
   assert.match(message.text, /Qty 2/);
   assert.match(message.text, /Unit \$42\.50/);
   assert.match(message.text, /Line \$85\.00/);
-  assert.match(message.text, /WHMIS 2015 Online Course/);
+  assert.match(message.text, /WHMIS 2022 Online Course/);
+  assert.doesNotMatch(message.text, /WHMIS 2015/);
   assert.match(message.text, /Qty 1/);
   assert.match(message.text, /Unit \$24\.95/);
   assert.match(message.text, /Line \$24\.95/);
@@ -154,7 +155,7 @@ function captureFetch(sent) {
   assert.match(message.text, /Chatham, ON, N7M 5L1/);
   assert.match(message.text, /CA/);
   assert.match(message.text, new RegExp(ACCESS_NOTE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-  assert.match(message.text, /WHMIS 2015 Online Course\nPat Example, pat@valid\.ca/);
+  assert.match(message.text, /WHMIS 2022 Online Course\nPat Example, pat@valid\.ca/);
   assert.doesNotMatch(message.text, /crc-online-whmis-2015/);
   assert.doesNotMatch(message.html, /crc-online-whmis-2015/);
   assert.match(message.html, /Pat Example, pat@valid\.ca/);
@@ -260,7 +261,7 @@ function captureFetch(sent) {
   const grouped = formatCustomerConfirmation(sampleSession({
     metadata: { course_students_01: roster.slice(0, 48), course_students_02: roster.slice(48) }
   }));
-  assert.match(grouped.text, /WHMIS 2015 Online Course\nPat Example, pat@valid\.ca\nRiley Stone\nFirst Aid for Dogs & Cats\nsam@valid\.ca/);
+  assert.match(grouped.text, /WHMIS 2022 Online Course\nPat Example, pat@valid\.ca\nRiley Stone\nFirst Aid for Dogs & Cats\nsam@valid\.ca/);
   assert.doesNotMatch(grouped.text + grouped.html, /crc-online/);
   const unnamed = formatCustomerConfirmation(sampleSession({
     metadata: { course_students_01: 'not-a-course | | only@valid.ca' },

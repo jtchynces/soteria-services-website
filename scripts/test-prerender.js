@@ -250,7 +250,23 @@ function jsonLd(html) {
     }
     assert.match(html, /class="nav-quote" href="\/request-quote"/);
     assert.match(html, /class="footer-phone" data-company-phone href="tel:\+15483782140">548-378-2140</);
-    if (route === '/online-courses') assert.match(main[0], /These online courses are offered as an authorized reseller\./);
+    if (route === '/online-courses') {
+      assert.match(main[0], /These online courses are offered as an authorized reseller\./);
+      assert.match(main[0], /id="online-enrollment"/);
+      assert.match(main[0], /Community Safety/);
+      assert.match(main[0], /Workplace Safety/);
+      assert.doesNotMatch(main[0], /data-image-placeholder=/);
+    }
+    if (route === '/courses') {
+      assert.match(main[0], /Basic Life Support/);
+      assert.match(main[0], /40 hours/);
+      assert.match(main[0], /Download course info sheet \(PDF\)/);
+      assert.doesNotMatch(main[0], /A basic life support course/);
+      assert.doesNotMatch(main[0], /course-facts|What you learn|CPR A|6\.5 hours|13 hours|minimum of 7 hours|minimum of 14 hours/);
+      assert.match(main[0], /1-day in-person course/);
+      assert.match(main[0], /2-day in-person course/);
+      assert.match(main[0], /online learning followed by 1 day in class/);
+    }
     assert.doesNotMatch(html, /mask fit|fit testing|respirator fit/i);
     assert.doesNotMatch(html, /Soteria Pulse/);
     assert.doesNotMatch(html, /pulse\.soteriaservices\.net/);

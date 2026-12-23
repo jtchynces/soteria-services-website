@@ -30,7 +30,7 @@ const expected = [
   ['crc-online-opioid', 'First Aid for Opioid Poisoning', 'English & French', 3000],
   ['crc-online-pfa-self-care', 'Psychological First Aid – Self-Care', 'English & French', 2000],
   ['crc-online-pfa-caring', 'Psychological First Aid – Caring for Others', 'English & French', 2000],
-  ['crc-online-whmis-2015', 'WHMIS 2015', 'English & French', 3795],
+  ['crc-online-whmis-2015', 'WHMIS 2022', 'English & French', 3795],
   ['crc-online-bloodborne', 'Bloodborne Pathogens', 'English & French', 3495],
   ['crc-online-bear-travelling', 'Bear Aware: Travelling in Bear Country', 'English & French', 1995],
   ['crc-online-bear-working', 'Bear Aware: Working in Bear Country', 'English & French', 1995],
@@ -84,7 +84,9 @@ const db = { from: () => ({ select: () => ({ order: async () => ({ data: [{ id: 
   assert.equal(listed.length, 16);
   const whmis = listed.find((product) => product.id === 'crc-online-whmis-2015');
   assert.equal(whmis.amount, config.prices_cents['crc-online-whmis-2015']);
-  assert.equal(whmis.name, 'WHMIS 2015');
+  assert.equal(whmis.name, 'WHMIS 2022');
+  assert.equal(whmis.id, 'crc-online-whmis-2015');
+  assert.doesNotMatch(JSON.stringify(listed.map((product) => product.name)), /WHMIS 2015/);
   assert.equal(whmis.enabled, true);
   assert.equal(whmis.cost_cents, undefined);
   assert.equal(whmis.tp_cents, undefined);
@@ -117,12 +119,29 @@ const db = { from: () => ({ select: () => ({ order: async () => ({ data: [{ id: 
   assert.match(online, /Soteria Services is an authorized training partner and reseller of the Canadian Red Cross\. These online courses are offered as an authorized reseller\./);
   assert.match(online, /Online courses are non-refundable/);
   assert.match(online, /After purchase, you'll receive an email with instructions to log in to your course/);
-  assert.match(online, /data-image-placeholder=/);
+  assert.match(online, /You'll receive course access within 24 hours of payment/);
+  assert.match(online, /id="online-enrollment"/);
+  assert.match(online, /Community Safety/);
+  assert.match(online, /Mental Health/);
+  assert.match(online, /Workplace Safety/);
+  assert.match(online, /Industrial Safety/);
+  assert.match(online, /Healthcare/);
+  assert.match(online, /Remote &amp; Wilderness Safety|Remote & Wilderness Safety/);
+  assert.doesNotMatch(online, /data-image-placeholder=/);
+  assert.doesNotMatch(online, /placeholder/i);
   assert.doesNotMatch(online, /cdn\.shopify\.com/);
+  const refundCount = (online.match(/Online courses are non-refundable/g) || []).length;
+  assert.equal(refundCount, 1);
   for (const [, name, language, amount] of expected) {
     assert.match(online, new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
     assert.match(online, new RegExp(language.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
     assert.match(online, new RegExp((amount / 100).toFixed(2)));
+  }
+  for (const course of courses) {
+    assert.ok(course.description);
+    assert.doesNotMatch(course.description, /authorized reseller/i);
+    assert.ok(course.online_group);
+    assert.ok(course.audience);
   }
   const trainingPage = context.routes['/courses']();
   assert.match(trainingPage, /Courses delivered as an authorized Canadian Red Cross training partner\./);

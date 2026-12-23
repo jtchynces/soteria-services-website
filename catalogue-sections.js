@@ -170,10 +170,21 @@ var CatalogueSections = {
     if (!items.length) return '';
     return '<section class="product-specs"><h2>Specifications</h2><ul>' + items.join('') + '</ul></section>';
   },
+  courseImageMarkup(product, esc) {
+    if (CatalogueSections.isTrainingProduct(product) || CatalogueSections.isRedCrossCourse(product)) return '';
+    return CatalogueSections.productImageMarkup(product, esc);
+  },
+  courseDetailsMarkup(product, esc) {
+    var encode = esc || function (value) { return String(value || ''); };
+    if (!product || CatalogueSections.isTrainingProduct(product)) return '';
+    var audience = String(product.audience || '').replace(/\s+/g, ' ').trim();
+    if (!audience) return '';
+    return '<p><strong>Who it\'s for:</strong> ' + encode(audience) + '</p>';
+  },
   productDescriptionMarkup(product, esc, compact) {
     var encode = esc || function (value) { return String(value || ''); };
     var text = String(product && product.description || '').trim();
-    if (text.length <= CatalogueSections.DESCRIPTION_FOLD) return '<p>' + encode(text) + '</p>';
+    if (CatalogueSections.isTrainingProduct(product) || CatalogueSections.isRedCrossCourse(product) || text.length <= CatalogueSections.DESCRIPTION_FOLD) return '<p>' + encode(text) + '</p>';
     var lead = text.slice(0, 160).replace(/\s+\S*$/, '');
     return '<p>' + encode(lead) + '…</p><details class="product-contents' + (compact ? ' compact' : '') + '"><summary>What\'s inside</summary><p>' + encode(text) + '</p></details>';
   },

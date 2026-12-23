@@ -80,7 +80,12 @@ function mainOf(html) {
     assert.doesNotMatch(main, SUPPLIER);
     assert.doesNotMatch(graph, SUPPLIER);
     assert.ok(main.includes(esc(product.name)), product.id + ' name');
-    assert.match(main, /<img\b[^>]*\balt="[^"]+"[^>]*\bwidth="\d+"[^>]*\bheight="\d+"/);
+    if (CatalogueSections.isTrainingProduct(product) || CatalogueSections.isRedCrossCourse(product)) {
+      assert.doesNotMatch(main, /data-image-placeholder=/);
+      assert.doesNotMatch(main, /placeholder/i);
+    } else {
+      assert.match(main, /<img\b[^>]*\balt="[^"]+"[^>]*\bwidth="\d+"[^>]*\bheight="\d+"/);
+    }
     const description = String(product.description || '').trim();
     if (description.length >= 12) assert.ok(main.includes(esc(description.slice(0, 40))), product.id + ' description');
     if (showsPrice(product)) {
