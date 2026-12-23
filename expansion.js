@@ -389,7 +389,7 @@ const emergencyManagementPage = {
     {
       title: 'Planning and assessment',
       summary: 'We complete a HIRA (Hazard Identification and Risk Assessment) and write emergency response plans for your site.',
-      who: 'Organizations and communities that need to know their hazards and have a clear emergency response plan.',
+      who: 'Organizations and communities that need a HIRA and a clear emergency response plan.',
       deliverable: 'A HIRA for your site, plus a written emergency response plan.'
     },
     {
@@ -444,7 +444,7 @@ const medicalServicesPage = {
     {
       title: 'Remote medical coverage',
       summary: 'We provide on-site medical coverage for remote workplaces and camps, such as remote mines and remote work sites.',
-      who: 'Organizations running remote workplaces and camps, including remote mines and remote work sites.',
+      who: 'Organizations that need on-site medical coverage at remote workplaces and camps, including remote mines and remote work sites.',
       deliverable: 'On-site medical coverage for your remote workplace or camp. We confirm availability and scope after you send the request.'
     }
   ],
