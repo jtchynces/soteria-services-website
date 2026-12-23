@@ -14,6 +14,7 @@ const rootFiles = [
   'supplier-admin.js',
   'aed-sheet.js',
   'aed-catalog.js',
+  'aed-inline.js',
   'quote-cart.js',
   'installation-eligibility.js',
   'address-complete.js',

@@ -50,7 +50,7 @@ function pageContext(catalog, id) {
     hero: (name) => '<h1>' + name + '</h1>'
   };
   vm.createContext(context);
-  vm.runInContext(productDetail + '\nthis.html = productDetail();', context);
+  vm.runInContext(['aed-sheet.js', 'aed-catalog.js', 'aed-inline.js'].map((file) => fs.readFileSync(file, 'utf8')).join('\n') + '\n' + productDetail + '\nthis.html = productDetail();', context);
   return context.html;
 }
 
@@ -73,11 +73,14 @@ function pageContext(catalog, id) {
     assert.equal(fromSheet.accessories.length, 0);
     const html = pageContext(list, product.id);
     assert.match(html, /class="product-purchase"/);
-    assert.match(html, /data-quote-add="[^"]+"/);
-    assert.equal((html.match(/data-quote-add=/g) || []).length, 1, name + ' has one cart button');
+    assert.match(html, /data-aed-inline-add="[^"]+"/);
+    assert.equal((html.match(/data-aed-inline-add=/g) || []).length, 1, name + ' has one cart button');
     assert.ok(html.indexOf('product-purchase') < html.indexOf('Fulfillment'), name + ' purchase block is before fulfillment');
     assert.match(html, /included:/);
-    assert.doesNotMatch(html, /data-quote-add-package|data-addon/);
+    assert.match(html, /Soteria Ready/);
+    assert.match(html, /Bronze \(included\)/);
+    assert.match(html, /Compare Soteria Ready tiers/);
+    assert.doesNotMatch(html, /data-quote-add-package|Build an AED Package|aed-configurator/);
     return product;
   });
 
@@ -89,6 +92,7 @@ function pageContext(catalog, id) {
     localStorage: { getItem: (key) => storage.get(key) || null, setItem: (key, value) => storage.set(key, value) },
     products: () => catalog,
     AedCatalog,
+    AedInline: require('../aed-inline'),
     CatalogueSections,
     esc: (value) => String(value || ''),
     hero: () => '',

@@ -107,7 +107,7 @@ const { AVAILABILITY_NOTE } = require('../lib/priced-catalogue');
   const quoteCopy = checkoutLineDescription(quoteSample);
   assert.match(quoteCopy, /call to order/i);
   assert.doesNotMatch(quoteCopy, /Availability confirmed after order/);
-  assert.match(fs.readFileSync('lib/commerce.js', 'utf8'), /description: checkoutLineDescription\(product\)/);
+  assert.match(fs.readFileSync('lib/commerce.js', 'utf8'), /description: checkoutLineWithReady\(checkoutLineDescription\(product\), ready, product\)/);
 
   const cartContext = {
     document: { addEventListener() {}, getElementById() { return null; } },

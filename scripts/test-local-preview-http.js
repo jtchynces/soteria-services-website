@@ -52,6 +52,9 @@ async function verify(preview) {
       const product = await fetch(base + '/products/zoll-aed-plus', { redirect: 'manual' });
       assert.equal(product.status, 200);
       assert.match(await product.text(), /rel="canonical" href="https:\/\/www\.soteriaservices\.net\/products\/zoll-aed-plus"/);
+      const inlineScript = await fetch(base + '/aed-inline.js');
+      assert.equal(inlineScript.status, 200);
+      assert.match(await inlineScript.text(), /AedInline/);
       for (const oldPath of ['/event-medical-services', '/remote-medical-services']) {
         const redirect = await fetch(base + oldPath + '?source=check', { redirect: 'manual' });
         assert.equal(redirect.status, 308);

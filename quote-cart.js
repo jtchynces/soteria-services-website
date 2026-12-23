@@ -3,11 +3,27 @@ const QuoteCart = (() => {
   const services = ['Installation inquiry', 'Training inquiry'];
   let busy = false, notice = '', legacyError = '', shippingRequest = 0;
 
+  function readyApi() {
+    if (typeof AedInline !== 'undefined') return AedInline;
+    return null;
+  }
+  function normalizeReady(value) {
+    const api = readyApi();
+    const raw = value && typeof value === 'object' ? (value.upgrade || '') : value;
+    const upgrade = api ? api.normalizeUpgrade(raw) : (['Silver','Gold','Complete'].includes(String(raw || '')) ? String(raw) : '');
+    const label = api ? api.readyLabel(upgrade) : (upgrade ? 'Soteria Ready: Bronze (included) — Upgrade requested: ' + upgrade : 'Soteria Ready: Bronze (included)');
+    return { included:'Bronze', upgrade, label };
+  }
+  function cartReady(cart) {
+    if (cart && cart.soteriaReady) return normalizeReady(cart.soteriaReady);
+    const item = (cart && cart.items || []).find(entry => entry && entry.soteriaReady);
+    return item ? normalizeReady(item.soteriaReady) : null;
+  }
   function read() {
     try {
       const value = JSON.parse(localStorage.getItem(key) || '{}');
-      return { items:Array.isArray(value.items) ? value.items : [], services:Array.isArray(value.services) ? value.services : [], requestId:typeof value.requestId === 'string' ? value.requestId : '' };
-    } catch { return { items:[], services:[], requestId:'' }; }
+      return { items:Array.isArray(value.items) ? value.items : [], services:Array.isArray(value.services) ? value.services : [], requestId:typeof value.requestId === 'string' ? value.requestId : '', soteriaReady:value.soteriaReady || null };
+    } catch { return { items:[], services:[], requestId:'', soteriaReady:null }; }
   }
   function write(cart) { localStorage.setItem(key, JSON.stringify(cart)); updateCount(); }
   function migrateLegacy() {
@@ -23,6 +39,12 @@ const QuoteCart = (() => {
         const existing = cart.items.find(entry => entry.productId === id);
         if (existing && existing.quantity + quantity > 99) throw new Error('The combined cart exceeds the per-item quantity limit.');
         if (existing) existing.quantity += quantity; else cart.items.push({ productId:id, quantity });
+        if (item.soteriaReady) {
+          const ready = normalizeReady(item.soteriaReady);
+          if (existing) existing.soteriaReady = ready;
+          else cart.items[cart.items.length - 1].soteriaReady = ready;
+          cart.soteriaReady = ready;
+        }
       }
       if (cart.items.length > 30) throw new Error('The combined cart exceeds the item limit.');
       if (legacy.length) { cart.requestId = ''; localStorage.setItem(key, JSON.stringify(cart)); }
@@ -57,6 +79,11 @@ const QuoteCart = (() => {
       if (existing && existing.quantity + item.quantity > 99) throw new Error('Maximum quantity is 99 per product.');
       if (existing) existing.quantity += item.quantity;
       else cart.items.push({ productId:item.productId, quantity:item.quantity, participants:Array.isArray(item.participants) ? item.participants : [] });
+      const stored = cart.items.find(entry => entry.productId === item.productId);
+      if (item.soteriaReady && stored) {
+        stored.soteriaReady = normalizeReady(item.soteriaReady);
+        cart.soteriaReady = stored.soteriaReady;
+      }
     }
     if (cart.items.length > 30) throw new Error('A quote can contain up to 30 products.');
     cart.services = [...new Set([...cart.services, ...selectedServices.filter(service => services.includes(service))])];
@@ -141,7 +168,9 @@ const QuoteCart = (() => {
       const sku = product && AedCatalog.partNumber(product);
       const course = isRedCrossCourse(product);
       const thumb = product && typeof CatalogueSections !== 'undefined' ? CatalogueSections.productImageMarkup(product, esc).replace('product-image', 'product-image cart-thumb') : '';
-      return '<tr><td>'+thumb+esc(product?.name || 'Product no longer available')+(sku?'<br><small>Manufacturer part: '+esc(sku)+'</small>':'')+(course?'<div id="crc-seats-'+index+'">'+participantFields(index, item.quantity, item.participants)+'</div>':'')+'</td><td><label>'+(course?'Seats':'Quantity')+' <input type="number" min="1" max="99" value="'+esc(item.quantity)+'" data-quote-quantity="'+index+'"></label></td><td><button class="btn secondary" type="button" data-quote-remove="'+index+'">Remove</button></td></tr>';
+      const device = product && (product.category_id === 'aed-devices' || product.category === 'AED Devices' || product.installation_group === 'aed' || (typeof AedCatalog !== 'undefined' && AedCatalog.build([product]).aeds.length));
+      const ready = item.soteriaReady ? normalizeReady(item.soteriaReady) : (device ? (cartReady(cart) || normalizeReady('')) : null);
+      return '<tr><td>'+thumb+esc(product?.name || 'Product no longer available')+(sku?'<br><small>Manufacturer part: '+esc(sku)+'</small>':'')+(ready?'<br><small class="cart-ready-note">'+esc(ready.label)+'</small>':'')+(course?'<div id="crc-seats-'+index+'">'+participantFields(index, item.quantity, item.participants)+'</div>':'')+'</td><td><label>'+(course?'Seats':'Quantity')+' <input type="number" min="1" max="99" value="'+esc(item.quantity)+'" data-quote-quantity="'+index+'"></label></td><td><button class="btn secondary" type="button" data-quote-remove="'+index+'">Remove</button></td></tr>';
     }).join('');
     const selectedServices = cart.services.length ? '<fieldset><legend>Selected services</legend>'+cart.services.map(service=>'<label><input type="checkbox" data-quote-service value="'+esc(service)+'" checked> '+esc(service)+'</label>').join(' ')+'</fieldset>' : '';
     return hero('Cart','Review your selections and request a quote.','Contact Us')+'<section class="section"><div id="quote-cart-notice" role="status">'+(notice?'<p class="notice">'+esc(notice)+'</p>':'')+(legacyError?'<p class="notice" role="alert">'+esc(legacyError)+' Your previous cart has been preserved on this device.</p>':'')+'</div>'+(hasCourse?'<p>You\'ll receive course access within 24 hours of payment</p><p>Online courses are non-refundable.</p>':'')+(cart.items.length?'<div class="table-wrap"><table><thead><tr><th>Product</th><th>Quantity</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>'+selectedServices+heldNote+availabilityNote+(canCheckout?'<div class="card" id="cart-checkout-summary">'+checkoutSummaryMarkup(buy)+'</div><button class="btn" type="button" data-unified-checkout>Checkout</button><div id="unified-checkout-message" role="status"></div>':'<button class="btn" type="submit" form="quote-cart-form">Request a quote for this cart</button>')+installBlock+'<form id="quote-cart-form" class="card"><h2>Request a Quote</h2>'+guardFields('qc-website')+'<div class="form-grid"><div class="field"><label for="qc-name">Name</label><input id="qc-name" name="name" required maxlength="150"></div><div class="field"><label for="qc-org">Organization</label><input id="qc-org" name="organization" maxlength="150"></div><div class="field"><label for="qc-email">Email</label><input id="qc-email" name="email" type="email" required maxlength="254"></div><div class="field"><label for="qc-phone">Phone</label><input id="qc-phone" name="phone" type="tel" maxlength="50"></div><div class="field full"><label for="qc-location">Delivery location</label><input id="qc-location" name="deliveryLocation" maxlength="200"></div><div class="field full"><label for="qc-message">Additional instructions</label><textarea id="qc-message" name="message" maxlength="2000"></textarea></div></div>'+(canCheckout?'<button class="btn" type="submit">Submit Quote Request</button>':'')+'<div id="quote-cart-message" role="status"></div></form>':'<p>Your cart is empty.</p>')+'<div class="actions"><a class="btn secondary" href="/shop" data-link>Continue Shopping</a></div></section>';
@@ -228,7 +257,25 @@ const QuoteCart = (() => {
       } catch (error) { button.textContent = error.message; }
     }
     const remove = event.target.closest('[data-quote-remove]');
-    if (remove && !busy) { const cart = read(); cart.items.splice(Number(remove.dataset.quoteRemove), 1); if (!cart.items.length) cart.services = []; cart.requestId = ''; write(cart); refreshPreservingContact(); }
+    if (remove && !busy) { const cart = read(); cart.items.splice(Number(remove.dataset.quoteRemove), 1); if (!cart.items.length) { cart.services = []; cart.soteriaReady = null; } else if (!cart.items.some(item => item.soteriaReady)) cart.soteriaReady = null; cart.requestId = ''; write(cart); refreshPreservingContact(); }
+    const inlineAdd = event.target.closest('[data-aed-inline-add]');
+    if (inlineAdd) {
+      const root = inlineAdd.closest('#aed-inline-config') || document.getElementById('aed-inline-config');
+      const product = products().find(item => item.id === inlineAdd.dataset.aedInlineAdd);
+      try {
+        if (!product) throw new Error('This product is no longer available.');
+        if (stockBlocksPurchase(product)) throw new Error('This item is out of stock. Please request a quote.');
+        if (typeof AedInline === 'undefined') throw new Error('This AED cannot be configured right now.');
+        const chosen = AedInline.selection(root, product, products());
+        for (const item of chosen.items) {
+          const row = products().find(entry => entry.id === item.productId);
+          if (!row) throw new Error('A selected add-on is no longer available.');
+          if (stockBlocksPurchase(row)) throw new Error('This item is out of stock. Please request a quote.');
+        }
+        add(chosen.items);
+        inlineAdd.textContent = 'Added to Cart';
+      } catch (error) { inlineAdd.textContent = error.message; }
+    }
     const packageButton = event.target.closest('[data-quote-add-package]');
     if (packageButton) {
       try { const items = configuratorItems(); if (!items.some(item => item.type === 'aed')) throw new Error('Choose an AED first.'); addPackage(items); go('/cart'); }
@@ -255,7 +302,9 @@ const QuoteCart = (() => {
       }
       const postal = document.getElementById('install-postal'), fulfilment = selectedFulfilment();
       const service = fulfilment === 'install' ? null : document.querySelector('input[name="shipping-service"]:checked');
-      const response = await fetch('/api/create-checkout-session', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ items:buy.map(row => ({ productId:row.item.productId, quantity:row.item.quantity, participants:row.item.participants })), fulfilment: fulfilment, installationRequested: fulfilment === 'install', shippingService: service ? service.value : '', shippingAddress: { country:'CA', line1:(document.getElementById('install-line1')||{}).value||'', city:(document.getElementById('install-city')||{}).value||'', province:(document.getElementById('install-province')||{}).value||'', postal: postal ? postal.value : '' } }) });
+      const hasAed = buy.some(row => row.product && (row.product.installation_group === 'aed' || row.product.category_id === 'aed-devices' || row.product.category === 'AED Devices' || AedCatalog.build([row.product]).aeds.length));
+      const ready = cartReady(cart) || (hasAed ? normalizeReady('') : null);
+      const response = await fetch('/api/create-checkout-session', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ items:buy.map(row => ({ productId:row.item.productId, quantity:row.item.quantity, participants:row.item.participants })), fulfilment: fulfilment, installationRequested: fulfilment === 'install', shippingService: service ? service.value : '', shippingAddress: { country:'CA', line1:(document.getElementById('install-line1')||{}).value||'', city:(document.getElementById('install-city')||{}).value||'', province:(document.getElementById('install-province')||{}).value||'', postal: postal ? postal.value : '' }, soteriaReady: ready || undefined }) });
       const result = await jsonResponse(response);
       if (!response.ok) throw new Error(result.error || 'Checkout is not available.');
       if (typeof SoteriaAnalytics !== 'undefined') SoteriaAnalytics.beginCheckout(result.order);

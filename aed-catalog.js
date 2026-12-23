@@ -23,7 +23,9 @@ const AedCatalog = (() => {
     if (typeof require === 'function') {
       try { return require('./lib/aed-sheet-compatibility'); } catch (error) { return null; }
     }
-    return typeof AedSheetCompatibility !== 'undefined' ? AedSheetCompatibility : null;
+    if (typeof AedSheetCompatibility !== 'undefined') return AedSheetCompatibility;
+    if (typeof window !== 'undefined' && window.AedSheetCompatibility) return window.AedSheetCompatibility;
+    return null;
   }
   function compatible(aed, accessory, registry = bindings) {
     const device = binding(aed, registry), part = binding(accessory, registry);
