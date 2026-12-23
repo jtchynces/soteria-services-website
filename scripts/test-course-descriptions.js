@@ -58,13 +58,15 @@ assert.equal(CatalogueSections.courseImageMarkup({ category: 'First Aid Training
   const groups = new Set(online.map((product) => product.online_group));
   assert.deepEqual([...groups].sort(), ['community-safety', 'healthcare', 'industrial-safety', 'mental-health', 'remote-wilderness', 'workplace-safety']);
   assert.equal(online.find((product) => product.id === 'crc-online-whmis-2015').amount, 3795);
+  assert.equal(online.find((product) => product.id === 'crc-online-whmis-2015').name, 'WHMIS 2022');
+  assert.doesNotMatch(JSON.stringify(online.map((product) => product.name)), /WHMIS 2015/);
   assert.equal(publicCourses().find((product) => product.id === 'crc-online-medical-terminology').amount, 28000);
   assert.match(online.find((product) => product.id === 'crc-online-dogs-cats').description, /about an hour/);
   assert.match(online.find((product) => product.id === 'crc-online-opioid').description, /1-hour/);
   assert.match(online.find((product) => product.id === 'crc-online-tdg-energy').description, /5–9 hour|5-9 hour/);
   assert.doesNotMatch(JSON.stringify(training), /CPR A/);
 
-  const pages = captureProductPages(training.concat(online.slice(0, 1)));
+  const pages = captureProductPages(training.concat(online.slice(0, 1), online.filter((product) => product.id === 'crc-online-whmis-2015')));
   const blsPage = pages.get(training.find((product) => /basic life support/i.test(product.name)).id);
   assert.match(blsPage.main, /1-year certification/);
   assert.match(blsPage.main, /Download course info sheet \(PDF\)/);
@@ -73,6 +75,10 @@ assert.equal(CatalogueSections.courseImageMarkup({ category: 'First Aid Training
   assert.match(onlinePage.main, /vital signs/);
   assert.match(onlinePage.main, /Online courses are non-refundable/);
   assert.doesNotMatch(onlinePage.main, /data-image-placeholder=/);
+  const whmisPage = pages.get('crc-online-whmis-2015');
+  assert.match(whmisPage.main, /WHMIS 2022/);
+  assert.doesNotMatch(whmisPage.main, /WHMIS 2015/);
+  assert.equal(whmisPage.route, '/products/crc-online-whmis-2015');
 
   const expansion = fs.readFileSync('expansion.js', 'utf8');
   assert.match(expansion, /id="online-enrollment"/);

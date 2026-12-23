@@ -30,7 +30,7 @@ const expected = [
   ['crc-online-opioid', 'First Aid for Opioid Poisoning', 'English & French', 3000],
   ['crc-online-pfa-self-care', 'Psychological First Aid – Self-Care', 'English & French', 2000],
   ['crc-online-pfa-caring', 'Psychological First Aid – Caring for Others', 'English & French', 2000],
-  ['crc-online-whmis-2015', 'WHMIS 2015', 'English & French', 3795],
+  ['crc-online-whmis-2015', 'WHMIS 2022', 'English & French', 3795],
   ['crc-online-bloodborne', 'Bloodborne Pathogens', 'English & French', 3495],
   ['crc-online-bear-travelling', 'Bear Aware: Travelling in Bear Country', 'English & French', 1995],
   ['crc-online-bear-working', 'Bear Aware: Working in Bear Country', 'English & French', 1995],
@@ -84,7 +84,9 @@ const db = { from: () => ({ select: () => ({ order: async () => ({ data: [{ id: 
   assert.equal(listed.length, 16);
   const whmis = listed.find((product) => product.id === 'crc-online-whmis-2015');
   assert.equal(whmis.amount, config.prices_cents['crc-online-whmis-2015']);
-  assert.equal(whmis.name, 'WHMIS 2015');
+  assert.equal(whmis.name, 'WHMIS 2022');
+  assert.equal(whmis.id, 'crc-online-whmis-2015');
+  assert.doesNotMatch(JSON.stringify(listed.map((product) => product.name)), /WHMIS 2015/);
   assert.equal(whmis.enabled, true);
   assert.equal(whmis.cost_cents, undefined);
   assert.equal(whmis.tp_cents, undefined);
