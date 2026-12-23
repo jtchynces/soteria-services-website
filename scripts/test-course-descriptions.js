@@ -15,9 +15,9 @@ process.env.NODE_ENV = 'production';
 process.env.SOS_PRICED_CATALOGUE = 'true';
 
 const expected = {
-  'soteria-training-basic-first-aid': [/CPR/, /6\.5 hours/, /7 hours/, /Canadian Red Cross certification/],
-  'soteria-training-intermediate-first-aid': [/CPR/, /13 hours/, /14 hours/, /Canadian Red Cross certification/],
-  'soteria-training-blended-first-aid': [/8 hours/, /7 hours/, /7\.5 hours/, /Canadian Red Cross certification/],
+  'soteria-training-basic-first-aid': [/CPR Level C/, /1-day/, /Canadian Red Cross certification/],
+  'soteria-training-intermediate-first-aid': [/CPR Level C/, /2-day/, /Canadian Red Cross certification/],
+  'soteria-training-blended-first-aid': [/CPR Level C/, /online learning followed by 1 day in class/, /Canadian Red Cross certification/],
   'soteria-training-basic-life-support': [/4 hours/, /no prerequisites/, /1-year certification/, /2 hours/],
   'soteria-training-oxygen-and-airways': [/1–2 hours|1-2 hours/, /no prerequisites/, /3-year Oxygen Therapy certification/],
   'soteria-training-first-responder': [/40 hours/, /no prerequisites/, /3-year certification/, /20 hours/],
@@ -28,6 +28,7 @@ const roster = courses();
 assert.equal(roster.length, 7);
 for (const course of roster) {
   assert.doesNotMatch(course.description, /^A |^An /);
+  assert.doesNotMatch(course.description, /CPR A|6\.5 hours|13 hours|7 hours|14 hours|7\.5 hours|8 hours/);
   assert.equal(course.learns, undefined);
   assert.equal(course.duration, undefined);
   const sentences = course.description.split(/(?<=\.)\s+/).filter(Boolean);
@@ -58,6 +59,10 @@ assert.equal(CatalogueSections.courseImageMarkup({ category: 'First Aid Training
   assert.deepEqual([...groups].sort(), ['community-safety', 'healthcare', 'industrial-safety', 'mental-health', 'remote-wilderness', 'workplace-safety']);
   assert.equal(online.find((product) => product.id === 'crc-online-whmis-2015').amount, 3795);
   assert.equal(publicCourses().find((product) => product.id === 'crc-online-medical-terminology').amount, 28000);
+  assert.match(online.find((product) => product.id === 'crc-online-dogs-cats').description, /about an hour/);
+  assert.match(online.find((product) => product.id === 'crc-online-opioid').description, /1-hour/);
+  assert.match(online.find((product) => product.id === 'crc-online-tdg-energy').description, /5–9 hour|5-9 hour/);
+  assert.doesNotMatch(JSON.stringify(training), /CPR A/);
 
   const pages = captureProductPages(training.concat(online.slice(0, 1)));
   const blsPage = pages.get(training.find((product) => /basic life support/i.test(product.name)).id);

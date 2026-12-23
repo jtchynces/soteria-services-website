@@ -5,19 +5,19 @@
     {
       "id": "soteria-training-basic-first-aid",
       "name": "Basic First Aid (formerly Emergency First Aid)",
-      "description": "Basic First Aid, formerly Emergency First Aid, teaches essential skills for emergencies at work, in the community, or at home, including CPR, AED use, choking, circulation emergencies, and wound care. It is for workplaces, community members, and anyone who wants basic first aid certification. The in-person course is a minimum of 6.5 hours with CPR A or 7 hours with CPR C, and successful participants receive Canadian Red Cross certification.",
+      "description": "Basic First Aid, formerly Emergency First Aid, teaches essential skills for emergencies at work, in the community, or at home, including CPR Level C, AED use, choking, circulation emergencies, and wound care. It is for workplaces, community members, and anyone who wants basic first aid certification. It is a 1-day in-person course, and successful participants receive Canadian Red Cross certification.",
       "amount_cents": 9000
     },
     {
       "id": "soteria-training-intermediate-first-aid",
       "name": "Intermediate First Aid (formerly Standard First Aid)",
-      "description": "Intermediate First Aid, formerly Standard First Aid, covers a wide range of medical emergencies, including CPR, AED use, choking, wound care, fractures, and sudden illness. It is for workplaces, community members, and anyone who wants a well-rounded first aid certification. The in-person course is a minimum of 13 hours with CPR A or 14 hours with CPR C, and successful participants receive Canadian Red Cross certification.",
+      "description": "Intermediate First Aid, formerly Standard First Aid, covers a wide range of medical emergencies, including CPR Level C, AED use, choking, wound care, fractures, and sudden illness. It is for workplaces, community members, and anyone who wants a well-rounded first aid certification. It is a 2-day in-person course, and successful participants receive Canadian Red Cross certification.",
       "amount_cents": 13000
     },
     {
       "id": "soteria-training-blended-first-aid",
       "name": "Blended First Aid (for Standard/Intermediate)",
-      "description": "Blended First Aid is Intermediate First Aid, formerly Standard First Aid, with online learning first and in-class practice afterward. Learners cover CPR, AED use, and a wide range of medical emergencies. The online portion is 8 hours, followed by at least 7 hours in class with CPR A or 7.5 hours with CPR C, and successful participants receive Canadian Red Cross certification.",
+      "description": "Blended First Aid is Intermediate First Aid, formerly Standard First Aid, with online learning first and in-class practice afterward. Learners cover CPR Level C, AED use, and a wide range of medical emergencies. It is online learning followed by 1 day in class, and successful participants receive Canadian Red Cross certification.",
       "contact_for_pricing": true
     },
     {
