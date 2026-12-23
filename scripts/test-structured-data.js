@@ -127,6 +127,14 @@ function jsonOf(html) {
   const ready = jsonOf(await prerenderPublicHtml(shell, '/soteria-ready'));
   assert.equal(ready['@type'], 'Service');
   structured.assertNoForbidden(ready, '/soteria-ready');
+  for (const route of ['/emergency-management', '/medical-services', '/health-safety']) {
+    const schema = jsonOf(await prerenderPublicHtml(shell, route));
+    const offerings = structured.SERVICE_PAGE_OFFERINGS[route];
+    assert.equal(schema['@type'], undefined, route);
+    assert.deepEqual(schema['@graph'].map((node) => node.name), offerings.map((item) => item.name));
+    assert.ok(schema['@graph'].every((node) => node['@type'] === 'Service'));
+    structured.assertNoForbidden(schema, route);
+  }
 
   const products = await publicProducts();
   assert.equal(products.filter((product) => /sostor|emergency response technologies|^sos(?:\s+technologies)?$/i.test(String(product.brand || ''))).length, 0);
