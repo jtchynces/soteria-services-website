@@ -1,7 +1,7 @@
 const expansionSeo = {
   '/medical-services': ['Medical Services in Chatham-Kent and Southwestern Ontario | Soteria Services', 'Plan event medical coverage and remote medical coverage with Soteria Services in Wallaceburg, Chatham-Kent, and Southwestern Ontario.'],
   '/remote-medical-services': ['Remote & Industrial Medical Services | Soteria Services', 'Explore remote medical coverage, rotational staffing inquiries and response planning for industrial and northern sites.'],
-  '/emergency-management': ['Emergency Management in Wallaceburg and Southwestern Ontario | Soteria Services', 'Develop emergency plans, run exercises, and strengthen emergency operations with Soteria Services in Wallaceburg, Chatham-Kent, and Southwestern Ontario.'],
+  '/emergency-management': ['Emergency Management in Wallaceburg and Southwestern Ontario | Soteria Services', 'Emergency plans, exercises, EOC procedures, business continuity, and IMS and EM training from Soteria Services in Wallaceburg, Chatham-Kent, and Southwestern Ontario.'],
   '/health-safety': ['Workplace Health and Safety in Wallaceburg, Chatham-Kent | Soteria Services', 'Close workforce training gaps with WHMIS, TDG, PPE and workplace readiness support from Soteria Services in Wallaceburg and Southwestern Ontario.'],
   '/corporate-training': ['Corporate First Aid Training | Soteria Services', 'Request workplace first aid and CPR training for your organization.'],
   '/medical-coverage-request': ['Request Medical Coverage | Soteria Services', 'Request event or remote medical coverage for your organization.'],
@@ -384,84 +384,84 @@ function serviceOfferingPage(page) {
 
 const emergencyManagementPage = {
   title: 'Emergency Management',
-  hero: 'Develop practical emergency response plans, test them with exercises, and strengthen emergency operations for your organization.',
+  hero: 'We help you plan for emergencies, practise your response, and keep your organization running when it matters.',
   offers: [
     {
       title: 'Planning and assessment',
-      summary: 'We develop emergency plans, hazard and risk assessments, business continuity plans, and preparedness programs that match your sites and operations.',
-      who: 'Organizations and communities that need a written plan for emergencies, hazards, and continuity.',
-      deliverable: 'A written plan tailored to your site, with assessment findings and recommended next steps.'
+      summary: 'We write emergency plans, assess hazards and risks, and help you build a preparedness program that fits your sites.',
+      who: 'Organizations and communities that want a clear plan before an emergency happens.',
+      deliverable: 'A written plan for your site, with findings and practical next steps.'
     },
     {
       title: 'Exercises and improvement',
-      summary: 'We test and strengthen your emergency response with tabletop and functional exercises, after-action reviews, and improvement planning.',
-      who: 'Teams that need to practise their plans and capture what to improve.',
-      deliverable: 'An exercise, an after-action review, and an improvement plan your team can act on.'
+      summary: 'We run tabletop and functional exercises, then review what worked and what to improve.',
+      who: 'Teams that need to practise their plans with the people who will use them.',
+      deliverable: 'An exercise, an after-action review, and a short improvement plan.'
     },
     {
       title: 'Emergency operations',
-      summary: 'We build incident management procedures and emergency operations centre arrangements so response roles and coordination are clear.',
-      who: 'Organizations that coordinate emergency response through incident management or an operations centre.',
-      deliverable: 'Documented incident management procedures and emergency operations centre guidance.'
+      summary: 'We write standard operating procedures and standard operating guidelines for Emergency Operations Centres, and practical business continuity plans so you can keep operating during and after a disruption.',
+      who: 'Organizations that run an Emergency Operations Centre, or that need to keep essential work going through a disruption.',
+      deliverable: 'EOC procedures and guidelines, plus a business continuity plan your team can use.'
     },
     {
-      title: 'IMS and EMO training',
-      summary: 'We support IMS and EMO training for organizations preparing staff for incident management and emergency management roles.',
-      who: 'Organizations that want staff prepared for incident management system and emergency management office responsibilities.',
-      deliverable: 'A training arrangement scoped to your team, with official course delivery confirmed against the required authorization.'
+      title: 'IMS and EM training',
+      summary: 'We provide IMS and EM training so staff know how to manage an emergency.',
+      who: 'Organizations that want staff prepared for emergencies and how to manage them.',
+      deliverable: 'Professional training by certified instructors with real experience.'
     }
   ],
   steps: [
-    ['Tell us about your needs', 'Share your organization, sites, and the preparedness work you need.'],
-    ['We assess and recommend', 'We review current plans and recommend planning, exercises, or operations support.'],
-    ['We deliver and document', 'We complete the agreed work and document the plan, findings, or exercise results.']
+    ['Tell us what you need', 'Share your sites, your current plans, and the help you are looking for.'],
+    ['We review and recommend', 'We look at where you are now and recommend planning, exercises, operations support, or training.'],
+    ['We do the work and write it down', 'We complete the agreed work and leave you with the plan, findings, or exercise notes.']
   ],
-  relatedIntro: 'Medical coverage, workplace safety, equipment programs, and training sit on their own pages.',
+  relatedIntro: 'Medical coverage, workplace safety, equipment programs, and training each have their own page.',
   related: [
     ['Medical Services', '/medical-services'],
     ['Safety and Consulting', '/health-safety'],
     ['Soteria Ready', '/soteria-ready'],
     ['Training', '/courses']
   ],
-  ctaHeading: 'Ready to strengthen your emergency preparedness?',
-  ctaSummary: 'Request a quote for planning, exercises, or emergency operations support.',
+  ctaHeading: 'Ready to get your plans in place?',
+  ctaSummary: 'Request a quote for planning, exercises, emergency operations, or IMS and EM training.',
   notes: [
-    'Official IMS and EMO course delivery is subject to the required authorization and permissions.',
+    'Official IMS and EM course delivery is subject to the required authorization and permissions.',
     'Our services do not guarantee legal compliance.'
   ]
 };
 
 const medicalServicesPage = {
   title: 'Medical Services',
-  hero: 'Plan medical support for your event or remote operation, then confirm coverage after we review your request.',
+  hero: 'We help you plan medical support for an event or a remote site, then confirm coverage after we review your request.',
   offers: [
     {
       title: 'Event coverage',
-      summary: 'We provide event first aid coverage, medical standby, incident documentation, AED availability, first aid station setup, planning, and post-event summaries.',
-      who: 'Organizers of festivals, sporting events, concerts, community gatherings, workplace events, private events, training events, and public gatherings.',
-      deliverable: 'Coverage planning, first aid station setup, incident documentation, and a post-event summary.'
+      summary: 'We provide first aid coverage, medical standby, incident notes, AED access, first aid station setup, planning, and a post-event summary.',
+      who: 'People organizing festivals, sports, concerts, community events, workplace events, private events, training events, and public gatherings.',
+      deliverable: 'A coverage plan, a first aid station, incident notes, and a post-event summary.'
     },
     {
       title: 'Remote medical coverage',
-      summary: 'We arrange remote medical coverage for a site away from your main workplace.',
-      who: 'Organizations that need medical coverage at a remote worksite.',
-      deliverable: 'A coverage review based on the location, dates, and crew size, with availability and scope confirmed after the request.'
+      summary: 'We arrange medical coverage for a site away from your main workplace.',
+      who: 'Organizations with crews working away from their usual site.',
+      deliverable: 'A coverage review based on location, dates, and crew size. We confirm availability and scope after you send the request.'
     }
   ],
   steps: [
-    ['Tell us about your needs', 'Share the site, the dates, and how many people are expected.'],
-    ['We assess and recommend', 'We review the request and recommend event or remote medical coverage.'],
-    ['We deliver and document', 'We confirm arrangements after the request and document the coverage provided.']
+    ['Tell us what you need', 'Share the site, the dates, and how many people will be there.'],
+    ['We review and recommend', 'We look at the request and recommend event or remote medical coverage.'],
+    ['We confirm and document', 'We confirm the arrangements after the request and document the coverage provided.']
   ],
-  relatedIntro: 'Emergency planning, workplace safety, preparedness programs, and training are covered separately.',
+  relatedIntro: 'Emergency planning, workplace safety, equipment programs, and training are on their own pages.',
   related: [
     ['Emergency Management', '/emergency-management'],
     ['Safety and Consulting', '/health-safety'],
     ['Soteria Ready', '/soteria-ready'],
     ['Training', '/courses']
   ],
-  ctaHeading: 'Ready to plan medical coverage?',
-  ctaSummary: 'Request a quote for event coverage or remote medical coverage.',
+  ctaHeading: 'Need medical coverage for an event or remote site?',
+  ctaSummary: 'Request a quote and tell us the site, dates, and crew size.',
   notes: [
     'Submitting a request does not confirm coverage.',
     'Availability and scope are confirmed after the request.',
@@ -471,41 +471,41 @@ const medicalServicesPage = {
 
 const healthSafetyPage = {
   title: 'Occupational Health & Safety',
-  hero: 'Identify and close workforce training gaps, and strengthen workplace equipment and readiness.',
+  hero: 'We help you close training gaps and keep your workplace ready.',
   offers: [
     {
       title: 'Workplace training',
-      summary: 'We deliver workplace training in WHMIS, transportation of dangerous goods, PPE, fire safety, lockout/tagout, and confined space awareness.',
+      summary: 'We train staff in WHMIS, transportation of dangerous goods, PPE, fire safety, lockout/tagout, and confined space awareness.',
       who: 'Workplaces that need staff trained in these safety topics.',
-      deliverable: 'Training sessions covering the workplace topics you need.'
+      deliverable: 'Training sessions for the topics your team needs.'
     },
     {
       title: 'Training needs',
-      summary: 'We assess training needs, workplace emergency procedures, and practical safety program support.',
-      who: 'Organizations that need a clear picture of workforce training gaps and workplace procedures.',
-      deliverable: 'A findings and recommendations report covering training needs, emergency procedures, and safety program support.'
+      summary: 'We review training needs, workplace emergency procedures, and practical safety program support.',
+      who: 'Organizations that want a clear view of training gaps and workplace procedures.',
+      deliverable: 'A findings and recommendations report on training needs, emergency procedures, and safety program support.'
     },
     {
       title: 'Equipment and readiness',
-      summary: 'We support AED program development, first aid supplies, and compliance support for workplace readiness.',
-      who: 'Workplaces building or maintaining first aid and AED readiness.',
+      summary: 'We help with AED programs, first aid supplies, and compliance support.',
+      who: 'Workplaces setting up or maintaining first aid and AED readiness.',
       deliverable: 'AED program recommendations, first aid supply guidance, and compliance support.'
     }
   ],
   steps: [
-    ['Tell us about your needs', 'Share your workplace, workforce, and the training or readiness support you need.'],
-    ['We assess and recommend', 'We identify training gaps and recommend workplace training, procedures, or equipment support.'],
-    ['We deliver and document', 'We complete the agreed training or readiness work and document what was delivered.']
+    ['Tell us what you need', 'Share your workplace, your team, and the training or readiness help you need.'],
+    ['We review and recommend', 'We look for training gaps and recommend training, procedures, or equipment support.'],
+    ['We do the work and write it down', 'We complete the agreed work and document what was delivered.']
   ],
-  relatedIntro: 'Use these pages for emergency planning, medical coverage, equipment programs, and first aid training.',
+  relatedIntro: 'Emergency planning, medical coverage, equipment programs, and first aid training each have their own page.',
   related: [
     ['Emergency Management', '/emergency-management'],
     ['Medical Services', '/medical-services'],
     ['Soteria Ready', '/soteria-ready'],
     ['Training', '/courses']
   ],
-  ctaHeading: 'Ready to close workforce training gaps?',
-  ctaSummary: 'Request a quote for workplace training, training needs, or equipment and readiness support.',
+  ctaHeading: 'Need help with workplace training or readiness?',
+  ctaSummary: 'Request a quote for workplace training, a training needs review, or equipment and readiness support.',
   notes: [
     'Awareness courses are distinct from regulated certifications.',
     'Availability and qualifications are confirmed before booking.',

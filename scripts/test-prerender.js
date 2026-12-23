@@ -168,7 +168,7 @@ function jsonLd(html) {
       assert.notEqual(schema['@type'], 'Course');
     } else if (['/emergency-management', '/health-safety', '/medical-services'].includes(route)) {
       const offerings = {
-        '/emergency-management': ['Planning and assessment', 'Exercises and improvement', 'Emergency operations', 'IMS and EMO training'],
+        '/emergency-management': ['Planning and assessment', 'Exercises and improvement', 'Emergency operations', 'IMS and EM training'],
         '/medical-services': ['Event coverage', 'Remote medical coverage'],
         '/health-safety': ['Workplace training', 'Training needs', 'Equipment and readiness']
       }[route];
@@ -187,6 +187,13 @@ function jsonLd(html) {
       assert.match(main[0], /id="service-notes"/);
       assert.doesNotMatch(main[0], /\b(ask about|discuss|explore|inquire)\b/i);
       assert.doesNotMatch(main[0], /content\(/);
+      if (route === '/emergency-management') {
+        assert.match(main[0], /IMS and EM training/);
+        assert.match(main[0], /Emergency Operations Centres/);
+        assert.match(main[0], /business continuity plans/);
+        assert.doesNotMatch(main[0], /\bEMO\b/);
+        assert.doesNotMatch(JSON.stringify(schema), /\bEMO\b/);
+      }
     } else if (route !== '/') {
       assert.equal(schema['@type'], 'Service');
     }
