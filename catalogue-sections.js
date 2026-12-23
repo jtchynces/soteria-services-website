@@ -170,6 +170,31 @@ var CatalogueSections = {
     if (!items.length) return '';
     return '<section class="product-specs"><h2>Specifications</h2><ul>' + items.join('') + '</ul></section>';
   },
+  courseImageMarkup(product, esc) {
+    if (CatalogueSections.isTrainingProduct(product) || CatalogueSections.isRedCrossCourse(product)) return '';
+    return CatalogueSections.productImageMarkup(product, esc);
+  },
+  courseDetailsMarkup(product, esc) {
+    var encode = esc || function (value) { return String(value || ''); };
+    if (!product) return '';
+    var rows = [
+      ['What you learn', product.learns],
+      ['Who it\'s for', product.audience],
+      ['Duration', product.duration],
+      ['Prerequisites', product.prerequisites],
+      ['Certification', product.certification],
+      ['Format', product.delivery],
+      ['Group booking', product.group_booking]
+    ];
+    var items = [];
+    for (var i = 0; i < rows.length; i++) {
+      var text = String(rows[i][1] || '').replace(/\s+/g, ' ').trim();
+      if (!text) continue;
+      items.push('<div><dt>' + encode(rows[i][0]) + '</dt><dd>' + encode(text) + '</dd></div>');
+    }
+    if (!items.length) return '';
+    return '<dl class="course-facts">' + items.join('') + '</dl>';
+  },
   productDescriptionMarkup(product, esc, compact) {
     var encode = esc || function (value) { return String(value || ''); };
     var text = String(product && product.description || '').trim();

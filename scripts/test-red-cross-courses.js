@@ -117,12 +117,29 @@ const db = { from: () => ({ select: () => ({ order: async () => ({ data: [{ id: 
   assert.match(online, /Soteria Services is an authorized training partner and reseller of the Canadian Red Cross\. These online courses are offered as an authorized reseller\./);
   assert.match(online, /Online courses are non-refundable/);
   assert.match(online, /After purchase, you'll receive an email with instructions to log in to your course/);
-  assert.match(online, /data-image-placeholder=/);
+  assert.match(online, /You'll receive course access within 24 hours of payment/);
+  assert.match(online, /id="online-enrollment"/);
+  assert.match(online, /Community Safety/);
+  assert.match(online, /Mental Health/);
+  assert.match(online, /Workplace Safety/);
+  assert.match(online, /Industrial Safety/);
+  assert.match(online, /Healthcare/);
+  assert.match(online, /Remote &amp; Wilderness Safety|Remote & Wilderness Safety/);
+  assert.doesNotMatch(online, /data-image-placeholder=/);
+  assert.doesNotMatch(online, /placeholder/i);
   assert.doesNotMatch(online, /cdn\.shopify\.com/);
+  const refundCount = (online.match(/Online courses are non-refundable/g) || []).length;
+  assert.equal(refundCount, 1);
   for (const [, name, language, amount] of expected) {
     assert.match(online, new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
     assert.match(online, new RegExp(language.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
     assert.match(online, new RegExp((amount / 100).toFixed(2)));
+  }
+  for (const course of courses) {
+    assert.ok(course.description);
+    assert.doesNotMatch(course.description, /authorized reseller/i);
+    assert.ok(course.online_group);
+    assert.ok(course.audience);
   }
   const trainingPage = context.routes['/courses']();
   assert.match(trainingPage, /Courses delivered as an authorized Canadian Red Cross training partner\./);

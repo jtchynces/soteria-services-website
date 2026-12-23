@@ -20,7 +20,7 @@ const config = JSON.parse(fs.readFileSync('config/soteria-training.json', 'utf8'
 
 assert.equal(config.currency, 'cad');
 assert.equal(config.courses.length, 7);
-assert.ok(!JSON.stringify(config).match(/cost|tp_cents|"tp"|hour|certif/i));
+assert.ok(!JSON.stringify(config).match(/cost|tp_cents|"tp"/i));
 
 const expected = [
   ['soteria-training-basic-first-aid', 'Basic First Aid (formerly Emergency First Aid)', 9000, false],
@@ -80,7 +80,12 @@ function roster(list) {
     assert.equal(course.category, 'First Aid Training');
     assert.equal(!!course.contact_for_pricing, contact);
     assert.equal(course.training_source, 'config');
-    assert.doesNotMatch(course.description, /hour|certif|WSIB|duration/i);
+    assert.doesNotMatch(course.description, /WSIB/i);
+    assert.ok(course.learns);
+    assert.ok(course.audience);
+    assert.ok(course.duration);
+    assert.ok(course.delivery);
+    assert.ok(course.group_booking);
   }
   assert.equal(training.filter((product) => product.price_note && product.price_note !== '+ HST').length, 0);
   assert.ok(training.every((product) => product.category === 'First Aid Training'));

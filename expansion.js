@@ -9,7 +9,7 @@ const expansionSeo = {
   '/shop': ['Shop AEDs and First Aid Equipment | Soteria Services', 'Browse available AEDs, first aid equipment and workplace safety products.'],
   '/shop-equipment': ['Shop AEDs and First Aid Equipment | Soteria Services', 'Browse available AEDs, first aid equipment and workplace safety products.'],
   '/soteria-ready': ['Soteria Ready | Preparedness Service Packages', 'Request a tailored Soteria Ready equipment inspection and preparedness service quote.'],
-  '/online-courses': ['Online Courses | Soteria Services', 'Explore online training inquiries through Soteria Services.']
+  '/online-courses': ['Online Courses | Soteria Services', 'Canadian Red Cross online courses offered by Soteria Services, grouped by topic, with enrollment and refund details in one place.']
 };
 if (typeof FirstAidTrainingCopy !== 'undefined') {
   expansionSeo['/courses'] = [FirstAidTrainingCopy.TITLE, FirstAidTrainingCopy.DESCRIPTION];
@@ -248,13 +248,53 @@ function shopEquipment() {
 const crcLoginNote = 'After purchase, you\'ll receive an email with instructions to log in to your course.';
 const crcAccessNote = 'You\'ll receive course access within 24 hours of payment';
 const crcRefundNote = 'Online courses are non-refundable.';
+const ONLINE_COURSE_GROUPS = [
+  ['community-safety', 'Community Safety'],
+  ['mental-health', 'Mental Health'],
+  ['workplace-safety', 'Workplace Safety'],
+  ['industrial-safety', 'Industrial Safety'],
+  ['healthcare', 'Healthcare'],
+  ['remote-wilderness', 'Remote & Wilderness Safety']
+];
 function redCrossCourses() { return products().filter(product => product.category === 'Online Courses' && product.tag === 'Canadian Red Cross'); }
+function courseFacts(course) {
+  return typeof CatalogueSections !== 'undefined' && CatalogueSections.courseDetailsMarkup ? CatalogueSections.courseDetailsMarkup(course, esc) : '';
+}
+function courseHref(course) {
+  if (typeof productPath === 'function') return productPath(course);
+  return '/products/' + encodeURIComponent(course && course.id || '');
+}
+function trainingCourseCard(course) {
+  const action = typeof productAction === 'function' ? productAction(course) : (typeof CatalogueSections !== 'undefined' && CatalogueSections.productAction ? CatalogueSections.productAction(course, esc, typeof quoteUrl === 'function' ? quoteUrl : undefined) : '');
+  return '<article class="card service-card course-card"><div><span class="pill">In-person training</span><h3><a href="' + courseHref(course) + '" data-link>' + esc(course.name) + '</a></h3><p>' + esc(course.description || '') + '</p>' + courseFacts(course) + (typeof CourseSheets !== 'undefined' ? CourseSheets.linkHtml(course, esc) : '') + (typeof productPriceMarkup === 'function' ? productPriceMarkup(course) : '') + '</div>' + (action ? '<div class="actions">' + action + '</div>' : '') + '</article>';
+}
 function redCrossCard(course) {
-  return '<article class="card service-card">' + (typeof CatalogueSections !== 'undefined' ? CatalogueSections.productImageMarkup(course, esc) : '') + '<div><span class="pill">Canadian Red Cross</span><h3><a href="' + productPath(course) + '" data-link>' + esc(course.name) + '</a></h3><p>' + esc(course.language) + '</p><p><strong>' + money(course.amount) + '</strong></p><p>' + esc(crcLoginNote) + '</p><p>' + esc(crcAccessNote) + '</p><p>' + esc(crcRefundNote) + '</p>' + (typeof CourseSheets !== 'undefined' ? CourseSheets.linkHtml(course, esc) : '') + '</div><label class="quote-quantity">Seats <input type="number" min="1" max="99" value="1" data-quote-card-quantity aria-label="Seats for ' + esc(course.name) + '"></label><div class="actions">' + CatalogueSections.productAction(course, esc, typeof quoteUrl === 'function' ? quoteUrl : undefined) + '</div></article>';
+  const audience = course.audience ? '<p><strong>Who it\'s for:</strong> ' + esc(course.audience) + '</p>' : '';
+  return '<article class="card service-card course-card"><div><span class="pill">Canadian Red Cross</span><h3><a href="' + productPath(course) + '" data-link>' + esc(course.name) + '</a></h3><p>' + esc(course.description || '') + '</p>' + audience + '<p>' + esc(course.language) + '</p><p><strong>' + money(course.amount) + '</strong></p>' + (typeof CourseSheets !== 'undefined' ? CourseSheets.linkHtml(course, esc) : '') + '</div><label class="quote-quantity">Seats <input type="number" min="1" max="99" value="1" data-quote-card-quantity aria-label="Seats for ' + esc(course.name) + '"></label><div class="actions">' + CatalogueSections.productAction(course, esc, typeof quoteUrl === 'function' ? quoteUrl : undefined) + '</div></article>';
+}
+function onlineEnrollmentSection() {
+  return '<section class="section" id="online-enrollment"><div class="card"><h2>Enrollment and refunds</h2><p>Soteria Services is an authorized training partner and reseller of the Canadian Red Cross. These online courses are offered as an authorized reseller.</p><p>' + esc(crcLoginNote) + '</p><p>' + esc(crcAccessNote) + '</p><p>' + esc(crcRefundNote) + '</p><p>Choose a course below, add the seats you need, and enter each learner\'s name and email in the cart.</p></div></section>';
+}
+function groupedRedCrossCourses(courses) {
+  const used = new Set();
+  const sections = ONLINE_COURSE_GROUPS.map(([id, label]) => {
+    const items = courses.filter(course => course.online_group === id);
+    items.forEach(course => used.add(course.id));
+    if (!items.length) return '';
+    return '<section class="section shop-category" id="online-' + esc(id) + '"><h2><a href="#online-' + esc(id) + '">' + esc(label) + '</a></h2><div class="grid three">' + items.map(redCrossCard).join('') + '</div></section>';
+  }).join('');
+  const leftover = courses.filter(course => !used.has(course.id));
+  const extra = leftover.length ? '<section class="section shop-category" id="online-more"><h2>More online courses</h2><div class="grid three">' + leftover.map(redCrossCard).join('') + '</div></section>' : '';
+  return sections + extra;
+}
+function onlineJumpLinks(courses) {
+  const links = ONLINE_COURSE_GROUPS.filter(([id]) => courses.some(course => course.online_group === id)).map(([id, label]) => '<a class="btn secondary" href="#online-' + esc(id) + '">' + esc(label) + '</a>');
+  if (!links.length) return '';
+  return '<nav class="course-jump" aria-label="Online course categories">' + links.join('') + '</nav>';
 }
 function redCrossSection() {
   const courses = redCrossCourses();
-  return '<section class="section" id="canadian-red-cross-online-courses"><h2>Canadian Red Cross Online Courses</h2><p>Soteria Services is an authorized training partner and reseller of the Canadian Red Cross. These online courses are offered as an authorized reseller.</p><p>' + esc(crcRefundNote) + '</p><div class="grid three">' + (courses.length ? courses.map(redCrossCard).join('') : '<p>Contact us for current course availability.</p>') + '</div></section>';
+  return '<section class="section" id="canadian-red-cross-online-courses"><h2>Canadian Red Cross Online Courses</h2><p>These online courses are offered as an authorized reseller.</p>' + onlineJumpLinks(courses) + '</section>' + (courses.length ? groupedRedCrossCourses(courses) : '<section class="section"><p>Contact us for current course availability.</p></section>');
 }
 function trainingCatalog() {
   const courses = products().filter(p => CatalogueSections.isTrainingProduct(p) && p.tag !== 'Canadian Red Cross');
@@ -264,14 +304,14 @@ function trainingCatalog() {
     ['Workplace safety', 'Ask about available online and in-person safety courses. Course availability, certification and provider details are confirmed before booking.']
   ], 'Request Corporate Training', '/corporate-training');
   const serviceArea = FirstAidTrainingCopy.cardHtml(esc);
-  const page = catalog.replace('<section class="section">', serviceArea + '<section class="section">') + '<section class="section"><h2>Online Courses</h2><p>Explore online course availability and enrollment inquiries.</p><a class="btn secondary" href="/online-courses" data-link>Canadian Red Cross Online Courses</a><h2>Available Training</h2><div class="grid three">' + (courses.length ? courses.map(productCard).join('') : '<p>Contact us for current courses and dates.</p>') + '</div></section>';
+  const page = catalog.replace('<section class="section">', serviceArea + '<section class="section">') + '<section class="section"><h2>Online Courses</h2><p>Explore online course availability and enrollment inquiries.</p><a class="btn secondary" href="/online-courses" data-link>Canadian Red Cross Online Courses</a><h2>Available Training</h2><div class="grid three course-grid">' + (courses.length ? courses.map(trainingCourseCard).join('') : '<p>Contact us for current courses and dates.</p>') + '</div></section>';
   return page.replace('</section>', '</section>' + trustStripMarkup());
 }
 
 function onlineCourses() {
   const courses = products().filter(product => product.category === 'Online Courses' && product.tag !== 'Canadian Red Cross' && !CatalogueSections.isSupplierTrainingCourse(product));
   const form = courses.length?'<form id="online-course-inquiry" class="card"><h2>Request Enrollment</h2>'+quoteGuardMarkup('online-website')+'<div class="form-grid"><div class="field"><label for="online-course">Course</label><select id="online-course" name="course">'+courses.map(course=>'<option value="'+esc(course.id)+'">'+esc(course.name)+'</option>').join('')+'</select></div><div class="field"><label for="online-language">Preferred language</label><select id="online-language" name="language"><option>English</option><option>French</option></select></div><div class="field"><label for="online-name">Participant name</label><input id="online-name" name="name" required maxlength="150"></div><div class="field"><label for="online-email">Participant email</label><input id="online-email" name="email" type="email" required maxlength="254"></div><div class="field"><label for="online-org">Organization</label><input id="online-org" name="organization" maxlength="150"></div><div class="field"><label for="online-phone">Phone</label><input id="online-phone" name="phone" type="tel" maxlength="50"></div></div><button class="btn" type="submit">Request Enrollment</button><div id="online-inquiry-message" role="status"></div></form>':'';
-  return hero('Online Courses','Request online training and confirm enrollment with Soteria.','Contact Us')+trustStripMarkup()+redCrossSection()+'<section class="section"><p>Enrollment is arranged by Soteria. Course and language availability are confirmed before enrollment; access is confirmed afterward. '+esc(crcRefundNote)+'</p><div class="grid three">'+(courses.length?courses.map(productCard).join(''):'<p>Contact us for current course availability.</p>')+'</div>'+form+'</section>';
+  return hero('Online Courses','Self-paced Canadian Red Cross courses you can take from home or work.','Contact Us')+trustStripMarkup()+onlineEnrollmentSection()+redCrossSection()+(courses.length?'<section class="section"><h2>Other online course inquiries</h2><div class="grid three">'+courses.map(productCard).join('')+'</div>'+form+'</section>':'');
 }
 
 function readyPrefill() {

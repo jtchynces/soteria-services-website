@@ -39,6 +39,7 @@
 .trust-strip-icon{width:22px;height:22px;flex:0 0 auto;margin-top:1px;color:var(--blue)}
 .trust-strip-label{min-width:0;overflow-wrap:anywhere}
 .course-sheet{margin:8px 0 12px}.course-sheet a{color:var(--blue);font-weight:800;text-decoration:underline;text-underline-offset:3px}.course-sheet a:hover{color:var(--blue2)}.course-sheet a:focus-visible{outline:3px solid #ffcf3f;outline-offset:3px;border-radius:6px}
+.course-card{min-height:0}.course-facts{margin:0 0 14px;display:grid;gap:10px}.course-facts div{margin:0}.course-facts dt{font-size:12px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:var(--blue);margin:0 0 2px}.course-facts dd{margin:0;color:var(--ink);font-size:15px;line-height:1.45}.course-jump{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 0}.course-grid .course-card h3{font-size:20px}
 .trust-strip-external{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .product-detail>.product-purchase:has(+ .trust-strip){margin-bottom:16px}
 .product-detail>.trust-strip{border:1px solid var(--line);border-radius:var(--radius);margin:0 0 28px}
