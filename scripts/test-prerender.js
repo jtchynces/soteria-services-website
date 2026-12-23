@@ -89,6 +89,10 @@ function jsonLd(html) {
       assert.match(html, /href="\/products\/zoll-aed-plus"/);
       assert.match(html, /href="\/products\/red-sos-bag"/);
       assert.match(html, /Red SOS Bag/);
+      assert.match(main[0], /id="wsib-aed-reimbursement"/);
+      assert.match(main[0], /\$2,500 per AED/);
+      assert.match(main[0], /href="https:\/\/www\.wsib\.ca\/en\/AED" target="_blank" rel="noopener noreferrer"/);
+      assert.doesNotMatch(main[0], /Soteria Pulse|sostor|SOS Emergency|Joshua|Chynces/i);
     }
     const schema = jsonLd(html);
     assert.doesNotMatch(JSON.stringify(schema), /\/products\/sos-/);
@@ -225,6 +229,16 @@ function jsonLd(html) {
       '/accessibility-statement': 'Accessibility'
     };
     if (snippets[route]) assert.match(main[0], new RegExp(snippets[route].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), route);
+    if (route === '/aed-configurator') {
+      assert.match(main[0], /id="wsib-aed-reimbursement"/);
+      assert.match(main[0], /June 30, 2027/);
+      assert.match(main[0], /July 31, 2027/);
+      assert.match(main[0], /Soteria Ready/);
+      assert.match(main[0], /josh@soteriaservices\.net/);
+      assert.match(main[0], /548-378-2140/);
+      assert.match(main[0], /href="https:\/\/www\.wsib\.ca\/en\/AED" target="_blank" rel="noopener noreferrer"/);
+      assert.doesNotMatch(main[0], /Soteria Pulse|sostor|SOS Emergency|Joshua|Chynces/i);
+    }
     assert.match(html, /<p>Authorized training partner and reseller of the Canadian Red Cross\.<\/p>/);
     if (route === '/about') {
       assert.match(main[0], /Founded in 2017, Soteria Services is a Canadian emergency preparedness, health and safety, and training company headquartered in Wallaceburg, Ontario\./);

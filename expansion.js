@@ -219,6 +219,36 @@ function shopResultsMarkup(inventory, query, category, group, page) {
   const nextDisabled = current < pages ? '' : ' disabled';
   return sections + '<div class="actions shop-pager" aria-label="Product pages"><button class="btn secondary" type="button" data-shop-page="' + (current - 1) + '"' + prevDisabled + '>Previous</button><span>Showing ' + from + '–' + to + ' of ' + matches.length + '</span><button class="btn secondary" type="button" data-shop-page="' + (current + 1) + '"' + nextDisabled + '>Next</button></div>';
 }
+function shopShowsWsibAedCallout(category, group) {
+  if (group) return group.id === 'aeds';
+  if (category) {
+    const label = String(category).trim().toLowerCase();
+    if (/accessor|pad|batter/.test(label)) return false;
+    return label === 'aed devices' || label === 'aed sales' || /\baeds?\b/.test(label);
+  }
+  return true;
+}
+function wsibAedPhoneLink() {
+  if (typeof companyPhoneMarkup === 'function') return companyPhoneMarkup();
+  return '<a class="contact-link" data-company-phone href="tel:+15483782140">548-378-2140</a>';
+}
+function wsibConstructionAedCallout(options) {
+  const opts = options || {};
+  const email = typeof serviceEmailAddress === 'function' ? serviceEmailAddress() : 'josh@soteriaservices.net';
+  const quoteHref = '/request-quote?service=' + encodeURIComponent('AED Sales') + '&details=' + encodeURIComponent('Multi-site contractor quote for Ontario construction AEDs, including invoice details for a WSIB reimbursement claim.');
+  const shopCta = opts.shopAeds ? '<a class="btn" href="/shop?group=aeds" data-link>Shop AEDs</a>' : '';
+  const quoteClass = opts.shopAeds ? 'btn secondary' : 'btn';
+  return '<aside class="card wsib-aed-callout" id="wsib-aed-reimbursement" aria-labelledby="wsib-aed-reimbursement-title"><span class="pill">Ontario construction</span><h2 id="wsib-aed-reimbursement-title">WSIB Construction AED Reimbursement</h2><p>Eligible Ontario constructors can be reimbursed up to <strong>$2,500 per AED</strong> — one AED for each qualifying construction project site. Approved reimbursements are issued as a WSIB account credit.</p><ul class="wsib-aed-facts"><li><strong>Who qualifies:</strong> Ontario constructors with an active WSIB account, running a project expected to last 3 months or longer with 20 or more workers (including subcontractors), and a trained first aider on site (O. Reg. 213/91 s. 27.1).</li><li><strong>Purchase window:</strong> AEDs must be purchased by June 30, 2027. Eligible purchases run from July 1, 2025 through June 30, 2027.</li><li><strong>Claim deadline:</strong> Submit the claim to WSIB by July 31, 2027 through the WSIB Business Safety Portal, with proof of purchase and the Notice of Project.</li></ul><p>Soteria supplies the AED with an invoice ready for WSIB submission, plus on-site First Aid/CPR training and ongoing Soteria Ready pad and battery compliance. WSIB covers the AED purchase only, not training or maintenance.</p><div class="actions">' + shopCta + '<a class="' + quoteClass + '" href="' + quoteHref + '" data-link>Request a contractor quote</a><a class="btn secondary" href="https://www.wsib.ca/en/AED" target="_blank" rel="noopener noreferrer">Official WSIB program page</a></div><p class="wsib-aed-contact">Multi-site contractor quotes: <a href="mailto:' + esc(email) + '">' + esc(email) + '</a> or ' + wsibAedPhoneLink() + '.</p></aside>';
+}
+function wsibAedCalloutWrap(category, group, options) {
+  const show = shopShowsWsibAedCallout(category, group);
+  return '<div class="wsib-aed-wrap"' + (show ? '' : ' hidden') + '>' + wsibConstructionAedCallout(options) + '</div>';
+}
+function syncWsibAedCallout(category, group) {
+  if (typeof document === 'undefined' || typeof document.querySelector !== 'function') return;
+  const wrap = document.querySelector('.wsib-aed-wrap');
+  if (wrap) wrap.hidden = !shopShowsWsibAedCallout(category, group);
+}
 function paintShopResults() {
   const results = document.getElementById('shop-results');
   if (!results) return;
@@ -226,6 +256,7 @@ function paintShopResults() {
   const category = document.getElementById('shop-category') ? document.getElementById('shop-category').value : '';
   const group = category ? null : shopGroup(location.search);
   syncShopHeading(category, group);
+  syncWsibAedCallout(category, group);
   results.innerHTML = shopResultsMarkup(products().filter(publicShopProduct), query, category, group, shopResultPage);
 }
 function shopPackagePrompt(group) {
@@ -242,7 +273,8 @@ function shopEquipment() {
   shopResultPage = 1;
   if (group) markShopGroupCanonical(group);
   const view = shopViewHeading(selected, group);
-  return hero(view.title, view.summary, 'Contact Us') + '<section class="section"><div class="form-grid"><div class="field"><label for="shop-search">Search products</label><input id="shop-search" type="search" placeholder="Search equipment"></div><div class="field"><label for="shop-category">Category</label><select id="shop-category"><option value="">All categories</option>' + categories.map(category => '<option value="'+esc(category)+'" '+(category===selected?'selected':'')+'>'+esc(category)+'</option>').join('') + '</select></div></div>' + shopPackagePrompt(group) + '<div id="shop-results" style="margin-top:24px">' + shopResultsMarkup(inventory, '', selected, group) + '</div></section>';
+  const onAedView = (group && group.id === 'aeds') || (!!selected && shopShowsWsibAedCallout(selected, group));
+  return hero(view.title, view.summary, 'Contact Us') + '<section class="section"><div class="form-grid"><div class="field"><label for="shop-search">Search products</label><input id="shop-search" type="search" placeholder="Search equipment"></div><div class="field"><label for="shop-category">Category</label><select id="shop-category"><option value="">All categories</option>' + categories.map(category => '<option value="'+esc(category)+'" '+(category===selected?'selected':'')+'>'+esc(category)+'</option>').join('') + '</select></div></div>' + wsibAedCalloutWrap(selected, group, { shopAeds: !onAedView }) + shopPackagePrompt(group) + '<div id="shop-results" style="margin-top:24px">' + shopResultsMarkup(inventory, '', selected, group) + '</div></section>';
 }
 
 const crcLoginNote = 'After purchase, you\'ll receive an email with instructions to log in to your course.';
