@@ -42,6 +42,8 @@ const medical = context.routes['/medical-services']();
 const health = context.routes['/health-safety']();
 assert.match(emergency, /authorization/);
 assert.match(emergency, /Planning and assessment/);
+assert.match(emergency, /HIRA \(Hazard Identification and Risk Assessment\)/);
+assert.match(emergency, /emergency response plans/);
 assert.match(emergency, /Exercises and improvement/);
 assert.match(emergency, /Emergency operations/);
 assert.match(emergency, /IMS and EM training/);
@@ -53,6 +55,8 @@ assert.match(emergency, /Official IMS and EM course delivery is subject to the r
 assert.doesNotMatch(emergency, /\bEMO\b/);
 assert.match(medical, /Event coverage/);
 assert.match(medical, /Remote medical coverage/);
+assert.match(medical, /remote workplaces and camps/);
+assert.match(medical, /remote mines/);
 assert.doesNotMatch(medical, /What to include|Service arrangements|industrial operations/);
 assert.match(health, /Workplace training/);
 assert.match(health, /WHMIS/);

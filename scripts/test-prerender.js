@@ -191,8 +191,16 @@ function jsonLd(html) {
         assert.match(main[0], /IMS and EM training/);
         assert.match(main[0], /Emergency Operations Centres/);
         assert.match(main[0], /business continuity plans/);
+        assert.match(main[0], /HIRA \(Hazard Identification and Risk Assessment\)/);
+        assert.match(main[0], /emergency response plans/);
+        assert.match(html, /HIRA/);
         assert.doesNotMatch(main[0], /\bEMO\b/);
         assert.doesNotMatch(JSON.stringify(schema), /\bEMO\b/);
+      }
+      if (route === '/medical-services') {
+        assert.match(main[0], /remote workplaces and camps/);
+        assert.match(main[0], /remote mines/);
+        assert.match(html, /remote workplaces and camps/);
       }
     } else if (route !== '/') {
       assert.equal(schema['@type'], 'Service');

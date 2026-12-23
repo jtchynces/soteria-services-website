@@ -1,7 +1,7 @@
 const expansionSeo = {
-  '/medical-services': ['Medical Services in Chatham-Kent and Southwestern Ontario | Soteria Services', 'Plan event medical coverage and remote medical coverage with Soteria Services in Wallaceburg, Chatham-Kent, and Southwestern Ontario.'],
+  '/medical-services': ['Medical Services in Chatham-Kent and Southwestern Ontario | Soteria Services', 'Plan event medical coverage and on-site medical coverage for remote workplaces and camps with Soteria Services in Wallaceburg, Chatham-Kent, and Southwestern Ontario.'],
   '/remote-medical-services': ['Remote & Industrial Medical Services | Soteria Services', 'Explore remote medical coverage, rotational staffing inquiries and response planning for industrial and northern sites.'],
-  '/emergency-management': ['Emergency Management in Wallaceburg and Southwestern Ontario | Soteria Services', 'Emergency plans, exercises, EOC procedures, business continuity, and IMS and EM training from Soteria Services in Wallaceburg, Chatham-Kent, and Southwestern Ontario.'],
+  '/emergency-management': ['Emergency Management in Wallaceburg and Southwestern Ontario | Soteria Services', 'HIRA, emergency response plans, exercises, EOC procedures, business continuity, and IMS and EM training from Soteria Services in Wallaceburg, Chatham-Kent, and Southwestern Ontario.'],
   '/health-safety': ['Workplace Health and Safety in Wallaceburg, Chatham-Kent | Soteria Services', 'Close workforce training gaps with WHMIS, TDG, PPE and workplace readiness support from Soteria Services in Wallaceburg and Southwestern Ontario.'],
   '/corporate-training': ['Corporate First Aid Training | Soteria Services', 'Request workplace first aid and CPR training for your organization.'],
   '/medical-coverage-request': ['Request Medical Coverage | Soteria Services', 'Request event or remote medical coverage for your organization.'],
@@ -388,9 +388,9 @@ const emergencyManagementPage = {
   offers: [
     {
       title: 'Planning and assessment',
-      summary: 'We write emergency plans, assess hazards and risks, and help you build a preparedness program that fits your sites.',
-      who: 'Organizations and communities that want a clear plan before an emergency happens.',
-      deliverable: 'A written plan for your site, with findings and practical next steps.'
+      summary: 'We complete a HIRA (Hazard Identification and Risk Assessment) and write emergency response plans for your site.',
+      who: 'Organizations and communities that need to know their hazards and have a clear emergency response plan.',
+      deliverable: 'A HIRA for your site, plus a written emergency response plan.'
     },
     {
       title: 'Exercises and improvement',
@@ -433,7 +433,7 @@ const emergencyManagementPage = {
 
 const medicalServicesPage = {
   title: 'Medical Services',
-  hero: 'We help you plan medical support for an event or a remote site, then confirm coverage after we review your request.',
+  hero: 'We help you plan medical support for an event or a remote workplace or camp, then confirm coverage after we review your request.',
   offers: [
     {
       title: 'Event coverage',
@@ -443,9 +443,9 @@ const medicalServicesPage = {
     },
     {
       title: 'Remote medical coverage',
-      summary: 'We arrange medical coverage for a site away from your main workplace.',
-      who: 'Organizations with crews working away from their usual site.',
-      deliverable: 'A coverage review based on location, dates, and crew size. We confirm availability and scope after you send the request.'
+      summary: 'We provide on-site medical coverage for remote workplaces and camps, such as remote mines and remote work sites.',
+      who: 'Organizations running remote workplaces and camps, including remote mines and remote work sites.',
+      deliverable: 'On-site medical coverage for your remote workplace or camp. We confirm availability and scope after you send the request.'
     }
   ],
   steps: [
@@ -460,7 +460,7 @@ const medicalServicesPage = {
     ['Soteria Ready', '/soteria-ready'],
     ['Training', '/courses']
   ],
-  ctaHeading: 'Need medical coverage for an event or remote site?',
+  ctaHeading: 'Need medical coverage for an event or remote workplace?',
   ctaSummary: 'Request a quote and tell us the site, dates, and crew size.',
   notes: [
     'Submitting a request does not confirm coverage.',
