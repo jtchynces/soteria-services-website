@@ -5,44 +5,44 @@
     {
       "id": "soteria-training-basic-first-aid",
       "name": "Basic First Aid (formerly Emergency First Aid)",
-      "description": "A first aid course. Formerly called Emergency First Aid.",
+      "description": "Basic First Aid, formerly Emergency First Aid, teaches essential skills for emergencies at work, in the community, or at home, including CPR Level C, AED use, choking, circulation emergencies, and wound care. It is for workplaces, community members, and anyone who wants basic first aid certification. It is a 1-day in-person course, and successful participants receive Canadian Red Cross certification.",
       "amount_cents": 9000
     },
     {
       "id": "soteria-training-intermediate-first-aid",
       "name": "Intermediate First Aid (formerly Standard First Aid)",
-      "description": "A first aid course. Formerly called Standard First Aid.",
+      "description": "Intermediate First Aid, formerly Standard First Aid, covers a wide range of medical emergencies, including CPR Level C, AED use, choking, wound care, fractures, and sudden illness. It is for workplaces, community members, and anyone who wants a well-rounded first aid certification. It is a 2-day in-person course, and successful participants receive Canadian Red Cross certification.",
       "amount_cents": 13000
     },
     {
       "id": "soteria-training-blended-first-aid",
       "name": "Blended First Aid (for Standard/Intermediate)",
-      "description": "A blended first aid course for Standard or Intermediate first aid.",
+      "description": "Blended First Aid is Intermediate First Aid, formerly Standard First Aid, with online learning first and in-class practice afterward. Learners cover CPR Level C, AED use, and a wide range of medical emergencies. It is online learning followed by 1 day in class, and successful participants receive Canadian Red Cross certification.",
       "contact_for_pricing": true
     },
     {
       "id": "soteria-training-basic-life-support",
       "name": "Basic Life Support",
-      "description": "A basic life support course.",
+      "description": "Basic Life Support builds confidence in CPR and AED use for professionals with a duty to respond, including health care, fire, rescue, lifeguards, and ski patrol. The stand-alone in-person course is 4 hours, with no prerequisites. Successful participants receive a 1-year certification, and recertification is 2 hours.",
       "contact_for_pricing": true
     },
     {
       "id": "soteria-training-oxygen-and-airways",
       "name": "Oxygen and Airways",
-      "description": "An oxygen and airways course.",
+      "description": "Oxygen and Airways teaches when and how to give supplemental oxygen safely, including handling the equipment and using the right delivery device. It is for health care providers and pre-hospital groups such as fire, rescue, lifeguards, and ski patrol. The stand-alone in-person course is 1–2 hours, or 1 hour when combined with Basic Life Support, and there are no prerequisites. Successful participants receive a 3-year Oxygen Therapy certification.",
       "contact_for_pricing": true
     },
     {
       "id": "soteria-training-first-responder",
       "name": "First Responder",
-      "description": "A first responder course.",
+      "description": "First Responder covers comprehensive first aid and CPR for professional responders and people training for that role, including patient assessment, hemorrhage control, and care for acute and chronic conditions. It is for fire, rescue, workplace response teams, sports medicine, lifeguards, and ski patrol. The in-person course is 40 hours, with no prerequisites. Successful participants receive a 3-year certification, and recertification is 20 hours.",
       "amount_cents": 57500,
       "show_hst": true
     },
     {
       "id": "soteria-training-emr",
       "name": "EMR (Emergency Medical Responder)",
-      "description": "An emergency medical responder course.",
+      "description": "Emergency Medical Responder teaches patient assessment, interventions, ongoing care, and transport to a healthcare facility, following national competency profiles that may vary by jurisdiction. It is for emergency medical professionals responsible for initial care and transport. The in-person course is 80–120 hours, depending on jurisdiction, and participants must already hold Standard First Aid with CPR Level C. Successful participants receive a 3-year certification, and recertification is 40 hours.",
       "amount_cents": 100000,
       "show_hst": true
     }

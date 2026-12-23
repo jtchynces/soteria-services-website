@@ -96,7 +96,7 @@ function indexHtml() {
   const expansion = fs.readFileSync('expansion.js', 'utf8');
   assert.match(expansion, /medical\?'':trustStripMarkup\(\)/);
   assert.match(expansion, /page\.replace\('<\/section>', '<\/section>' \+ trustStripMarkup\(\)\)/);
-  assert.match(expansion, /trustStripMarkup\(\)\+redCrossSection\(\)/);
+  assert.match(expansion, /trustStripMarkup\(\)\+onlineEnrollmentSection\(\)\+redCrossSection\(\)/);
   assert.match(fs.readFileSync('lib/prerender.js', 'utf8'), /config\/trust-strip\.js/);
   assert.match(fs.readFileSync('styles.css', 'utf8'), /\.trust-strip ul\{display:flex;flex-wrap:wrap/);
 
@@ -161,7 +161,8 @@ function indexHtml() {
     assert.match(body, /Canadian company in Ontario/);
     assert.match(body, /Authorized training partner and reseller of the Canadian Red Cross/);
     assert.doesNotMatch(body, /Google reviews|money-back|endorsed by|official certification/);
-    if (page !== home) assert.doesNotMatch(body, /Wallaceburg/);
+    if (page !== home && page !== courses) assert.doesNotMatch(body, /Wallaceburg/);
+    if (page === courses) assert.match(body, /Wallaceburg/);
     const strip = body.match(/<section class="trust-strip"[\s\S]*?<\/section>/);
     assert.ok(strip);
     assert.doesNotMatch(strip[0], /SOS|sostor|supplier|Emergency Response Technologies|supplied through/i);
