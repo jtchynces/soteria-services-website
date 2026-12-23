@@ -258,6 +258,19 @@ const QuoteCart = (() => {
     }
     const remove = event.target.closest('[data-quote-remove]');
     if (remove && !busy) { const cart = read(); cart.items.splice(Number(remove.dataset.quoteRemove), 1); if (!cart.items.length) { cart.services = []; cart.soteriaReady = null; } else if (!cart.items.some(item => item.soteriaReady)) cart.soteriaReady = null; cart.requestId = ''; write(cart); refreshPreservingContact(); }
+    const inlineQuote = event.target.closest('[data-aed-inline-quote]');
+    if (inlineQuote) {
+      const root = inlineQuote.closest('#aed-inline-config') || document.getElementById('aed-inline-config');
+      const product = products().find(item => item.id === inlineQuote.dataset.aedInlineQuote);
+      try {
+        if (!product) throw new Error('This product is no longer available.');
+        if (typeof AedInline === 'undefined') throw new Error('This AED cannot be configured right now.');
+        const chosen = AedInline.selection(root, product, products());
+        const href = AedInline.quoteHref(product, chosen);
+        if (typeof go === 'function') go(href);
+        else location.href = href;
+      } catch (error) { inlineQuote.textContent = error.message; }
+    }
     const inlineAdd = event.target.closest('[data-aed-inline-add]');
     if (inlineAdd) {
       const root = inlineAdd.closest('#aed-inline-config') || document.getElementById('aed-inline-config');

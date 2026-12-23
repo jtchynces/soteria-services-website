@@ -40,7 +40,8 @@ assert.deepEqual(AedCatalog.summary([{ price: 25000, quantity: 2 }, { price: nul
 assert.deepEqual(AedCatalog.summary([]), { knownSubtotal: 0, needsQuote: true });
 
 const zoll = source.find(item => item.id === 'sos-zoll-aed-3');
-assert.equal(AedInline.canConfigure(zoll), CatalogueSections.productActionKind(zoll) === 'cart');
+assert.equal(AedInline.canConfigure(zoll), true);
+assert.equal(AedInline.canConfigure({ ...zoll, mode: 'request_quote' }), true);
 const zollAddons = AedInline.compatibleAddons(zoll, source);
 assert.ok(zollAddons.some(item => item.id === 'sos-zoll-aed-3-battery'));
 assert.ok(zollAddons.some(item => item.id === 'sos-aed-8900-000280'));
@@ -77,6 +78,33 @@ assert.doesNotMatch(markup, /Soteria Pulse|Build an AED Package|TrackMyAED|Track
 
 const oos = { ...zoll, inventory_status: 'out_of_stock', stock_label: 'Out of stock' };
 assert.equal(AedInline.canConfigure(oos), false);
+const previewAed = { id: 'sos-zoll-aed-3', name: 'ZOLL AED 3', category: 'AED Sales', mode: 'request_quote', amount: 0, enabled: true, inventory_status: 'quote_required' };
+const previewBattery = { id: 'sos-zoll-aed-3-battery', name: 'ZOLL AED 3 Battery Pack', category: 'AED Pads & Batteries', mode: 'request_quote', amount: 0, enabled: true, inventory_status: 'quote_required' };
+assert.equal(CatalogueSections.productActionKind(previewAed), 'quote');
+assert.equal(AedInline.canConfigure(previewAed), true);
+assert.equal(AedInline.isDevice({ id: 'stryker-1', name: 'Stryker AED', category: 'Stryker', enabled: true }), true);
+assert.equal(AedInline.isDevice({ id: 'physio-1', name: 'Physio AED', category: 'Physio AED', enabled: true }), true);
+assert.deepEqual(AedInline.compatibleAddons(previewAed, [previewAed, previewBattery]).map(item => item.id), ['sos-zoll-aed-3-battery']);
+const previewMarkup = AedInline.purchaseMarkup(previewAed, {
+  esc: value => String(value || ''),
+  money: cents => '$' + (Number(cents) / 100).toFixed(2),
+  products: [previewAed, previewBattery],
+  image: '',
+  price: '<p><strong>Price on request</strong></p>',
+  stock: ''
+});
+assert.match(previewMarkup, /id="aed-inline-config"/);
+assert.match(previewMarkup, /ZOLL AED 3 Battery Pack/);
+assert.match(previewMarkup, /Soteria Ready/);
+assert.match(previewMarkup, /No upgrade — Bronze \(included\)/);
+assert.match(previewMarkup, /data-aed-inline-quote="sos-zoll-aed-3"/);
+assert.match(previewMarkup, /Request a Quote/);
+assert.doesNotMatch(previewMarkup, /data-aed-inline-add=/);
+const previewQuote = new URL(AedInline.quoteHref(previewAed, { quantity: 1, addons: [previewBattery], ready: { label: AedInline.readyLabel('Silver'), upgrade: 'Silver' } }), 'https://www.soteriaservices.net');
+assert.equal(previewQuote.pathname, '/request-quote');
+assert.match(previewQuote.searchParams.get('details'), /Upgrade requested: Silver/);
+assert.match(previewQuote.searchParams.get('details'), /ZOLL AED 3 Battery Pack/);
+assert.equal(previewQuote.searchParams.get('ready'), 'Silver');
 
 assert.equal(readyLabel(''), 'Soteria Ready: Bronze (included)');
 assert.equal(readyLabel('Silver'), 'Soteria Ready: Bronze (included) — Upgrade requested: Silver');

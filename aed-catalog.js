@@ -84,6 +84,12 @@ const AedCatalog = (() => {
   function summary(items) {
     return { knownSubtotal: items.reduce((total, item) => total + (item.price == null ? 0 : item.price * item.quantity), 0), needsQuote: !items.length || items.some(item => item.price == null) };
   }
-  return { build, quantity, summary, compatible, partNumber, accessoryKind, exclusiveGroup, relationships };
+  function compatibleListed(aed, accessory) {
+    if (compatible(aed, accessory)) return true;
+    const device = aed && bindings[aed.id];
+    const part = accessory && bindings[accessory.id];
+    return !!(device && part && part.kind && (part.kind === 'universal' && Array.isArray(part.devices) && part.devices.includes(device.model) || relationships.some(item => item.device === device.model && item.part === part.model)));
+  }
+  return { build, quantity, summary, compatible, compatibleListed, partNumber, accessoryKind, exclusiveGroup, relationships };
 })();
 if (typeof module !== 'undefined') module.exports = AedCatalog;

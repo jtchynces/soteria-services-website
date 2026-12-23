@@ -40,24 +40,32 @@ const AedInline = (() => {
     return /\bout of stock\b|\bunavailable\b|\bsold out\b/.test(text);
   }
 
+  function categoryName(product) {
+    return String(product && product.category || '').trim().toLowerCase();
+  }
+
   function isDevice(product) {
-    if (!product) return false;
+    if (!product || product.enabled === false) return false;
     const catalog = catalogApi();
     if (catalog) {
       try {
         if (catalog.build([product]).aeds.length) return true;
       } catch (error) {}
     }
-    return product.category_id === 'aed-devices' || product.category === 'AED Devices' || product.installation_group === 'aed';
+    if (product.category_id === 'aed-devices' || product.installation_group === 'aed') return true;
+    return ['aed devices', 'aed sales', 'physio aed', 'stryker'].includes(categoryName(product));
   }
 
   function canConfigure(product) {
-    if (!isDevice(product) || knownOutOfStock(product)) return false;
+    return isDevice(product) && product.enabled !== false && !knownOutOfStock(product);
+  }
+
+  function cartAction(product) {
     const sections = sectionsApi();
     if (sections && typeof sections.productActionKind === 'function') {
       return sections.productActionKind(product) === 'cart';
     }
-    return product.price_verified === true && Number(product.amount) > 0 && !product.contact_for_pricing;
+    return product && product.price_verified === true && Number(product.amount) > 0 && !product.contact_for_pricing;
   }
 
   function addonAmount(product) {
@@ -66,24 +74,34 @@ const AedInline = (() => {
     return Number.isSafeInteger(amount) && amount > 0 ? amount : null;
   }
 
-  function purchasableAddon(product) {
-    if (!product || product.enabled === false || knownOutOfStock(product)) return false;
-    if (addonAmount(product) == null) return false;
-    const sections = sectionsApi();
-    if (sections && typeof sections.productActionKind === 'function') {
-      return sections.productActionKind(product) === 'cart';
+  function listedAddon(product) {
+    if (!product || !product.id) return false;
+    const category = categoryName(product);
+    if (category === 'aed pads & batteries' || category === 'aed accessories') return true;
+    const catalog = catalogApi();
+    if (catalog) {
+      try {
+        if (catalog.build([product]).accessories.length) return true;
+      } catch (error) {}
     }
-    return true;
+    return false;
+  }
+
+  function compatiblePair(device, accessory) {
+    const catalog = catalogApi();
+    if (!catalog || !device || !accessory) return false;
+    if (typeof catalog.compatibleListed === 'function') return catalog.compatibleListed(device, accessory);
+    return catalog.compatible(device, accessory);
+  }
+
+  function purchasableAddon(product) {
+    return !!(product && product.enabled !== false && !knownOutOfStock(product) && listedAddon(product));
   }
 
   function compatibleAddons(device, products) {
     const list = Array.isArray(products) ? products : [];
-    const catalog = catalogApi();
-    if (!device || !catalog) return [];
-    const built = catalog.build(list);
-    return built.accessories
-      .map((item) => list.find((product) => product && product.id === item.id) || item)
-      .filter((item) => catalog.compatible(device, item) && purchasableAddon(item));
+    if (!device) return [];
+    return list.filter((item) => item && item.id !== device.id && purchasableAddon(item) && compatiblePair(device, item));
   }
 
   function groupLabel(product) {
@@ -142,12 +160,13 @@ const AedInline = (() => {
     const name = exclusive ? 'aed-addon-' + group.exclusive : 'aed-addon-' + addon.id;
     const type = exclusive ? 'radio' : 'checkbox';
     const price = addonAmount(addon);
-    return '<label class="aed-inline-option"><input type="' + type + '" name="' + encode(name, esc) + '" value="' + encode(addon.id, esc) + '" data-aed-addon="' + encode(addon.id, esc) + '" data-aed-addon-price="' + price + '"> <span>' + encode(addon.name, esc) + ' <strong>+' + encode(moneyText(price, money), esc) + '</strong></span></label>';
+    const priceText = price == null ? 'Price on request' : '+' + moneyText(price, money);
+    return '<label class="aed-inline-option"><input type="' + type + '" name="' + encode(name, esc) + '" value="' + encode(addon.id, esc) + '" data-aed-addon="' + encode(addon.id, esc) + '" data-aed-addon-price="' + (price == null ? '' : price) + '"> <span>' + encode(addon.name, esc) + ' <strong>' + encode(priceText, esc) + '</strong></span></label>';
   }
 
   function groupsMarkup(device, products, esc, money) {
     const groups = groupedAddons(device, products);
-    if (!groups.length) return '<p class="aed-inline-note">No compatible add-ons are listed for this AED right now. You can still buy the AED on its own.</p>';
+    if (!groups.length) return '<p class="aed-inline-note">No compatible add-ons are listed for this AED right now. You can still continue with the AED on its own.</p>';
     return groups.map((group) => {
       const none = group.exclusive
         ? '<label class="aed-inline-option"><input type="radio" name="aed-addon-' + encode(group.exclusive, esc) + '" value="" data-aed-addon-none="' + encode(group.exclusive, esc) + '" checked> <span>None</span></label>'
@@ -172,7 +191,12 @@ const AedInline = (() => {
     const course = options.course || '';
     const stock = options.stock || '';
     const amount = Number(product && product.amount) || 0;
-    return '<div class="product-purchase" id="aed-inline-config" data-aed-id="' + encode(product.id, esc) + '" data-aed-price="' + amount + '">' + image + '<h2>' + encode(product.name, esc) + '</h2><p><span class="pill">' + encode(product.category, esc) + '</span>' + stock + '</p>' + facts + price + availability + course + '<div class="aed-inline-options">' + groupsMarkup(product, products, esc, money) + '</div>' + readyMarkup(esc) + '<p class="aed-inline-total" id="aed-inline-total" aria-live="polite">Package total: <strong>' + encode(moneyText(amount, money), esc) + '</strong></p><label class="quote-quantity">Quantity <input type="number" min="1" max="99" value="1" data-quote-card-quantity aria-label="Quantity for ' + encode(product.name, esc) + '"></label><div class="actions"><button class="btn" type="button" data-aed-inline-add="' + encode(product.id, esc) + '">Add to Cart</button></div></div>';
+    const cart = cartAction(product);
+    const totalText = addonAmount(product) == null && !(product && product.price_verified === true && amount > 0) ? 'Price on request' : moneyText(amount, money);
+    const action = cart
+      ? '<button class="btn" type="button" data-aed-inline-add="' + encode(product.id, esc) + '">Add to Cart</button>'
+      : '<button class="btn" type="button" data-aed-inline-quote="' + encode(product.id, esc) + '">Request a Quote</button>';
+    return '<div class="product-purchase" id="aed-inline-config" data-aed-id="' + encode(product.id, esc) + '" data-aed-price="' + amount + '">' + image + '<h2>' + encode(product.name, esc) + '</h2><p><span class="pill">' + encode(product.category, esc) + '</span>' + stock + '</p>' + facts + price + availability + course + '<div class="aed-inline-options">' + groupsMarkup(product, products, esc, money) + '</div>' + readyMarkup(esc) + '<p class="aed-inline-total" id="aed-inline-total" aria-live="polite">Package total: <strong>' + encode(totalText, esc) + '</strong></p><label class="quote-quantity">Quantity <input type="number" min="1" max="99" value="1" data-quote-card-quantity aria-label="Quantity for ' + encode(product.name, esc) + '"></label><div class="actions">' + action + '</div></div>';
   }
 
   function selectedUpgrade(root) {
@@ -198,23 +222,47 @@ const AedInline = (() => {
     const ready = { included: 'Bronze', upgrade, label: readyLabel(upgrade) };
     const addons = selectedAddons(root, device, products);
     const items = [{ productId: device.id, quantity, soteriaReady: ready }].concat(addons.map((addon) => ({ productId: addon.id, quantity: 1 })));
-    const deviceAmount = Number(device.amount) || 0;
-    const total = deviceAmount * quantity + addons.reduce((sum, addon) => sum + (addonAmount(addon) || 0), 0);
-    return { items, addons, quantity, upgrade, ready, total };
+    const deviceAmount = addonAmount(device);
+    const addonTotal = addons.reduce((sum, addon) => sum + (addonAmount(addon) || 0), 0);
+    const priced = deviceAmount != null || addons.some((addon) => addonAmount(addon) != null);
+    const total = (deviceAmount || 0) * quantity + addonTotal;
+    return { items, addons, quantity, upgrade, ready, total, priced };
+  }
+
+  function quoteDetails(device, chosen) {
+    const lines = [
+      'AED package quote',
+      'AED: ' + (device && device.name || 'AED') + ' x ' + (chosen && chosen.quantity || 1),
+      'Add-ons: ' + (chosen && chosen.addons && chosen.addons.length ? chosen.addons.map((addon) => addon.name).join(', ') : 'none'),
+      chosen && chosen.ready ? chosen.ready.label : readyLabel('')
+    ];
+    return lines.join('\n');
+  }
+
+  function quoteHref(device, chosen) {
+    const params = new URLSearchParams();
+    params.set('service', 'AED Sales');
+    params.set('product', device && device.name || '');
+    params.set('details', quoteDetails(device, chosen));
+    if (chosen && chosen.ready && chosen.ready.upgrade) params.set('ready', chosen.ready.upgrade);
+    return '/request-quote?' + params.toString();
   }
 
   function updateTotal(root, device, products, money) {
     const box = root && root.querySelector ? root.querySelector('#aed-inline-total') : (typeof document !== 'undefined' ? document.getElementById('aed-inline-total') : null);
     if (!box || !device) return;
     const current = selection(root || (typeof document !== 'undefined' ? document.getElementById('aed-inline-config') : null), device, products);
-    box.innerHTML = 'Package total: <strong>' + moneyText(current.total, money) + '</strong>';
+    box.innerHTML = 'Package total: <strong>' + (current.priced ? moneyText(current.total, money) : 'Price on request') + '</strong>';
   }
 
   return {
     UPGRADES,
     isDevice,
     canConfigure,
+    cartAction,
     compatibleAddons,
+    quoteHref,
+    quoteDetails,
     groupedAddons,
     groupLabel,
     normalizeUpgrade,
