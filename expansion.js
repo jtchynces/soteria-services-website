@@ -257,16 +257,13 @@ const ONLINE_COURSE_GROUPS = [
   ['remote-wilderness', 'Remote & Wilderness Safety']
 ];
 function redCrossCourses() { return products().filter(product => product.category === 'Online Courses' && product.tag === 'Canadian Red Cross'); }
-function courseFacts(course) {
-  return typeof CatalogueSections !== 'undefined' && CatalogueSections.courseDetailsMarkup ? CatalogueSections.courseDetailsMarkup(course, esc) : '';
-}
 function courseHref(course) {
   if (typeof productPath === 'function') return productPath(course);
   return '/products/' + encodeURIComponent(course && course.id || '');
 }
 function trainingCourseCard(course) {
   const action = typeof productAction === 'function' ? productAction(course) : (typeof CatalogueSections !== 'undefined' && CatalogueSections.productAction ? CatalogueSections.productAction(course, esc, typeof quoteUrl === 'function' ? quoteUrl : undefined) : '');
-  return '<article class="card service-card course-card"><div><span class="pill">In-person training</span><h3><a href="' + courseHref(course) + '" data-link>' + esc(course.name) + '</a></h3><p>' + esc(course.description || '') + '</p>' + courseFacts(course) + (typeof CourseSheets !== 'undefined' ? CourseSheets.linkHtml(course, esc) : '') + (typeof productPriceMarkup === 'function' ? productPriceMarkup(course) : '') + '</div>' + (action ? '<div class="actions">' + action + '</div>' : '') + '</article>';
+  return '<article class="card service-card course-card"><div><span class="pill">In-person training</span><h3><a href="' + courseHref(course) + '" data-link>' + esc(course.name) + '</a></h3><p>' + esc(course.description || '') + '</p>' + (typeof CourseSheets !== 'undefined' ? CourseSheets.linkHtml(course, esc) : '') + (typeof productPriceMarkup === 'function' ? productPriceMarkup(course) : '') + '</div>' + (action ? '<div class="actions">' + action + '</div>' : '') + '</article>';
 }
 function redCrossCard(course) {
   const audience = course.audience ? '<p><strong>Who it\'s for:</strong> ' + esc(course.audience) + '</p>' : '';
@@ -304,7 +301,7 @@ function trainingCatalog() {
     ['Workplace safety', 'Ask about available online and in-person safety courses. Course availability, certification and provider details are confirmed before booking.']
   ], 'Request Corporate Training', '/corporate-training');
   const serviceArea = FirstAidTrainingCopy.cardHtml(esc);
-  const page = catalog.replace('<section class="section">', serviceArea + '<section class="section">') + '<section class="section"><h2>Online Courses</h2><p>Explore online course availability and enrollment inquiries.</p><a class="btn secondary" href="/online-courses" data-link>Canadian Red Cross Online Courses</a><h2>Available Training</h2><div class="grid three course-grid">' + (courses.length ? courses.map(trainingCourseCard).join('') : '<p>Contact us for current courses and dates.</p>') + '</div></section>';
+  const page = catalog.replace('<section class="section">', serviceArea + '<section class="section">') + '<section class="section"><h2>Online Courses</h2><p>Explore online course availability and enrollment inquiries.</p><a class="btn secondary" href="/online-courses" data-link>Canadian Red Cross Online Courses</a><h2>Available Training</h2><p>Group and workplace bookings are available in Wallaceburg, across Chatham-Kent, and on-site for companies and workplaces.</p><div class="grid three course-grid">' + (courses.length ? courses.map(trainingCourseCard).join('') : '<p>Contact us for current courses and dates.</p>') + '</div></section>';
   return page.replace('</section>', '</section>' + trustStripMarkup());
 }
 

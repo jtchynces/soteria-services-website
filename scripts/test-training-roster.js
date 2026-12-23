@@ -81,11 +81,7 @@ function roster(list) {
     assert.equal(!!course.contact_for_pricing, contact);
     assert.equal(course.training_source, 'config');
     assert.doesNotMatch(course.description, /WSIB/i);
-    assert.ok(course.learns);
-    assert.ok(course.audience);
-    assert.ok(course.duration);
-    assert.ok(course.delivery);
-    assert.ok(course.group_booking);
+    assert.ok(course.description.length > 80);
   }
   assert.equal(training.filter((product) => product.price_note && product.price_note !== '+ HST').length, 0);
   assert.ok(training.every((product) => product.category === 'First Aid Training'));

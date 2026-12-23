@@ -176,29 +176,15 @@ var CatalogueSections = {
   },
   courseDetailsMarkup(product, esc) {
     var encode = esc || function (value) { return String(value || ''); };
-    if (!product) return '';
-    var rows = [
-      ['What you learn', product.learns],
-      ['Who it\'s for', product.audience],
-      ['Duration', product.duration],
-      ['Prerequisites', product.prerequisites],
-      ['Certification', product.certification],
-      ['Format', product.delivery],
-      ['Group booking', product.group_booking]
-    ];
-    var items = [];
-    for (var i = 0; i < rows.length; i++) {
-      var text = String(rows[i][1] || '').replace(/\s+/g, ' ').trim();
-      if (!text) continue;
-      items.push('<div><dt>' + encode(rows[i][0]) + '</dt><dd>' + encode(text) + '</dd></div>');
-    }
-    if (!items.length) return '';
-    return '<dl class="course-facts">' + items.join('') + '</dl>';
+    if (!product || CatalogueSections.isTrainingProduct(product)) return '';
+    var audience = String(product.audience || '').replace(/\s+/g, ' ').trim();
+    if (!audience) return '';
+    return '<p><strong>Who it\'s for:</strong> ' + encode(audience) + '</p>';
   },
   productDescriptionMarkup(product, esc, compact) {
     var encode = esc || function (value) { return String(value || ''); };
     var text = String(product && product.description || '').trim();
-    if (text.length <= CatalogueSections.DESCRIPTION_FOLD) return '<p>' + encode(text) + '</p>';
+    if (CatalogueSections.isTrainingProduct(product) || CatalogueSections.isRedCrossCourse(product) || text.length <= CatalogueSections.DESCRIPTION_FOLD) return '<p>' + encode(text) + '</p>';
     var lead = text.slice(0, 160).replace(/\s+\S*$/, '');
     return '<p>' + encode(lead) + '…</p><details class="product-contents' + (compact ? ' compact' : '') + '"><summary>What\'s inside</summary><p>' + encode(text) + '</p></details>';
   },

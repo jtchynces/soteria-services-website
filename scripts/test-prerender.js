@@ -259,9 +259,10 @@ function jsonLd(html) {
     }
     if (route === '/courses') {
       assert.match(main[0], /Basic Life Support/);
-      assert.match(main[0], /Who it(?:'|&#39;)s for/);
       assert.match(main[0], /40 hours/);
+      assert.match(main[0], /Download course info sheet \(PDF\)/);
       assert.doesNotMatch(main[0], /A basic life support course/);
+      assert.doesNotMatch(main[0], /course-facts|What you learn/);
     }
     assert.doesNotMatch(html, /mask fit|fit testing|respirator fit/i);
     assert.doesNotMatch(html, /Soteria Pulse/);
