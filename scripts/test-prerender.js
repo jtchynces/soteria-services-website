@@ -166,6 +166,27 @@ function jsonLd(html) {
       assert.equal(schema['@type'], 'WebPage');
       assert.notEqual(schema['@type'], 'Service');
       assert.notEqual(schema['@type'], 'Course');
+    } else if (['/emergency-management', '/health-safety', '/medical-services'].includes(route)) {
+      const offerings = {
+        '/emergency-management': ['Planning and assessment', 'Exercises and improvement', 'Emergency operations', 'IMS and EMO training'],
+        '/medical-services': ['Event coverage', 'Remote medical coverage'],
+        '/health-safety': ['Workplace training', 'Training needs', 'Equipment and readiness']
+      }[route];
+      assert.equal(schema['@type'], undefined);
+      assert.ok(Array.isArray(schema['@graph']));
+      assert.deepEqual(schema['@graph'].map((node) => node['@type']), offerings.map(() => 'Service'));
+      assert.deepEqual(schema['@graph'].map((node) => node.name), offerings);
+      assert.match(main[0], /Who it(?:'|&#39;)s for/);
+      assert.match(main[0], /What you get/);
+      assert.match(main[0], /How it works/);
+      assert.match(main[0], /Related services/);
+      assert.match(main[0], /id="service-cta"/);
+      assert.match(main[0], /Request a Quote/);
+      assert.match(main[0], /548-378-2140/);
+      assert.match(main[0], /josh@soteriaservices.net/);
+      assert.match(main[0], /id="service-notes"/);
+      assert.doesNotMatch(main[0], /\b(ask about|discuss|explore|inquire)\b/i);
+      assert.doesNotMatch(main[0], /content\(/);
     } else if (route !== '/') {
       assert.equal(schema['@type'], 'Service');
     }
@@ -180,7 +201,7 @@ function jsonLd(html) {
       '/emergency-management': 'authorization',
       '/health-safety': 'WHMIS',
       '/medical-coverage-request': 'evacuation arrangements',
-      '/medical-services': 'Request Medical Coverage',
+      '/medical-services': 'Event coverage',
       '/request-quote': 'id="quote-form"',
       '/soteria-ready': 'id="ready-inquiry"',
       '/why-soteria': 'Why Soteria?',

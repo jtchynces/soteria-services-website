@@ -1,8 +1,8 @@
 const expansionSeo = {
-  '/medical-services': ['Medical Services Ontario | Soteria Services', 'Request event, industrial and remote medical coverage for organizations and communities.'],
+  '/medical-services': ['Medical Services in Chatham-Kent and Southwestern Ontario | Soteria Services', 'Plan event medical coverage and remote medical coverage with Soteria Services in Wallaceburg, Chatham-Kent, and Southwestern Ontario.'],
   '/remote-medical-services': ['Remote & Industrial Medical Services | Soteria Services', 'Explore remote medical coverage, rotational staffing inquiries and response planning for industrial and northern sites.'],
-  '/emergency-management': ['Emergency Management Consulting Ontario | Soteria Services', 'Emergency response planning, preparedness assessments, exercises and incident management support for organizations and communities.'],
-  '/health-safety': ['Workplace Health & Safety Training | Soteria Services', 'Workplace safety training and consultation inquiries, including WHMIS, PPE and emergency preparedness.'],
+  '/emergency-management': ['Emergency Management in Wallaceburg and Southwestern Ontario | Soteria Services', 'Develop emergency plans, run exercises, and strengthen emergency operations with Soteria Services in Wallaceburg, Chatham-Kent, and Southwestern Ontario.'],
+  '/health-safety': ['Workplace Health and Safety in Wallaceburg, Chatham-Kent | Soteria Services', 'Close workforce training gaps with WHMIS, TDG, PPE and workplace readiness support from Soteria Services in Wallaceburg and Southwestern Ontario.'],
   '/corporate-training': ['Corporate First Aid Training | Soteria Services', 'Request workplace first aid and CPR training for your organization.'],
   '/medical-coverage-request': ['Request Medical Coverage | Soteria Services', 'Request event or remote medical coverage for your organization.'],
   '/about': ['About Soteria Services | Wallaceburg, Ontario', 'Founded in 2017, Soteria Services is a Canadian emergency preparedness, health and safety, and training company headquartered in Wallaceburg, Ontario. We help organizations protect their people through practical training, equipment, and planning.'],
@@ -325,24 +325,9 @@ const expansionRoutes = {
   '/courses': trainingCatalog,
   '/online-courses': onlineCourses,
   '/soteria-ready': soteriaReady,
-  '/medical-services': () => expansionPage('Medical Services', 'Medical coverage inquiries for events, industrial operations and remote worksites.', [
-    ['Event coverage', content('event-medical-services').body || 'Coverage can be discussed for festivals, sporting events, concerts, community gatherings and corporate events.'],
-    ['Remote medical coverage', 'Request remote medical coverage for a site away from your main workplace. Share the location, dates and crew size. Sending a request does not confirm that coverage is available.'],
-    ['What to include', 'Tell Soteria the site, the dates and how many people are expected. Soteria will follow up.'],
-    ['Service arrangements', 'Availability and scope are confirmed by Soteria after the request. This page does not confirm coverage.']
-  ], 'Request Medical Coverage', '/medical-coverage-request'),
-  '/emergency-management': () => expansionPage('Emergency Management', 'Practical preparedness and response planning for organizations and communities.', [
-    ['Planning and assessment', 'Discuss emergency plans, hazard and risk assessments, business continuity and preparedness program development.'],
-    ['Exercises and improvement', 'Explore tabletop and functional exercises, after-action reviews and improvement planning.'],
-    ['Emergency operations', 'Discuss incident management procedures and emergency operations centre development.'],
-    ['IMS and EMO training', 'Interest in future training is welcome. Official course delivery is subject to the required authorization and permissions.']
-  ], 'Request a Consultation', '/request-quote?service=Readiness+Assessment'),
-  '/health-safety': () => expansionPage('Occupational Health & Safety', 'Workplace safety training and preparedness support tailored to your organization.', [
-    ['Workplace training inquiries', 'Ask about WHMIS, transportation of dangerous goods, PPE, fire safety, lockout/tagout and confined space awareness.'],
-    ['Training needs', 'Discuss training needs assessments, workplace emergency procedures and practical safety program support.'],
-    ['Equipment and readiness', 'Explore AED program development, first aid supplies and compliance support.'],
-    ['Training scope', 'Awareness courses are distinct from regulated certifications. Availability and qualifications are confirmed before booking.']
-  ], 'Explore Soteria Ready', '/soteria-ready'),
+  '/medical-services': () => serviceOfferingPage(medicalServicesPage),
+  '/emergency-management': () => serviceOfferingPage(emergencyManagementPage),
+  '/health-safety': () => serviceOfferingPage(healthSafetyPage),
   '/corporate-training': () => businessInquiry('training'),
   '/medical-coverage-request': () => businessInquiry('medical'),
   '/about': aboutPage
@@ -352,6 +337,181 @@ function aboutPhoneLink() {
   if (typeof companyPhoneMarkup === 'function') return companyPhoneMarkup('about-cta-phone');
   return '<a class="contact-link about-cta-phone" data-company-phone href="tel:+15483782140">548-378-2140</a>';
 }
+
+function serviceEmailAddress() {
+  if (typeof setting === 'function') {
+    const email = String(setting('company_email') || '').trim();
+    if (email) return email;
+  }
+  return 'josh@soteriaservices.net';
+}
+
+function serviceEmailLink() {
+  const email = serviceEmailAddress();
+  const shown = typeof safeEmailText === 'function' ? safeEmailText(email) : esc(email);
+  return '<a class="contact-link about-cta-email" href="mailto:' + esc(email) + '">' + shown + '</a>';
+}
+
+function serviceOfferCard(offer) {
+  return '<article class="card service-offer"><h2>' + esc(offer.title) + '</h2><p>' + esc(offer.summary) + '</p><h3>Who it\'s for</h3><p>' + esc(offer.who) + '</p><h3>What you get</h3><p>' + esc(offer.deliverable) + '</p></article>';
+}
+
+function serviceHowItWorks(steps) {
+  return '<section class="section" id="how-it-works"><h2>How it works</h2><ol class="service-steps">' + steps.map((step, index) => '<li><strong>' + (index + 1) + '. ' + esc(step[0]) + '</strong><p>' + esc(step[1]) + '</p></li>').join('') + '</ol></section>';
+}
+
+function serviceRelatedLinks(intro, links) {
+  return '<section class="section" id="related-services"><h2>Related services</h2><p>' + esc(intro) + '</p><div class="service-related">' + links.map((link) => '<a class="btn secondary" href="' + link[1] + '" data-link>' + esc(link[0]) + '</a>').join('') + '</div></section>';
+}
+
+function serviceCtaBanner(heading, summary) {
+  return '<section class="about-cta" id="service-cta"><div class="about-cta-inner"><h2>' + esc(heading) + '</h2><p>' + esc(summary) + '</p><p class="about-cta-phone-line"><span>Phone</span> ' + aboutPhoneLink() + '</p><p class="about-cta-phone-line"><span>Email</span> ' + serviceEmailLink() + '</p><div class="actions"><a class="btn" href="/request-quote" data-link>Request a Quote</a></div></div></section>';
+}
+
+function serviceNotes(notes) {
+  return '<section class="section service-notes" id="service-notes"><h2>Notes</h2><ul>' + notes.map((note) => '<li>' + esc(note) + '</li>').join('') + '</ul></section>';
+}
+
+function serviceOfferingPage(page) {
+  const grid = page.offers.length === 3 ? 'three' : 'two';
+  return hero(esc(page.title), esc(page.hero), 'Contact Us')
+    + '<section class="section" id="service-offers"><div class="grid ' + grid + '">' + page.offers.map(serviceOfferCard).join('') + '</div></section>'
+    + serviceHowItWorks(page.steps)
+    + serviceRelatedLinks(page.relatedIntro, page.related)
+    + serviceCtaBanner(page.ctaHeading, page.ctaSummary)
+    + serviceNotes(page.notes);
+}
+
+const emergencyManagementPage = {
+  title: 'Emergency Management',
+  hero: 'Develop practical emergency response plans, test them with exercises, and strengthen emergency operations for your organization.',
+  offers: [
+    {
+      title: 'Planning and assessment',
+      summary: 'We develop emergency plans, hazard and risk assessments, business continuity plans, and preparedness programs that match your sites and operations.',
+      who: 'Organizations and communities that need a written plan for emergencies, hazards, and continuity.',
+      deliverable: 'A written plan tailored to your site, with assessment findings and recommended next steps.'
+    },
+    {
+      title: 'Exercises and improvement',
+      summary: 'We test and strengthen your emergency response with tabletop and functional exercises, after-action reviews, and improvement planning.',
+      who: 'Teams that need to practise their plans and capture what to improve.',
+      deliverable: 'An exercise, an after-action review, and an improvement plan your team can act on.'
+    },
+    {
+      title: 'Emergency operations',
+      summary: 'We build incident management procedures and emergency operations centre arrangements so response roles and coordination are clear.',
+      who: 'Organizations that coordinate emergency response through incident management or an operations centre.',
+      deliverable: 'Documented incident management procedures and emergency operations centre guidance.'
+    },
+    {
+      title: 'IMS and EMO training',
+      summary: 'We support IMS and EMO training for organizations preparing staff for incident management and emergency management roles.',
+      who: 'Organizations that want staff prepared for incident management system and emergency management office responsibilities.',
+      deliverable: 'A training arrangement scoped to your team, with official course delivery confirmed against the required authorization.'
+    }
+  ],
+  steps: [
+    ['Tell us about your needs', 'Share your organization, sites, and the preparedness work you need.'],
+    ['We assess and recommend', 'We review current plans and recommend planning, exercises, or operations support.'],
+    ['We deliver and document', 'We complete the agreed work and document the plan, findings, or exercise results.']
+  ],
+  relatedIntro: 'Medical coverage, workplace safety, equipment programs, and training sit on their own pages.',
+  related: [
+    ['Medical Services', '/medical-services'],
+    ['Safety and Consulting', '/health-safety'],
+    ['Soteria Ready', '/soteria-ready'],
+    ['Training', '/courses']
+  ],
+  ctaHeading: 'Ready to strengthen your emergency preparedness?',
+  ctaSummary: 'Request a quote for planning, exercises, or emergency operations support.',
+  notes: [
+    'Official IMS and EMO course delivery is subject to the required authorization and permissions.',
+    'Our services do not guarantee legal compliance.'
+  ]
+};
+
+const medicalServicesPage = {
+  title: 'Medical Services',
+  hero: 'Plan medical support for your event or remote operation, then confirm coverage after we review your request.',
+  offers: [
+    {
+      title: 'Event coverage',
+      summary: 'We provide event first aid coverage, medical standby, incident documentation, AED availability, first aid station setup, planning, and post-event summaries.',
+      who: 'Organizers of festivals, sporting events, concerts, community gatherings, workplace events, private events, training events, and public gatherings.',
+      deliverable: 'Coverage planning, first aid station setup, incident documentation, and a post-event summary.'
+    },
+    {
+      title: 'Remote medical coverage',
+      summary: 'We arrange remote medical coverage for a site away from your main workplace.',
+      who: 'Organizations that need medical coverage at a remote worksite.',
+      deliverable: 'A coverage review based on the location, dates, and crew size, with availability and scope confirmed after the request.'
+    }
+  ],
+  steps: [
+    ['Tell us about your needs', 'Share the site, the dates, and how many people are expected.'],
+    ['We assess and recommend', 'We review the request and recommend event or remote medical coverage.'],
+    ['We deliver and document', 'We confirm arrangements after the request and document the coverage provided.']
+  ],
+  relatedIntro: 'Emergency planning, workplace safety, preparedness programs, and training are covered separately.',
+  related: [
+    ['Emergency Management', '/emergency-management'],
+    ['Safety and Consulting', '/health-safety'],
+    ['Soteria Ready', '/soteria-ready'],
+    ['Training', '/courses']
+  ],
+  ctaHeading: 'Ready to plan medical coverage?',
+  ctaSummary: 'Request a quote for event coverage or remote medical coverage.',
+  notes: [
+    'Submitting a request does not confirm coverage.',
+    'Availability and scope are confirmed after the request.',
+    'This page does not confirm coverage.'
+  ]
+};
+
+const healthSafetyPage = {
+  title: 'Occupational Health & Safety',
+  hero: 'Identify and close workforce training gaps, and strengthen workplace equipment and readiness.',
+  offers: [
+    {
+      title: 'Workplace training',
+      summary: 'We deliver workplace training in WHMIS, transportation of dangerous goods, PPE, fire safety, lockout/tagout, and confined space awareness.',
+      who: 'Workplaces that need staff trained in these safety topics.',
+      deliverable: 'Training sessions covering the workplace topics you need.'
+    },
+    {
+      title: 'Training needs',
+      summary: 'We assess training needs, workplace emergency procedures, and practical safety program support.',
+      who: 'Organizations that need a clear picture of workforce training gaps and workplace procedures.',
+      deliverable: 'A findings and recommendations report covering training needs, emergency procedures, and safety program support.'
+    },
+    {
+      title: 'Equipment and readiness',
+      summary: 'We support AED program development, first aid supplies, and compliance support for workplace readiness.',
+      who: 'Workplaces building or maintaining first aid and AED readiness.',
+      deliverable: 'AED program recommendations, first aid supply guidance, and compliance support.'
+    }
+  ],
+  steps: [
+    ['Tell us about your needs', 'Share your workplace, workforce, and the training or readiness support you need.'],
+    ['We assess and recommend', 'We identify training gaps and recommend workplace training, procedures, or equipment support.'],
+    ['We deliver and document', 'We complete the agreed training or readiness work and document what was delivered.']
+  ],
+  relatedIntro: 'Use these pages for emergency planning, medical coverage, equipment programs, and first aid training.',
+  related: [
+    ['Emergency Management', '/emergency-management'],
+    ['Medical Services', '/medical-services'],
+    ['Soteria Ready', '/soteria-ready'],
+    ['Training', '/courses']
+  ],
+  ctaHeading: 'Ready to close workforce training gaps?',
+  ctaSummary: 'Request a quote for workplace training, training needs, or equipment and readiness support.',
+  notes: [
+    'Awareness courses are distinct from regulated certifications.',
+    'Availability and qualifications are confirmed before booking.',
+    'Our services do not guarantee legal compliance.'
+  ]
+};
 
 function aboutPage() {
   const intro = 'Founded in 2017, Soteria Services is a Canadian emergency preparedness, health and safety, and training company headquartered in Wallaceburg, Ontario. We help businesses, industries, communities, and organizations protect their people, strengthen operational resilience, and prepare for emergencies through professional training, specialized equipment, consulting, and emergency response solutions. From everyday workplace safety to complex emergency preparedness, Soteria Services is your trusted partner in building safer, more resilient organizations.';
