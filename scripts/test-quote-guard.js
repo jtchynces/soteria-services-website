@@ -388,7 +388,8 @@ const limitBody = (at) => ({ name: 'Josh Chynces', organization: 'St. Clair Coll
   assert.match(expansion, /quoteGuardBody\(data\)/);
   assert.match(expansion, /formRenderedAt/);
   assert.match(app, /quoteGuardMarkup\('quote-website'\)/);
-  assert.match(app, /quoteGuardMarkup\('aed-quote-website'\)/);
+  assert.match(app, /id="aed-configurator-picker"/);
+  assert.doesNotMatch(app, /quoteGuardMarkup\('aed-quote-website'\)/);
   assert.match(app, /turnstileSiteKey/);
   assert.match(cartSource, /name="company_website"/);
   assert.match(cartSource, /formRenderedAt/);

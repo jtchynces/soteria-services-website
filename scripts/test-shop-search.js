@@ -82,9 +82,8 @@ assert.match(allProducts, /<h1>Shop Equipment<\/h1>/);
 assert.match(allProducts, /ZOLL AED 3/);
 assert.match(allProducts, /Adult Pads/);
 assert.doesNotMatch(allProducts, /shop-pager/);
-assert.match(allProducts, /<div class="actions"><a class="btn" href="\/aed-configurator" data-link>Build an AED Package<\/a><\/div>/);
-assert.doesNotMatch(allProducts, /All courses/);
-assert.equal((allProducts.match(/\/aed-configurator/g) || []).length, 1);
+assert.match(allProducts, /<div class="actions"><a class="btn" href="\/shop\?group=aeds" data-link>Shop AEDs<\/a><\/div>/);
+assert.doesNotMatch(allProducts, /All courses|aed-configurator|Build an AED Package/);
 
 assert.equal(context.isTrainingManikinProduct({ category:'CPR Prompt', name:'CPR Prompt Heads', description:'Extra head pack' }), true);
 assert.equal(context.isTrainingManikinProduct({ category:'Manikins & Supplies', name:'Little Anne Lungs', description:'For use with a CPR training manikin' }), true);
@@ -122,10 +121,9 @@ assert.doesNotMatch(aeds, /PRESTAN Adult/);
 assert.equal(canonical.href, 'https://www.soteriaservices.net/shop?group=aeds');
 assert.equal(ogUrl.content, 'https://www.soteriaservices.net/shop?group=aeds');
 assert.equal(context.document.title, 'AEDs | Soteria Services');
-assert.match(aeds, /<p class="aed-package-link"><a href="\/aed-configurator" data-link>Build an AED Package<\/a><\/p>/);
-assert.doesNotMatch(aeds, /class="btn"[^>]*>Build an AED Package/);
+assert.match(aeds, /<p class="aed-package-link">Choose an AED to configure compatible add-ons and Soteria Ready on its product page\.<\/p>/);
+assert.doesNotMatch(aeds, /class="btn"[^>]*>Build an AED Package|aed-configurator/);
 assert.doesNotMatch(aeds, /All courses/);
-assert.equal((aeds.match(/\/aed-configurator/g) || []).length, 1);
 assert.equal(context.isOtherSupply({ name:'Training Program', category:'First Aid Supplies', description:'Training Program', enabled:true }), false);
 assert.equal(context.isPrestanTrainingProduct({ name:'Little Anne Lungs', category:'Manikins & Supplies', description:'For use with a CPR training manikin' }), true);
 assert.equal(context.isPrestanTrainingProduct({ name:'PRESTAN Adult', category:'PRESTAN Equipment', description:'Manikin' }), true);
@@ -178,13 +176,13 @@ for (const file of ['index.html', '404.html']) {
   const html = fs.readFileSync(file, 'utf8');
   const menu = html.match(/id="nav-shop"[\s\S]*?<\/div>/);
   assert.ok(menu, file);
-  assert.match(menu[0], /href="\/shop"(?: data-link)?>All Products<\/a><a href="\/shop\?group=aeds"(?: data-link)?>AEDs<\/a><a href="\/aed-configurator"(?: data-link)?>AED Configurator<\/a><a href="\/shop\?group=aed-accessories"(?: data-link)?>AED Accessories<\/a><a href="\/shop\?category=First%20Aid%20Kits%20%26%20Refills"(?: data-link)?>First Aid Kits<\/a><a href="\/shop\?group=prestan"(?: data-link)?>Prestan Training<\/a><a href="\/shop\?group=supplies"(?: data-link)?>Other Supplies<\/a>/);
-  assert.doesNotMatch(menu[0], /aed-sales-programs|AED Programs/);
-  assert.equal((menu[0].match(/aed-configurator/g) || []).length, 1);
+  assert.match(menu[0], /href="\/shop"(?: data-link)?>All Products<\/a><a href="\/shop\?group=aeds"(?: data-link)?>AEDs<\/a><a href="\/shop\?group=aed-accessories"(?: data-link)?>AED Accessories<\/a><a href="\/shop\?category=First%20Aid%20Kits%20%26%20Refills"(?: data-link)?>First Aid Kits<\/a><a href="\/shop\?group=prestan"(?: data-link)?>Prestan Training<\/a><a href="\/shop\?group=supplies"(?: data-link)?>Other Supplies<\/a>/);
+  assert.doesNotMatch(menu[0], /aed-sales-programs|AED Programs|aed-configurator|AED Configurator/);
 }
 const appSource = fs.readFileSync('app.js', 'utf8');
 assert.match(appSource, /'\/aed-sales-programs':\(\)=>servicePage\('aed-sales-programs'\)/);
-assert.match(appSource, /href="\/aed-configurator" data-link>Open AED Configurator<\/a>/);
+assert.match(appSource, /href="\/shop\?group=aeds" data-link>Shop AEDs<\/a>/);
+assert.doesNotMatch(appSource, /Open AED Configurator|Build an AED Package/);
 assert.match(fs.readFileSync('sitemap.xml', 'utf8'), /<loc>https:\/\/www\.soteriaservices\.net\/aed-configurator<\/loc>/);
 const productDetail = appSource.split(/\r?\n/).find((line) => line.startsWith('function productDetail('));
 const detailContext = {
@@ -194,6 +192,7 @@ const detailContext = {
   products: () => [{ id: 'zoll', name: 'ZOLL AED 3', category: 'AED Devices', description: 'Defibrillator', tag: '' }],
   hero: (title) => '<h1>' + title + '</h1>',
   esc: String,
+  money: (cents) => '$' + (Number(cents) / 100).toFixed(2),
   productImage: () => '',
   stockPill: () => '',
   productPriceMarkup: () => '',
@@ -202,18 +201,32 @@ const detailContext = {
   productDescription: () => '<p>Defibrillator</p>'
 };
 vm.createContext(detailContext);
-vm.runInContext(productDetail + '\nthis.html = productDetail();', detailContext);
-assert.match(detailContext.html, /<p class="aed-package-link"><a href="\/aed-configurator" data-link>Build an AED Package<\/a><\/p>/);
-assert.equal((detailContext.html.match(/Build an AED Package/g) || []).length, 1);
-assert.equal((detailContext.html.match(/data-quote-add/g) || []).length, 1);
+vm.runInContext(['aed-sheet.js', 'aed-catalog.js', 'aed-inline.js'].map((file) => fs.readFileSync(file, 'utf8')).join('\n') + '\n' + productDetail + '\nthis.html = productDetail();', detailContext);
+assert.doesNotMatch(detailContext.html, /Build an AED Package|aed-configurator|aed-package-link/);
+assert.match(detailContext.html, /Includes Soteria Ready Bronze/);
 detailContext.products = () => [{ id: 'pads', name: 'Adult Pads', category: 'AED Pads & Batteries', description: 'Pads', tag: '' }];
 detailContext.route = () => '/products/pads';
 vm.runInContext('this.pads = productDetail();', detailContext);
-assert.doesNotMatch(detailContext.pads, /aed-configurator/);
-detailContext.products = () => [{ id: 'zoll', name: 'ZOLL AED 3', category: 'AED Devices', description: 'Defibrillator', tag: '' }];
+assert.doesNotMatch(detailContext.pads, /aed-configurator|Soteria Ready/);
+detailContext.products = () => [{ id: 'zoll', name: 'ZOLL AED 3', category: 'AED Devices', description: 'Defibrillator', tag: '', amount: 255500, price_verified: true }];
 detailContext.route = () => '/products/zoll';
-detailContext.productAction = () => '<a class="btn" href="/aed-configurator" data-link>Build an AED Package</a>';
-vm.runInContext('this.duplicate = productDetail();', detailContext);
-assert.equal((detailContext.duplicate.match(/\/aed-configurator/g) || []).length, 1);
-assert.doesNotMatch(detailContext.duplicate, /aed-package-link/);
+detailContext.CatalogueSections = Object.assign({}, detailContext.CatalogueSections, { productActionKind: () => 'cart' });
+vm.runInContext('this.configured = productDetail();', detailContext);
+assert.match(detailContext.configured, /id="aed-inline-config"/);
+assert.match(detailContext.configured, /Soteria Ready/);
+assert.match(detailContext.configured, /Compare Soteria Ready tiers/);
+assert.match(detailContext.configured, /No upgrade — Bronze \(included\)/);
+assert.doesNotMatch(detailContext.configured, /Build an AED Package|aed-configurator/);
+assert.equal((detailContext.configured.match(/Add to Cart/g) || []).length, 1);
+detailContext.products = () => [{ id: 'sos-zoll-aed-3', name: 'ZOLL AED 3', category: 'AED Sales', description: 'Defibrillator', tag: '', mode: 'request_quote', amount: 0, enabled: true }];
+detailContext.route = () => '/products/sos-zoll-aed-3';
+detailContext.CatalogueSections = Object.assign({}, detailContext.CatalogueSections, { productActionKind: () => 'quote' });
+detailContext.productPriceMarkup = () => '<p><strong>Price on request</strong></p>';
+detailContext.productAction = () => '<a class="btn" href="/request-quote">Request a Quote</a>';
+vm.runInContext('this.preview = productDetail();', detailContext);
+assert.match(detailContext.preview, /id="aed-inline-config"/);
+assert.match(detailContext.preview, /data-aed-inline-quote="sos-zoll-aed-3"/);
+assert.match(detailContext.preview, /Request a Quote/);
+assert.match(detailContext.preview, /Soteria Ready/);
+assert.doesNotMatch(detailContext.preview, /data-aed-inline-add=/);
 console.log('Equipment search and filter checks passed.');

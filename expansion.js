@@ -229,9 +229,9 @@ function paintShopResults() {
   results.innerHTML = shopResultsMarkup(products().filter(publicShopProduct), query, category, group, shopResultPage);
 }
 function shopPackagePrompt(group) {
-  if (group && group.id === 'aeds') return '<p class="aed-package-link"><a href="/aed-configurator" data-link>Build an AED Package</a></p>';
+  if (group && group.id === 'aeds') return '<p class="aed-package-link">Choose an AED to configure compatible add-ons and Soteria Ready on its product page.</p>';
   if (group) return '';
-  return '<div class="actions"><a class="btn" href="/aed-configurator" data-link>Build an AED Package</a></div>';
+  return '<div class="actions"><a class="btn" href="/shop?group=aeds" data-link>Shop AEDs</a></div>';
 }
 function shopEquipment() {
   const inventory = products().filter(publicShopProduct);
