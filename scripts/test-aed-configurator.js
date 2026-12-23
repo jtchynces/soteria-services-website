@@ -143,12 +143,14 @@ const pickerContext = {
   productPath: product => '/products/' + product.id,
   esc: value => String(value || ''),
   hero: title => '<h1>' + title + '</h1>',
-  ProductProvider: { loadAEDConfigurator: () => AedCatalog.build(source) }
+  ProductProvider: { loadAEDConfigurator: () => AedCatalog.build(source) },
+  wsibConstructionAedCallout: () => '<aside class="card wsib-aed-callout" id="wsib-aed-reimbursement"><h2>WSIB Construction AED Reimbursement</h2></aside>'
 };
 vm.createContext(pickerContext);
 const pickerFn = app.split(/\r?\n/).find(line => line.startsWith('function aedConfigurator('));
 vm.runInContext(pickerFn + '\nthis.html = aedConfigurator();', pickerContext);
 assert.match(pickerContext.html, /id="aed-configurator-picker"/);
+assert.match(pickerContext.html, /id="wsib-aed-reimbursement"/);
 assert.match(pickerContext.html, /ZOLL AED 3/);
 assert.match(pickerContext.html, /Configure this AED/);
 assert.match(pickerContext.html, /href="\/products\/sos-zoll-aed-3"/);

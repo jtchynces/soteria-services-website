@@ -76,4 +76,18 @@ body.not-found-page .hero .actions .btn.secondary{background:#fff;color:var(--bl
 .aed-inline-note{margin:8px 0 0;font-size:14px}
 .aed-inline-total{margin:16px 0 0;font-size:20px;color:var(--blue)}
 .cart-ready-note{display:inline-block;margin-top:6px;color:var(--ink);font-weight:700}
+.wsib-aed-section{padding-top:clamp(28px,4vw,40px);padding-bottom:0}
+.wsib-aed-wrap{margin:22px 0 0}
+.wsib-aed-wrap[hidden]{display:none}
+.wsib-aed-callout{background:var(--soft);margin:0}
+.wsib-aed-callout h2{font-size:clamp(22px,2.4vw,28px);line-height:1.15;margin:8px 0 10px;color:var(--blue)}
+.wsib-aed-callout p{color:var(--ink)}
+.wsib-aed-facts{margin:0 0 14px;padding-left:20px;color:var(--ink)}
+.wsib-aed-facts li{margin:0 0 8px}
+.wsib-aed-callout .actions{margin-top:6px}
+.wsib-aed-contact{margin:14px 0 0;font-size:15px;color:var(--muted)}
+.wsib-aed-contact a,.wsib-aed-callout a:not(.btn){color:var(--blue);font-weight:750;text-decoration:underline;text-underline-offset:3px}
+.wsib-aed-contact a[href^="tel:"]{white-space:nowrap}
+.wsib-aed-callout a:focus-visible{outline:3px solid #ffcf3f;outline-offset:3px;border-radius:6px}
+@media(max-width:640px){.wsib-aed-callout .actions .btn{width:100%}}
 
