@@ -19,14 +19,18 @@ const CatalogueSections = require('../catalogue-sections');
 const ProductSlugs = require('../lib/product-slugs');
 const {
   FEED_PATH,
+  PRODUCTS_FEED_PATH,
   GOOGLE_PRODUCT_CATEGORY,
+  KIT_GOOGLE_PRODUCT_CATEGORY,
   cleanText,
   includedInFeed,
   availabilityOf,
   manufacturerPart,
   buildMerchantFeed,
+  buildProductsFeed,
   shippingOffer,
-  writeMerchantFeed
+  writeMerchantFeed,
+  writeProductsFeed
 } = require('../lib/merchant-feed');
 const shippingConfig = require('../config/shipping');
 const { quoteShipping } = require('../lib/shipping');
@@ -46,6 +50,42 @@ const INCLUDED_SLUGS = [
   'zoll-aed-3',
   'zoll-aed-plus'
 ];
+const INCLUDED_KIT_SLUGS = [
+  'biohazard-spill-clean-up-kit',
+  'burn-electrical',
+  'bus-csa-d250-d409-02-36-unit-metal-box',
+  'bus-csa-d250-d409-02-36-unit-plastic-box',
+  'emergency-kit',
+  'federal-marine-type-c-36-unit-plastic-box',
+  'manitoba-25-workers-plastic-box',
+  'marine-recreational-boating-deluxe',
+  'office-kit-deluxe',
+  'ont-regulation-2-nylon-1st-aid-kit',
+  'ont-sec-10-6-first-aid-kit-16-200-metal',
+  'ontario-pool-spa-kit',
+  'ontario-restaurant-food-processing-standard',
+  'restaurant-deluxe-1st-aid-kit',
+  'sports-deluxe-16-unit-plastic-box',
+  'water-jel-emergency-burn-kit-iv',
+  'water-sports-i-plastic-waterproof-case'
+];
+const EXCLUDED_KIT_SLUGS = [
+  'nylon-soft-pack-belt-large',
+  'plastic-box-10-unit-8-1-2-x-5-3-8-x-3-1-8',
+  'first-aid-kit-inspection-tags-5-package',
+  'sign-first-aid-kit',
+  'security-seals-25-pack',
+  'cpr-barrierpocket-mask-in-hard-case',
+  'athletic-standard-kit-refill',
+  'bleeding-shock-birth-replacement-pack',
+  'hikers-pouch-empty',
+  'trauma-bag-insert-red-bleeding',
+  '1st-aid-container',
+  'athletic-standard-utility-box-plastic-medium',
+  'trauma-crisis-standard-nylon-small'
+];
+const QUOTE_SENTENCE = /Contact Soteria for a quotation and configuration details/i;
+const AEDS_XML_SHA256 = '9934e51b51348672c8bc3d0c5a0199f0bde0011e331f3d474ceb94074fe82847';
 
 function unescapeXml(value) {
   return String(value)
@@ -183,7 +223,9 @@ function unit(overrides) {
 
 (async () => {
   assert.equal(FEED_PATH, '/merchant/aeds.xml');
+  assert.equal(PRODUCTS_FEED_PATH, '/merchant/products.xml');
   assert.equal(GOOGLE_PRODUCT_CATEGORY, '3230');
+  assert.equal(KIT_GOOGLE_PRODUCT_CATEGORY, '510');
   assert.equal(cleanText('<p>AED from SOS Emergency Response Technologies at https://www.sostor.com/aed. SOSTOR supplied through SOS Technologies.</p>'), 'AED from at.');
   assert.doesNotMatch(cleanText('See sostor and sostor.com'), SUPPLIER);
   assert.equal(cleanText('<b>HeartStart</b> &amp; pads'), 'HeartStart & pads');
@@ -403,7 +445,9 @@ function unit(overrides) {
   assert.doesNotMatch(sitemap, /\/merchant\//);
   const buildSource = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'build-static.js'), 'utf8');
   assert.match(buildSource, /writeMerchantFeed/);
+  assert.match(buildSource, /writeProductsFeed/);
   assert.match(buildSource, /merchant['",\s/\\]+aeds\.xml/);
+  assert.match(buildSource, /merchant['",\s/\\]+products\.xml/);
 
   const small = unit({
     id: 'fixture-small-aed',
@@ -460,13 +504,92 @@ function unit(overrides) {
   const written = writeMerchantFeed(path.join(directory, 'merchant', 'aeds.xml'), products);
   assert.equal(fs.readFileSync(path.join(directory, 'merchant', 'aeds.xml'), 'utf8'), written.xml);
   assert.equal(written.xml, live.xml);
+  assert.equal(require('node:crypto').createHash('sha256').update(live.xml).digest('hex'), AEDS_XML_SHA256);
+
+  const productsFeed = buildProductsFeed(products);
+  assertWellFormed(productsFeed.xml);
+  assert.match(productsFeed.xml, /<rss version="2\.0" xmlns:g="http:\/\/base\.google\.com\/ns\/1\.0">/);
+  assert.match(productsFeed.xml, /<title>Soteria Services products<\/title>/);
+  assert.match(productsFeed.xml, /Prices are in Canadian dollars before HST/);
+  assert.doesNotMatch(productsFeed.xml, /sostor|SOS Emergency|Emergency Response Technologies/i);
+  assert.doesNotMatch(unescapeXml(productsFeed.xml), /sostor|SOS Emergency|Emergency Response Technologies/i);
+  assert.doesNotMatch(productsFeed.xml, QUOTE_SENTENCE);
+  const productItems = feedItems(productsFeed.xml);
+  const productBySlug = new Map(productItems.map((item) => [item.id, item]));
+  assert.equal(productsFeed.aeds.length, 11);
+  assert.equal(productsFeed.kits.length, INCLUDED_KIT_SLUGS.length);
+  assert.equal(productItems.length, INCLUDED_SLUGS.length + INCLUDED_KIT_SLUGS.length);
+  assert.deepEqual(productItems.map((item) => item.id).sort(), INCLUDED_SLUGS.concat(INCLUDED_KIT_SLUGS).slice().sort());
+  for (const slug of INCLUDED_SLUGS) {
+    const item = productBySlug.get(slug);
+    const aedItem = bySlug.get(slug);
+    assert.ok(item, slug);
+    assert.equal(item.google_product_category, '3230');
+    assert.equal(item.price, aedItem.price);
+    assert.equal(item.link, aedItem.link);
+    assert.equal(item.image_link, aedItem.image_link);
+    assert.doesNotMatch(item.description, QUOTE_SENTENCE);
+  }
+  assert.match(bySlug.get('zoll-aed-plus').description, QUOTE_SENTENCE);
+  assert.equal(productBySlug.get('zoll-aed-plus').description, "An AED from ZOLL. What's included: 1 AED, 1 battery, and 1 set of pads.");
+  assert.equal(productBySlug.get('defibtech-lifeline').description.includes("What's included:"), true);
+  for (const slug of EXCLUDED_KIT_SLUGS) assert.equal(productBySlug.has(slug), false, slug);
+  assert.equal(productItems.some((item) => /refill|replacement pack|empty|insert|container|inspection tags|security seals|cpr.+mask|sign,/i.test(item.title)), false);
+  assert.equal(productItems.some((item) => /\/assets\/placeholders\/|\/logos\/|\.svg(?:$|\?)/i.test(item.image_link)), false);
+  for (const product of productsFeed.kits) {
+    const slug = ProductSlugs.publicSlug(product);
+    const item = productBySlug.get(slug);
+    assert.ok(item, slug);
+    assert.equal(product.category, 'First Aid Kits & Refills');
+    assert.equal(item.link, 'https://www.soteriaservices.net/products/' + slug);
+    assert.equal(item.google_product_category, '510');
+    assert.equal(item.product_type, 'First Aid Kits & Refills');
+    assert.equal(item.condition, 'new');
+    assert.equal(item.price, (product.amount / 100).toFixed(2) + ' CAD');
+    assert.equal(item.availability, availabilityOf(product));
+    assert.equal(item.mpn, undefined);
+    if (!item.brand && !item.gtin) assert.equal(item.identifier_exists, 'no');
+    else assert.equal(item.identifier_exists, undefined);
+    assert.equal(product.image_placeholder || '', '');
+    assert.ok(Number(product.image_width) >= 500 && Number(product.image_height) >= 500, slug);
+    assert.doesNotMatch(item.image_link, /\/assets\/placeholders\/|\/logos\/|\.svg(?:$|\?)/i);
+    const shipping = expectedShipping(product);
+    assert.deepEqual(item.shipping, { country: 'CA', service: 'Standard', price: shipping.price });
+    if (product.amount < 2000) assert.equal(item.shipping.price, '5.99 CAD');
+    else assert.equal(item.shipping.price, '19.99 CAD');
+    const cleaned = cleanText(product.description);
+    if (/^Qty Units Product Name:?\s*/i.test(cleaned)) {
+      assert.match(item.description, new RegExp('^' + item.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\. Contents: '));
+      assert.doesNotMatch(item.description, /^Qty Units Product Name/i);
+    }
+  }
+  assert.equal(productBySlug.get('biohazard-spill-clean-up-kit').shipping.price, '5.99 CAD');
+  assert.equal(productBySlug.get('burn-electrical').shipping.price, '5.99 CAD');
+  assert.equal(productBySlug.get('office-kit-deluxe').shipping.price, '19.99 CAD');
+  assert.equal(productBySlug.get('water-jel-emergency-burn-kit-iv').brand, 'WATER-JEL');
+  assert.equal(productBySlug.get('water-jel-emergency-burn-kit-iv').identifier_exists, undefined);
+  assert.match(productBySlug.get('sports-deluxe-16-unit-plastic-box').description, /^Sports Deluxe, 16 Unit, Plastic Box\. Contents: /);
+  assert.ok(productsFeed.warnings.some((warning) => /athletic-standard-utility-box-plastic-medium/.test(warning) && /placeholder/.test(warning)));
+  assert.ok(productsFeed.warnings.some((warning) => /office-1st-aid-kit/.test(warning) && /under 500px/.test(warning)));
+  assert.equal(productsFeed.skippedKits.every((entry) => entry.reason), true);
+
+  const writtenProducts = writeProductsFeed(path.join(directory, 'merchant', 'products.xml'), products);
+  assert.equal(fs.readFileSync(path.join(directory, 'merchant', 'products.xml'), 'utf8'), writtenProducts.xml);
+  assert.equal(writtenProducts.xml, productsFeed.xml);
+  const rewrittenAeds = writeMerchantFeed(path.join(directory, 'merchant', 'aeds.xml'), products);
+  assert.equal(rewrittenAeds.xml, live.xml);
+  assert.equal(fs.readFileSync(path.join(directory, 'merchant', 'aeds.xml'), 'utf8'), live.xml);
 
   delete process.env.ENABLE_STRIPE_SANDBOX_CHECKOUT;
   delete process.env.STRIPE_SECRET_KEY;
   delete process.env.VITE_STRIPE_PUBLISHABLE_KEY;
-  const withoutCheckout = buildMerchantFeed(await publicProducts());
+  const withoutCheckoutProducts = await publicProducts();
+  const withoutCheckout = buildMerchantFeed(withoutCheckoutProducts);
   assert.deepEqual(withoutCheckout.items.map((item) => item.id).sort(), INCLUDED_SLUGS.slice().sort());
   assert.ok(withoutCheckout.included.every((product) => product.mode === 'request_quote' && CatalogueSections.productActionKind(product) === 'cart'));
+  assert.equal(withoutCheckout.xml, live.xml);
+  const withoutCheckoutFeed = buildProductsFeed(withoutCheckoutProducts);
+  assert.deepEqual(withoutCheckoutFeed.items.map((item) => item.id).sort(), INCLUDED_SLUGS.concat(INCLUDED_KIT_SLUGS).slice().sort());
 })().catch((error) => {
   console.error(error);
   process.exit(1);

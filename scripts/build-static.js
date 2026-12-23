@@ -3,7 +3,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const { rootFiles, assertOutputAssets } = require('./deploy-assets');
 const { writeSitemap, publicProducts, copyProductShells, writeLegacyRedirects, LEGACY_REDIRECTS } = require('./generate-sitemap');
-const { writeMerchantFeed } = require('../lib/merchant-feed');
+const { writeMerchantFeed, writeProductsFeed } = require('../lib/merchant-feed');
 const { applyFirstAidTrainingHtml } = require('../lib/first-aid-training-page');
 const { applyPublicAnalyticsHtml } = require('../lib/public-analytics');
 const { prerenderPublicHtml } = require('../lib/prerender');
@@ -74,6 +74,8 @@ const products = await publicProducts();
 copyProductShells(dist, path.join(root, 'index.html'), products);
 const merchantFeed = writeMerchantFeed(path.join(dist, 'merchant', 'aeds.xml'), products);
 console.log('Merchant feed: ' + merchantFeed.included.length + ' AED units at /merchant/aeds.xml.');
+const productsFeed = writeProductsFeed(path.join(dist, 'merchant', 'products.xml'), products);
+console.log('Merchant feed: ' + productsFeed.items.length + ' products (' + productsFeed.aeds.length + ' AED units, ' + productsFeed.kits.length + ' first aid kits) at /merchant/products.xml.');
 
 function stampAnalytics(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
