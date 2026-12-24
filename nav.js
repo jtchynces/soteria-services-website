@@ -3,6 +3,8 @@
   if (!nav) return;
   var menuButton = document.querySelector('.mobile-menu');
   var mobileQuery = window.matchMedia('(max-width: 960px)');
+  var scrollLocked = false;
+  var scrollLockY = 0;
 
   function dropdowns() {
     return Array.prototype.slice.call(nav.querySelectorAll('.nav-dropdown'));
@@ -10,6 +12,24 @@
 
   function isMobile() {
     return mobileQuery.matches;
+  }
+
+  function lockPageScroll() {
+    if (scrollLocked || !isMobile()) return;
+    scrollLockY = window.scrollY || window.pageYOffset || 0;
+    document.documentElement.classList.add('nav-open');
+    document.body.classList.add('nav-open');
+    document.body.style.top = '-' + scrollLockY + 'px';
+    scrollLocked = true;
+  }
+
+  function unlockPageScroll() {
+    if (!scrollLocked) return;
+    document.documentElement.classList.remove('nav-open');
+    document.body.classList.remove('nav-open');
+    document.body.style.top = '';
+    window.scrollTo(0, scrollLockY);
+    scrollLocked = false;
   }
 
   function setOpen(dropdown, open) {
@@ -29,6 +49,7 @@
     nav.classList.remove('open');
     if (menuButton) menuButton.setAttribute('aria-expanded', 'false');
     closeMenus();
+    unlockPageScroll();
   }
 
   function openDropdown(dropdown) {
@@ -43,6 +64,8 @@
 
   if (menuButton) {
     menuButton.addEventListener('click', function () {
+      var willOpen = !nav.classList.contains('open');
+      if (willOpen) lockPageScroll();
       var open = nav.classList.toggle('open');
       menuButton.setAttribute('aria-expanded', open ? 'true' : 'false');
       if (open) {
@@ -52,6 +75,7 @@
         });
       } else {
         closeMenus();
+        unlockPageScroll();
       }
     });
   }
@@ -131,6 +155,16 @@
     if (nav.classList.contains('open')) closeDrawer();
     else closeMenus();
   });
+
+  function handleViewportChange() {
+    if (!isMobile()) closeDrawer();
+  }
+
+  if (typeof mobileQuery.addEventListener === 'function') {
+    mobileQuery.addEventListener('change', handleViewportChange);
+  } else if (typeof mobileQuery.addListener === 'function') {
+    mobileQuery.addListener(handleViewportChange);
+  }
 
   window.addEventListener('popstate', closeDrawer);
 })();
