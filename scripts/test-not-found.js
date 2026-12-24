@@ -11,7 +11,10 @@ const REDIRECTS = {
   '/first-aid-training': '/courses',
   '/soteria-pulse': '/soteria-ready',
   '/shop-equipment': '/shop',
-  '/products': '/shop'
+  '/products': '/shop',
+  '/products/paramedic-scissors': '/products/trauma-shears',
+  '/products/scissors-universal-paramedic-s-s': '/products/universal-stainless-steel-scissors',
+  '/products/paramedic-hip-holster-nylon': '/products/nylon-hip-holster'
 };
 
 function pageHtml() {
@@ -45,7 +48,13 @@ async function textResponse(url, options) {
     { source: '/products', destination: '/shop', permanent: true },
     { source: '/products/', destination: '/shop', permanent: true },
     { source: '/mask-fit-testing', destination: '/health-safety', statusCode: 301 },
-    { source: '/mask-fit-testing/', destination: '/health-safety', statusCode: 301 }
+    { source: '/mask-fit-testing/', destination: '/health-safety', statusCode: 301 },
+    { source: '/products/paramedic-scissors', destination: '/products/trauma-shears', permanent: true },
+    { source: '/products/paramedic-scissors/', destination: '/products/trauma-shears', permanent: true },
+    { source: '/products/scissors-universal-paramedic-s-s', destination: '/products/universal-stainless-steel-scissors', permanent: true },
+    { source: '/products/scissors-universal-paramedic-s-s/', destination: '/products/universal-stainless-steel-scissors', permanent: true },
+    { source: '/products/paramedic-hip-holster-nylon', destination: '/products/nylon-hip-holster', permanent: true },
+    { source: '/products/paramedic-hip-holster-nylon/', destination: '/products/nylon-hip-holster', permanent: true }
   ]);
   assert.equal(hasSoft404Rewrite(vercel.rewrites), false);
   assert.equal(vercel.rewrites.some((rewrite) => rewrite.source === '/products/(.*)'), false);

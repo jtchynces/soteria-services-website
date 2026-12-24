@@ -38,7 +38,13 @@ function locs(xml) {
     { source: '/products', destination: '/shop', permanent: true },
     { source: '/products/', destination: '/shop', permanent: true },
     { source: '/mask-fit-testing', destination: '/health-safety', statusCode: 301 },
-    { source: '/mask-fit-testing/', destination: '/health-safety', statusCode: 301 }
+    { source: '/mask-fit-testing/', destination: '/health-safety', statusCode: 301 },
+    { source: '/products/paramedic-scissors', destination: '/products/trauma-shears', permanent: true },
+    { source: '/products/paramedic-scissors/', destination: '/products/trauma-shears', permanent: true },
+    { source: '/products/scissors-universal-paramedic-s-s', destination: '/products/universal-stainless-steel-scissors', permanent: true },
+    { source: '/products/scissors-universal-paramedic-s-s/', destination: '/products/universal-stainless-steel-scissors', permanent: true },
+    { source: '/products/paramedic-hip-holster-nylon', destination: '/products/nylon-hip-holster', permanent: true },
+    { source: '/products/paramedic-hip-holster-nylon/', destination: '/products/nylon-hip-holster', permanent: true }
   ]);
   assert.equal(vercel.rewrites[0].source, '/api/(.*)');
   assert.equal(vercel.rewrites[0].destination, '/api?path=$1');

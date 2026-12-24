@@ -89,7 +89,10 @@ const server = http.createServer(async (req, res) => {
     '/first-aid-training': '/courses',
     '/soteria-pulse': '/soteria-ready',
     '/shop-equipment': '/shop',
-    '/products': '/shop'
+    '/products': '/shop',
+    '/products/paramedic-scissors': '/products/trauma-shears',
+    '/products/scissors-universal-paramedic-s-s': '/products/universal-stainless-steel-scissors',
+    '/products/paramedic-hip-holster-nylon': '/products/nylon-hip-holster'
   };
   const movedPermanently = {
     '/mask-fit-testing': '/health-safety'
