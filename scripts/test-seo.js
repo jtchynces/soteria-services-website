@@ -263,7 +263,7 @@ function locs(xml) {
     },
     absoluteUrl: (value) => value || '',
     brandLogo: () => '/assets/soteria-logo.svg',
-    products: () => [{ id: 'sos-zoll-aed-plus', name: 'ZOLL AED Plus', description: 'An AED from ZOLL. Contact Soteria for a quotation and configuration details. What\'s included: 1 AED, 1 battery, and 1 set of pads.', enabled: true }],
+    products: () => [{ id: 'sos-zoll-aed-plus', name: 'ZOLL AED Plus', description: 'An AED from ZOLL. Contact Soteria for a quotation and configuration details. What\'s included: 1 AED, 1 set of pads, a battery, a prep kit, and the manufacturer warranty.', enabled: true }],
     FirstAidTrainingCopy: require('../lib/first-aid-training-page'),
     document: {
       title: '',

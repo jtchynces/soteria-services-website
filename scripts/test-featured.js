@@ -84,6 +84,8 @@ const expectedParts = ['DCF-E100', 'DCF-100', 'DCF-E2310PCA', 'DCF-E2310CA', 'A1
   assert.doesNotMatch(shop, /All courses|href="\/courses"/);
   assert.doesNotMatch(shop, /Pulse/);
   const courses = context.routes['/courses']();
+  assert.match(fs.readFileSync('expansion.js', 'utf8'), /First aid, CPR, and Professional Responder training for individuals and organizations/);
+  assert.doesNotMatch(fs.readFileSync('expansion.js', 'utf8'), /Occupational Health & Safety/);
   assert.match(courses, /Available Training/);
   assert.match(courses, /href="\/online-courses"/);
   assert.match(fs.readFileSync('index.html', 'utf8'), /href="\/shop"/);

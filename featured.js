@@ -16,7 +16,7 @@ const Featured = (() => {
     ],
     tiles: [
       { id: 'soteria-ready', title: 'Soteria Ready', href: '/soteria-ready', summary: 'Preparedness services tailored to your locations and equipment.' },
-      { id: 'training', title: 'Training', href: '/courses', summary: 'First aid, CPR and workplace training for your organization.' },
+      { id: 'training', title: 'Training', href: '/courses', summary: 'First aid, CPR, and Professional Responder training for your organization.' },
       { id: 'consulting', title: 'Consulting', href: '/health-safety', summary: 'Workplace safety training and emergency preparedness consulting.' }
     ]
   };

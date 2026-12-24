@@ -59,8 +59,10 @@ assert.notEqual(canonicalCategory({ name: 'Athletic Standard Kit, Refill', categ
   assert.match(padPak.flag, /Pad-Pak/);
   assert.doesNotMatch(padPak.text, /1 AED, 1 battery/);
   const frx = includedSentence(list.find((product) => /861304/.test(product.part_number || '')));
-  assert.match(frx.flag, /2 sets of pads/);
-  assert.doesNotMatch(frx.text, /prep kit/);
+  assert.match(frx.text, /2 sets of pads/);
+  assert.match(frx.text, /prep kit/);
+  assert.match(frx.text, /manufacturer warranty/);
+  assert.match(frx.text, /carry case/);
 
   const catalog = AedCatalog.build(list);
   const shown = catalog.accessories.filter((item) => {

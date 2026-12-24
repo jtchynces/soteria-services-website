@@ -327,7 +327,7 @@ function redCrossSection() {
 }
 function trainingCatalog() {
   const courses = products().filter(p => CatalogueSections.isTrainingProduct(p) && p.tag !== 'Canadian Red Cross');
-  const catalog = expansionPage('Training & Courses', 'First aid, CPR and workplace training for individuals and organizations.', [
+  const catalog = expansionPage('Training & Courses', 'First aid, CPR, and Professional Responder training for individuals and organizations.', [
     ['First aid and CPR', 'Ask about emergency first aid, standard first aid, CPR/AED and basic life support options.'],
     ['Corporate training', 'Discuss group bookings and training at your workplace where appropriate.'],
     ['Workplace safety', 'Ask about available online and in-person safety courses. Course availability, certification and provider details are confirmed before booking.']
@@ -539,7 +539,7 @@ const medicalServicesPage = {
 };
 
 const healthSafetyPage = {
-  title: 'Occupational Health & Safety',
+  title: 'Workplace Safety',
   hero: 'We help you close training gaps and keep your workplace ready.',
   offers: [
     {
