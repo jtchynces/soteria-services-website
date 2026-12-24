@@ -85,7 +85,7 @@ const EXCLUDED_KIT_SLUGS = [
   'trauma-crisis-standard-nylon-small'
 ];
 const QUOTE_SENTENCE = /Contact Soteria for a quotation and configuration details/i;
-const AEDS_XML_SHA256 = '9934e51b51348672c8bc3d0c5a0199f0bde0011e331f3d474ceb94074fe82847';
+const AEDS_XML_SHA256 = 'a9ebe09cb32a80bd4fd2059ac69748335b1003d995c7cba1ff672a376cb7a588';
 
 function unescapeXml(value) {
   return String(value)
@@ -531,7 +531,7 @@ function unit(overrides) {
     assert.doesNotMatch(item.description, QUOTE_SENTENCE);
   }
   assert.match(bySlug.get('zoll-aed-plus').description, QUOTE_SENTENCE);
-  assert.equal(productBySlug.get('zoll-aed-plus').description, "An AED from ZOLL. What's included: 1 AED, 1 battery, and 1 set of pads.");
+  assert.equal(productBySlug.get('zoll-aed-plus').description, "An AED from ZOLL. What's included: 1 AED, 1 set of pads, a battery, a prep kit, and the manufacturer warranty.");
   assert.equal(productBySlug.get('defibtech-lifeline').description.includes("What's included:"), true);
   for (const slug of EXCLUDED_KIT_SLUGS) assert.equal(productBySlug.has(slug), false, slug);
   assert.equal(productItems.some((item) => /refill|replacement pack|empty|insert|container|inspection tags|security seals|cpr.+mask|sign,/i.test(item.title)), false);
