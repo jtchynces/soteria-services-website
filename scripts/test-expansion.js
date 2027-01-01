@@ -24,7 +24,8 @@ for (const path of ['/medical-services', '/emergency-management', '/health-safet
 }
 const about = context.routes['/about']();
 assert.match(about, /Soteria Services is an authorized training partner and reseller of the Canadian Red Cross\./);
-assert.match(about, /Founded in 2017, Soteria Services is a Canadian emergency preparedness/);
+assert.match(about, /Founded in 2017 and currently based in Wallaceburg, Ontario\. Soteria Services is a Canadian emergency preparedness/);
+assert.doesNotMatch(about, /founded in 2017 in Wallaceburg/i);
 assert.match(about, /We help businesses, industries, communities, and organizations protect their people/);
 assert.match(about, /Southwestern Ontario/);
 assert.match(about, /Chatham-Kent/);

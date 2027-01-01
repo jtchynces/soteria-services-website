@@ -91,6 +91,7 @@ function jsonLd(html) {
     assert.match(main[0], /<h1[\s>]/);
     assert.doesNotMatch(main[0], /<script\b/i);
     assert.doesNotMatch(html, /href="\/products\/sos-/);
+    assert.doesNotMatch(html, /founded in 2017 in Wallaceburg/i);
     if (route === '/shop') {
       assert.match(html, /href="\/products\/zoll-aed-plus"/);
       assert.match(html, /id="shop-search"/);
@@ -110,7 +111,7 @@ function jsonLd(html) {
       const names = business.areaServed.map((area) => area.name || area);
       const organization = schema['@graph'].find((node) => node['@type'] === 'Organization');
       const redCrossRole = 'Soteria Services is an authorized training partner and reseller of the Canadian Red Cross.';
-      const definition = 'Soteria Services provides emergency preparedness, workplace safety, professional training, AED solutions and medical services to businesses, industries, communities and organizations across Southwestern Ontario. Founded in 2017 in Wallaceburg, Ontario (Chatham-Kent), Canada.';
+      const definition = 'Soteria Services provides emergency preparedness, workplace safety, professional training, AED solutions and medical services to businesses, industries, communities and organizations across Southwestern Ontario. Founded in 2017 and currently based in Wallaceburg, Ontario.';
       const orgDescription = definition + ' ' + redCrossRole;
       assert.ok(organization);
       assert.equal(organization.description, orgDescription);
@@ -125,22 +126,27 @@ function jsonLd(html) {
       assert.equal(business.telephone, '+1-548-378-2140');
       assert.ok(names.includes('southwestern Ontario'));
       assert.match(main[0], /<h1>Your Partner in Safety, Preparedness and Emergency Response<\/h1>/);
-      assert.match(main[0], /Founded in 2017 and based in Wallaceburg, Ontario, we provide first aid, CPR and AED training and AED sales to workplaces across Chatham-Kent, Sarnia-Lambton, Windsor-Essex and London\./);
+      assert.match(main[0], /Soteria Services provides emergency preparedness, workplace safety, first aid and CPR training, professional training, AED sales and medical services to businesses, industries, communities and organizations across Southwestern Ontario, including Chatham-Kent, Sarnia-Lambton, Windsor-Essex and London\. Founded in 2017\. Currently based in Wallaceburg, Ontario\./);
+      assert.doesNotMatch(html, /founded in 2017 in Wallaceburg/i);
+      assert.doesNotMatch(main[0], /Founded in 2017 and based in Wallaceburg, Ontario, we provide first aid, CPR and AED training and AED sales/);
       assert.match(main[0], /Outside these areas\? We serve clients across Canada upon request\. Contact us for a quote on training, shipping or installation\./);
       assert.doesNotMatch(main[0], /anywhere in Ontario|further afield/i);
-      assert.match(main[0], /id="communities-we-serve"/);
-      assert.match(main[0], /Communities we serve/);
-      assert.match(main[0], /Dresden, Blenheim, Tilbury and Ridgetown/);
-      assert.match(main[0], /Point Edward and Petrolia/);
-      assert.match(main[0], /LaSalle, Tecumseh, Lakeshore, Leamington and Kingsville/);
-      assert.match(main[0], /London and Strathroy/);
+      assert.doesNotMatch(main[0], /id="communities-we-serve"|Communities we serve/);
+      assert.doesNotMatch(main[0], /Dresden, Blenheim, Tilbury and Ridgetown/);
       const homeHero = main[0].match(/<section class="hero home-hero">[\s\S]*?<\/section>/);
       assert.ok(homeHero);
+      assert.match(homeHero[0], /Soteria Services provides emergency preparedness, workplace safety, first aid and CPR training, professional training, AED sales and medical services to businesses, industries, communities and organizations across Southwestern Ontario, including Chatham-Kent, Sarnia-Lambton, Windsor-Essex and London\. Founded in 2017\. Currently based in Wallaceburg, Ontario\./);
+      assert.match(homeHero[0], /Outside these areas\? We serve clients across Canada upon request\. Contact us for a quote on training, shipping or installation\./);
+      assert.doesNotMatch(homeHero[0], /AED solutions and medical services/);
       assert.doesNotMatch(homeHero[0], /Dresden|Point Edward|LaSalle|Strathroy/);
-      assert.match(main[0], /href="\/aed-sales-programs"/);
-      assert.match(main[0], /href="\/online-courses"/);
-      assert.match(main[0], /postal codes starting with N/);
-      assert.match(main[0], /Outside eligible postal codes, shipping or installation can be quoted/);
+      assert.match(html, /href="\/aed-sales-programs"/);
+      assert.match(html, /href="\/online-courses"/);
+      assert.match(html, /href="\/first-aid-training-wallaceburg"/);
+      assert.match(html, /href="\/first-aid-training-chatham-kent"/);
+      assert.match(html, /href="\/first-aid-training-sarnia"/);
+      assert.match(html, /href="\/first-aid-training-windsor"/);
+      assert.match(html, /href="\/first-aid-training-london"/);
+      assert.match(html, /href="\/aed-sales-chatham-kent"/);
       assert.match(html, /Wallaceburg, Ontario/);
       assert.match(html, /josh@soteriaservices\.net/);
       assert.match(main[0], /Protect your people\. Strengthen your organization\. Be ready when it matters most\./);
@@ -273,7 +279,8 @@ function jsonLd(html) {
     }
     assert.match(html, /<p>Authorized training partner and reseller of the Canadian Red Cross\.<\/p>/);
     if (route === '/about') {
-      assert.match(main[0], /Founded in 2017, Soteria Services is a Canadian emergency preparedness, health and safety, and training company headquartered in Wallaceburg, Ontario\./);
+      assert.match(main[0], /Founded in 2017 and currently based in Wallaceburg, Ontario\. Soteria Services is a Canadian emergency preparedness, health and safety, and training company\./);
+      assert.doesNotMatch(html, /founded in 2017 in Wallaceburg/i);
       assert.match(main[0], /Soteria Services is an authorized training partner and reseller of the Canadian Red Cross\./);
       assert.match(main[0], /Southwestern Ontario/);
       assert.match(main[0], /Chatham-Kent/);

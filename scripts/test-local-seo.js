@@ -7,6 +7,15 @@ const { PUBLIC_PRERENDER_ROUTES, prerenderPublicHtml } = require('../lib/prerend
 const structured = require('../lib/structured-data');
 
 const FORBIDDEN = /Paramedic|Paramedic-led|Soteria Pulse|Joshua|Chynces|\bSOS\b|SOSTOR|mask fit|fit testing/i;
+const FOUNDING_LOCATION = /founded in 2017 in Wallaceburg/i;
+const SITE_COPY_FILES = [
+  'index.html',
+  '404.html',
+  'app.js',
+  'expansion.js',
+  'local-seo-pages.js',
+  'lib/content.js'
+];
 
 (async () => {
   const html = fs.readFileSync('index.html', 'utf8');
@@ -16,8 +25,19 @@ const FORBIDDEN = /Paramedic|Paramedic-led|Soteria Pulse|Joshua|Chynces|\bSOS\b|
   assert.match(html, /href="\/aed-sales-programs"/);
   assert.match(html, /href="\/online-courses"/);
   assert.match(html, /href="\/courses"/);
+  assert.match(html, /href="\/first-aid-training-wallaceburg"/);
+  assert.match(html, /href="\/first-aid-training-chatham-kent"/);
+  assert.match(html, /href="\/first-aid-training-sarnia"/);
+  assert.match(html, /href="\/first-aid-training-windsor"/);
+  assert.match(html, /href="\/first-aid-training-london"/);
+  assert.match(html, /href="\/aed-sales-chatham-kent"/);
+  assert.doesNotMatch(html, /Communities we serve/);
   assert.doesNotMatch(html, /streetAddress|PO Box|N8A/i);
   assert.doesNotMatch(html, FORBIDDEN);
+  assert.doesNotMatch(html, FOUNDING_LOCATION);
+  for (const file of SITE_COPY_FILES) {
+    assert.doesNotMatch(fs.readFileSync(file, 'utf8'), FOUNDING_LOCATION, file);
+  }
 
   const business = require('../config/business');
   assert.equal(business.googleBusinessProfileUrl, '');
@@ -29,6 +49,7 @@ const FORBIDDEN = /Paramedic|Paramedic-led|Soteria Pulse|Joshua|Chynces|\bSOS\b|
     sameAs: business.sameAs
   });
   structured.assertHomepage(withGbp);
+  assert.doesNotMatch(JSON.stringify(withGbp), FOUNDING_LOCATION);
   const biz = withGbp['@graph'].find((node) => node['@type'] === 'MedicalBusiness');
   assert.ok(biz.sameAs.includes('https://maps.google.com/?cid=soteria'));
   assert.equal(biz.address.streetAddress, undefined);
@@ -72,11 +93,18 @@ const FORBIDDEN = /Paramedic|Paramedic-led|Soteria Pulse|Joshua|Chynces|\bSOS\b|
     assert.match(rendered, new RegExp('<h1>' + page.h1.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '</h1>'));
     assert.match(rendered, new RegExp('rel="canonical" href="https://www\\.soteriaservices\\.net' + path + '"'));
     assert.doesNotMatch(rendered, /name="robots" content="noindex"/);
+    assert.doesNotMatch(rendered, FOUNDING_LOCATION, path);
+    assert.doesNotMatch(markup, FOUNDING_LOCATION, path);
   }
   for (let i = 0; i < bodies.length; i += 1) {
     for (let j = i + 1; j < bodies.length; j += 1) {
       assert.notEqual(bodies[i], bodies[j]);
     }
+  }
+
+  for (const path of ['/', '/about']) {
+    const rendered = await prerenderPublicHtml(html, path);
+    assert.doesNotMatch(rendered, FOUNDING_LOCATION, path);
   }
 
   const sitemap = fs.readFileSync('sitemap.xml', 'utf8');

@@ -68,7 +68,7 @@ function jsonOf(html) {
   const forcedPhone = structured.homepageGraph({ telephone: '555-0100', googleBusinessProfileUrl: 'https://pulse.soteriaservices.net/', sameAs: ['https://pulse.soteriaservices.net/about'], streetAddress: '' });
   structured.assertHomepage(forcedPhone);
   const redCrossRole = 'Soteria Services is an authorized training partner and reseller of the Canadian Red Cross.';
-  const definition = 'Soteria Services provides emergency preparedness, workplace safety, professional training, AED solutions and medical services to businesses, industries, communities and organizations across Southwestern Ontario. Founded in 2017 in Wallaceburg, Ontario (Chatham-Kent), Canada.';
+  const definition = 'Soteria Services provides emergency preparedness, workplace safety, professional training, AED solutions and medical services to businesses, industries, communities and organizations across Southwestern Ontario. Founded in 2017 and currently based in Wallaceburg, Ontario.';
   const homeOrg = forcedPhone['@graph'].find((node) => node['@type'] === 'Organization');
   const homeBiz = forcedPhone['@graph'].find((node) => node['@type'] === 'MedicalBusiness');
   assert.equal(homeOrg.description, definition + ' ' + redCrossRole);
@@ -91,6 +91,9 @@ function jsonOf(html) {
   assert.equal(JSON.stringify(forcedPhone).includes('pulse.soteriaservices.net'), false);
   assert.equal(JSON.stringify(forcedPhone).includes('Joshua'), false);
   assert.equal(JSON.stringify(forcedPhone).includes('Chynces'), false);
+  assert.doesNotMatch(JSON.stringify(forcedPhone), /founded in 2017 in Wallaceburg/i);
+  assert.match(homeOrg.description, /Founded in 2017 and currently based in Wallaceburg, Ontario\./);
+  assert.equal(homeOrg.foundingDate, '2017');
 
   const withPlace = structured.homepageGraph({ googleBusinessProfileUrl: 'https://maps.google.com/?cid=1', streetAddress: '1 Example Street', postalCode: 'N8A 1A1', sameAs: ['https://www.facebook.com/soteria'] });
   structured.assertHomepage(withPlace);
