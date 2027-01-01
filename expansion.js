@@ -71,20 +71,26 @@ function publicShopProduct(product) {
   if (CatalogueSections.isInternalNonProduct(product)) return false;
   if (/pulse/i.test([product.name, product.category, product.id].join(' '))) return false;
   if (CatalogueSections.isSupplierTrainingCourse(product) || CatalogueSections.isRedCrossCourse(product) || CatalogueSections.isTrainingProduct(product)) return false;
+  if (isCourseOrService(product)) return false;
   return CatalogueSections.isEquipmentProduct(product) || CatalogueSections.isAedPageProduct(product);
 }
 function categoryAnchor(label) {
   return 'cat-' + String(label || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 }
-function shopCategoryLabels(inventory) {
-  const labels = new Map();
-  for (const product of inventory) {
-    const label = String(product.category || '').trim();
-    if (!label) continue;
-    const key = label.toLowerCase();
-    if (!labels.has(key)) labels.set(key, label);
+function shopCategorySlug(product) {
+  if (typeof CatalogueSections !== 'undefined' && CatalogueSections.shopSlugForCategory) {
+    return CatalogueSections.shopSlugForCategory(product && product.category);
   }
-  return [...labels.values()].sort((a, b) => a.localeCompare(b, 'en'));
+  return String(product && product.category || '').trim().toLowerCase();
+}
+function shopCategoryLabels(inventory) {
+  const present = new Set((inventory || []).map((product) => shopCategorySlug(product)).filter(Boolean));
+  const labels = [];
+  const catalog = (typeof CatalogueSections !== 'undefined' && CatalogueSections.shopCategories) || [];
+  for (const item of catalog) {
+    if (present.has(item.slug)) labels.push(item.label);
+  }
+  return labels;
 }
 const SHOP_PAGE_SIZE = 48;
 let shopResultPage = 1;
@@ -92,25 +98,31 @@ function shopCategoryName(product) {
   return String(product && product.category || '').trim().toLowerCase();
 }
 function isPrestanTrainingProduct(product) {
+  const slug = shopCategorySlug(product);
+  if (slug === 'cpr-manikins' || slug === 'aed-trainers' || slug === 'training-supplies' || slug === 'replacement-parts') return true;
   if (/^prestan\b/i.test(shopCategoryName(product))) return true;
   return isTrainingManikinProduct(product);
 }
 function isTrainingManikinProduct(product) {
   const category = shopCategoryName(product);
-  if (category !== 'manikins & supplies' && category !== 'cpr prompt') return false;
+  const slug = shopCategorySlug(product);
+  if (slug !== 'cpr-manikins' && slug !== 'replacement-parts' && category !== 'manikins & supplies' && category !== 'cpr prompt') return false;
   const name = String(product && product.name || '');
   if (/skeleton/i.test(name)) return false;
   return /manikin|cpr prompt|little anne|actar/i.test([name, product && product.description, product && product.category].join(' '));
 }
 function isShopAedProduct(product) {
-  return ['aed devices', 'aed sales', 'aed pads & batteries', 'aed accessories', 'physio aed', 'stryker'].includes(shopCategoryName(product));
+  const slug = shopCategorySlug(product);
+  return slug === 'aeds' || slug === 'aed-pads-batteries' || slug === 'aed-cabinets-accessories' || ['aed devices', 'aed sales', 'aed pads & batteries', 'aed accessories', 'physio aed', 'stryker'].includes(shopCategoryName(product));
 }
 function isMenuAedProduct(product) {
-  return ['aed devices', 'aed sales', 'physio aed', 'stryker'].includes(shopCategoryName(product));
+  if (typeof CatalogueSections !== 'undefined' && CatalogueSections.isAedDeviceProduct) return CatalogueSections.isAedDeviceProduct(product);
+  return ['aeds', 'aed devices', 'aed sales', 'physio aed', 'stryker'].includes(shopCategoryName(product));
 }
 function isFirstAidKitProduct(product) {
+  const slug = shopCategorySlug(product);
   const category = shopCategoryName(product);
-  return category === 'first aid kits' || category === 'first aid kits & refills';
+  return slug === 'first-aid-kits-refills' || category === 'first aid kits' || category === 'first aid kits & refills';
 }
 function isCourseOrService(product) {
   if (typeof CatalogueSections !== 'undefined' && (CatalogueSections.isSupplierTrainingCourse(product) || CatalogueSections.isRedCrossCourse(product) || CatalogueSections.isTrainingProduct(product))) return true;
@@ -128,40 +140,31 @@ function isOtherSupply(product) {
   return true;
 }
 const SHOP_GROUPS = {
-  aeds: {
-    id: 'aeds',
-    heading: 'AEDs',
-    summary: 'AED devices and packages.',
-    matches: isMenuAedProduct
-  },
-  'aed-accessories': {
-    id: 'aed-accessories',
-    heading: 'AED Accessories',
-    summary: 'AED pads, batteries, and accessories.',
-    matches(product) {
-      const category = shopCategoryName(product);
-      return category === 'aed pads & batteries' || category === 'aed accessories';
-    }
-  },
-  prestan: {
-    id: 'prestan',
-    heading: 'Prestan Training',
-    summary: 'Prestan manikins, trainers, and training supplies.',
-    matches: isPrestanTrainingProduct
-  },
-  supplies: {
-    id: 'supplies',
-    heading: 'Other Supplies',
-    summary: 'First aid and workplace safety supplies.',
-    matches: isOtherSupply
-  }
+  aeds: { id: 'aeds', heading: 'AEDs', summary: 'AED devices and packages.', slug: 'aeds' },
+  'aed-accessories': { id: 'aed-accessories', heading: 'AED Pads & Batteries', summary: 'AED pads, batteries, and accessories.', slug: 'aed-pads-batteries' },
+  prestan: { id: 'prestan', heading: 'CPR Manikins', summary: 'CPR manikins, trainers, and training supplies.', slug: 'cpr-manikins' },
+  supplies: { id: 'supplies', heading: 'Other Supplies', summary: 'First aid and workplace safety supplies.', slug: '' }
 };
 function shopGroup(search) {
   const id = String(new URLSearchParams(search || '').get('group') || '').trim().toLowerCase();
   return SHOP_GROUPS[id] || null;
 }
+function shopRequestedSlug(search) {
+  const params = new URLSearchParams(search || '');
+  const category = String(params.get('category') || '').trim();
+  if (category && typeof CatalogueSections !== 'undefined' && CatalogueSections.shopSlugForCategory) {
+    const slug = CatalogueSections.shopSlugForCategory(category);
+    if (slug && slug !== 'other-safety-supplies') return slug;
+  }
+  const group = shopGroup(search);
+  if (group && group.slug) return group.slug;
+  return '';
+}
 const shopDefaultHeading = { title: 'Shop Equipment', summary: 'Explore available AEDs, supplies and safety equipment.' };
 function shopViewHeading(category, group) {
+  const slug = typeof CatalogueSections !== 'undefined' && CatalogueSections.shopSlugForCategory ? CatalogueSections.shopSlugForCategory(category) : '';
+  const item = slug && CatalogueSections.shopCategoryBySlug ? CatalogueSections.shopCategoryBySlug(slug) : null;
+  if (item) return { title: item.label, summary: item.label === 'AEDs' ? 'AED devices and packages.' : 'Browse ' + item.label.toLowerCase() + '.' };
   if (!category && group) return { title: group.heading, summary: group.summary };
   return shopDefaultHeading;
 }
@@ -174,45 +177,99 @@ function syncShopHeading(category, group) {
     const summary = title.nextElementSibling;
     if (summary && String(summary.tagName || '').toUpperCase() === 'P') summary.textContent = view.summary;
   }
-  if (typeof document.title === 'string') document.title = (group && !category ? group.heading : 'Shop AEDs and First Aid Equipment') + ' | Soteria Services';
+  if (typeof document.title === 'string') document.title = (view.title === 'Shop Equipment' ? 'Shop AEDs and First Aid Equipment' : view.title) + ' | Soteria Services';
 }
-function markShopGroupCanonical(group) {
-  if (!group || typeof document === 'undefined' || typeof document.querySelector !== 'function') return;
-  const href = 'https://www.soteriaservices.net/shop?group=' + encodeURIComponent(group.id);
+function markShopCanonical(slug) {
+  if (typeof document === 'undefined' || typeof document.querySelector !== 'function') return;
+  const href = slug ? 'https://www.soteriaservices.net/shop?category=' + encodeURIComponent(slug) : 'https://www.soteriaservices.net/shop';
   const link = document.querySelector('link[rel="canonical"]');
   if (link && link.setAttribute) link.setAttribute('href', href);
   const og = document.querySelector('meta[property="og:url"]');
   if (og && og.setAttribute) og.setAttribute('content', href);
-  syncShopHeading('', group);
 }
-function shopResultSections(items) {
+function markShopGroupCanonical(group) {
+  markShopCanonical(group && group.slug ? group.slug : '');
+  if (group) syncShopHeading('', group);
+}
+function shopBrandName(product) {
+  const brand = String(product && product.brand || '').trim();
+  if (brand) return brand;
+  const name = String(product && product.name || '');
+  const known = ['Prestan', 'ZOLL', 'Philips', 'Defibtech', 'Mediana', 'Stryker', 'HeartSine', 'Cardiac Science', 'Water-Jel', 'Laerdal', 'Physio-Control'];
+  for (const item of known) {
+    if (new RegExp('\\b' + item.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(name)) return item === 'ZOLL' ? 'ZOLL' : item;
+  }
+  return '';
+}
+function shopBrandLabels(inventory) {
+  const labels = new Map();
+  for (const product of inventory || []) {
+    const brand = shopBrandName(product);
+    if (!brand) continue;
+    const key = brand.toLowerCase();
+    if (!labels.has(key)) labels.set(key, brand);
+  }
+  return [...labels.values()].sort((a, b) => a.localeCompare(b, 'en'));
+}
+function shopProductCard(product, inventory) {
+  const variantsApi = typeof AedVariants !== 'undefined' ? AedVariants : null;
+  const group = variantsApi && variantsApi.groupFor(product);
+  if (!group) return productCard(product);
+  const variants = variantsApi.variantsFor(product, inventory || products());
+  const selected = variants.find((item) => item.id === product.id) || product;
+  const listing = variantsApi.listingName(selected);
+  const image = '<a href="' + productPath(selected) + '" data-link>' + productImage(selected) + '</a>';
+  return '<article class="card service-card aed-variant-card" data-aed-group="' + esc(group.id) + '">' + image + '<div><span class="pill">' + esc(selected.category) + '</span><h3><a href="' + productPath(selected) + '" data-link data-aed-variant-link>' + esc(listing) + '</a></h3>' + variantsApi.selectorMarkup(selected, variants, esc) + '<div data-aed-variant-body>' + (typeof productFacts === 'function' ? productFacts(selected) : '') + productDescription(selected, true) + productPriceMarkup(selected) + availabilityMarkup(selected, true) + '</div><p class="aed-pads-link"><a href="' + esc(variantsApi.padsHref(selected)) + '" data-link>Pads & batteries for this AED</a></p></div><label class="quote-quantity">Quantity <input type="number" min="1" max="99" value="1" data-quote-card-quantity aria-label="Quantity for ' + esc(selected.name) + '"></label><div class="actions" data-aed-variant-action>' + productAction(selected) + '</div></article>';
+}
+function shopResultSections(items, inventory) {
   const groups = new Map();
   for (const product of items) {
     const label = String(product.category || 'Other').trim() || 'Other';
     if (!groups.has(label)) groups.set(label, []);
     groups.get(label).push(product);
   }
-  return [...groups.entries()].map(([label, groupItems]) => '<section class="shop-category" id="' + esc(categoryAnchor(label)) + '"><h2><a href="#' + esc(categoryAnchor(label)) + '">' + esc(label) + '</a></h2><div class="grid three">' + groupItems.map(productCard).join('') + '</div></section>').join('');
+  return [...groups.entries()].map(([label, groupItems]) => '<section class="shop-category" id="' + esc(categoryAnchor(label)) + '"><h2><a href="#' + esc(categoryAnchor(label)) + '">' + esc(label) + '</a></h2><div class="grid three">' + groupItems.map((product) => shopProductCard(product, inventory)).join('') + '</div></section>').join('');
 }
-function shopResultsMarkup(inventory, query, category, group, page) {
+function shopMatchesQuery(product, query) {
   const q = String(query || '').trim().toLowerCase();
-  const selected = String(category || '').trim().toLowerCase();
-  const matches = inventory.filter((product) => {
+  if (!q) return true;
+  return [product.name, product.brand, product.part_number, product.model].some((value) => String(value || '').toLowerCase().includes(q));
+}
+function shopFilteredProducts(inventory, query, category, brand, group) {
+  const selectedSlug = typeof CatalogueSections !== 'undefined' && CatalogueSections.shopSlugForCategory ? CatalogueSections.shopSlugForCategory(category) : '';
+  const selectedLabel = String(category || '').trim().toLowerCase();
+  const brandKey = String(brand || '').trim().toLowerCase();
+  const groupSlug = group && group.slug ? group.slug : '';
+  const matched = (inventory || []).filter((product) => {
+    const slug = shopCategorySlug(product);
     const label = String(product.category || '').trim().toLowerCase();
-    if (selected && label !== selected) return false;
-    if (!selected && group && !group.matches(product)) return false;
-    if (!q) return true;
-    return [product.name, product.description, product.category, product.part_number].some((value) => String(value || '').toLowerCase().includes(q));
+    if (selectedSlug && slug !== selectedSlug && label !== selectedLabel) return false;
+    if (!selectedSlug && selectedLabel && label !== selectedLabel && slug !== selectedLabel) return false;
+    if (!selectedSlug && !selectedLabel && group) {
+      if (group.id === 'supplies') {
+        if (!isOtherSupply(product)) return false;
+      } else if (group.id === 'prestan') {
+        if (!isPrestanTrainingProduct(product)) return false;
+      } else if (group.id === 'aed-accessories') {
+        if (slug !== 'aed-pads-batteries' && slug !== 'aed-cabinets-accessories') return false;
+      } else if (groupSlug && slug !== groupSlug) return false;
+    }
+    if (brandKey && shopBrandName(product).toLowerCase() !== brandKey) return false;
+    return shopMatchesQuery(product, query);
   });
+  if (typeof AedVariants !== 'undefined') return AedVariants.collapseListings(matched);
+  return matched;
+}
+function shopResultsMarkup(inventory, query, category, group, page, brand) {
+  const matches = shopFilteredProducts(inventory, query, category, brand, group);
   if (!matches.length) return '<p>No matching products. Contact us for assistance.</p>';
-  const paginate = !!(group && !selected);
-  const size = paginate ? SHOP_PAGE_SIZE : matches.length;
+  const size = SHOP_PAGE_SIZE;
   const pages = Math.max(1, Math.ceil(matches.length / size));
   const current = Math.min(Math.max(Number(page) || 1, 1), pages);
   const start = (current - 1) * size;
   const visible = matches.slice(start, start + size);
-  const sections = shopResultSections(visible);
-  if (!paginate || pages === 1) return sections;
+  const sections = shopResultSections(visible, inventory);
+  if (pages === 1) return sections;
   const from = start + 1;
   const to = start + visible.length;
   const prevDisabled = current > 1 ? '' : ' disabled';
@@ -222,9 +279,11 @@ function shopResultsMarkup(inventory, query, category, group, page) {
 function shopShowsWsibAedCallout(category, group) {
   if (group) return group.id === 'aeds';
   if (category) {
+    const slug = typeof CatalogueSections !== 'undefined' && CatalogueSections.shopSlugForCategory ? CatalogueSections.shopSlugForCategory(category) : '';
+    if (slug === 'aeds') return true;
     const label = String(category).trim().toLowerCase();
     if (/accessor|pad|batter/.test(label)) return false;
-    return label === 'aed devices' || label === 'aed sales' || /\baeds?\b/.test(label);
+    return label === 'aed devices' || label === 'aed sales' || label === 'aeds';
   }
   return true;
 }
@@ -236,7 +295,7 @@ function wsibConstructionAedCallout(options) {
   const opts = options || {};
   const email = typeof serviceEmailAddress === 'function' ? serviceEmailAddress() : 'josh@soteriaservices.net';
   const quoteHref = '/request-quote?service=' + encodeURIComponent('AED Sales') + '&details=' + encodeURIComponent('Multi-site contractor quote for Ontario construction AEDs, including invoice details for a WSIB reimbursement claim.');
-  const shopCta = opts.shopAeds ? '<a class="btn" href="/shop?group=aeds" data-link>Shop AEDs</a>' : '';
+  const shopCta = opts.shopAeds ? '<a class="btn" href="/shop?category=aeds" data-link>Shop AEDs</a>' : '';
   const quoteClass = opts.shopAeds ? 'btn secondary' : 'btn';
   return '<aside class="card wsib-aed-callout" id="wsib-aed-reimbursement" aria-labelledby="wsib-aed-reimbursement-title"><span class="pill">Ontario construction</span><h2 id="wsib-aed-reimbursement-title">WSIB Construction AED Reimbursement</h2><p>Eligible Ontario constructors can be reimbursed up to <strong>$2,500 per AED</strong> — one AED for each qualifying construction project site. Approved reimbursements are issued as a WSIB account credit.</p><ul class="wsib-aed-facts"><li><strong>Who qualifies:</strong> Ontario constructors with an active WSIB account, running a project expected to last 3 months or longer with 20 or more workers (including subcontractors), and a trained first aider on site (O. Reg. 213/91 s. 27.1).</li><li><strong>Purchase window:</strong> AEDs must be purchased by June 30, 2027. Eligible purchases run from July 1, 2025 through June 30, 2027.</li><li><strong>Claim deadline:</strong> Submit the claim to WSIB by July 31, 2027 through the WSIB Business Safety Portal, with proof of purchase and the Notice of Project.</li></ul><p>Soteria supplies the AED with an invoice ready for WSIB submission, plus on-site First Aid/CPR training and ongoing Soteria Ready pad and battery compliance. WSIB covers the AED purchase only, not training or maintenance.</p><div class="actions">' + shopCta + '<a class="' + quoteClass + '" href="' + quoteHref + '" data-link>Request a contractor quote</a><a class="btn secondary" href="https://www.wsib.ca/en/AED" target="_blank" rel="noopener noreferrer">Official WSIB program page</a></div><p class="wsib-aed-contact">Multi-site contractor quotes: <a href="mailto:' + esc(email) + '">' + esc(email) + '</a> or ' + wsibAedPhoneLink() + '.</p></aside>';
 }
@@ -249,32 +308,71 @@ function syncWsibAedCallout(category, group) {
   const wrap = document.querySelector('.wsib-aed-wrap');
   if (wrap) wrap.hidden = !shopShowsWsibAedCallout(category, group);
 }
+function shopCurrentFilters() {
+  const query = document.getElementById('shop-search') ? document.getElementById('shop-search').value : '';
+  const category = document.getElementById('shop-category') ? document.getElementById('shop-category').value : '';
+  const brand = document.getElementById('shop-brand') ? document.getElementById('shop-brand').value : '';
+  const slug = category && CatalogueSections.shopSlugForCategory ? CatalogueSections.shopSlugForCategory(category) : '';
+  return { query, category, brand, slug };
+}
+function syncShopFilterUrl(filters) {
+  if (typeof history === 'undefined' || !history.replaceState || typeof location === 'undefined') return;
+  const params = new URLSearchParams();
+  if (filters.slug) params.set('category', filters.slug);
+  if (filters.query) params.set('q', filters.query);
+  if (filters.brand) params.set('brand', filters.brand);
+  const next = '/shop' + (params.toString() ? '?' + params.toString() : '');
+  if (location.pathname + location.search !== next) history.replaceState(null, '', next);
+  markShopCanonical(filters.slug);
+}
 function paintShopResults() {
   const results = document.getElementById('shop-results');
   if (!results) return;
-  const query = document.getElementById('shop-search') ? document.getElementById('shop-search').value : '';
-  const category = document.getElementById('shop-category') ? document.getElementById('shop-category').value : '';
-  const group = category ? null : shopGroup(location.search);
-  syncShopHeading(category, group);
-  syncWsibAedCallout(category, group);
-  results.innerHTML = shopResultsMarkup(products().filter(publicShopProduct), query, category, group, shopResultPage);
+  const filters = shopCurrentFilters();
+  const group = filters.category ? null : shopGroup(location.search);
+  syncShopHeading(filters.category, group);
+  syncWsibAedCallout(filters.category, group);
+  results.innerHTML = shopResultsMarkup(products().filter(publicShopProduct), filters.query, filters.category, group, shopResultPage, filters.brand);
+  syncShopFilterUrl(filters);
 }
-function shopPackagePrompt(group) {
-  if (group && group.id === 'aeds') return '<p class="aed-package-link">Choose an AED to configure compatible add-ons and Soteria Ready on its product page.</p>';
-  if (group) return '';
-  return '<div class="actions"><a class="btn" href="/shop?group=aeds" data-link>Shop AEDs</a></div>';
+function shopPackagePrompt(group, slug) {
+  if ((group && group.id === 'aeds') || slug === 'aeds') return '<p class="aed-package-link">Choose an AED to configure compatible add-ons and Soteria Ready on its product page.</p>';
+  if (group || slug) return '';
+  return '<div class="actions"><a class="btn" href="/shop?category=aeds" data-link>Shop AEDs</a></div>';
+}
+function shopCategoryNav(inventory, selectedSlug) {
+  const counts = {};
+  const listings = typeof AedVariants !== 'undefined' ? AedVariants.collapseListings(inventory) : inventory;
+  for (const product of listings) {
+    const slug = shopCategorySlug(product);
+    if (!slug) continue;
+    counts[slug] = (counts[slug] || 0) + 1;
+  }
+  const items = (CatalogueSections.shopCategories || []).filter((item) => counts[item.slug]);
+  const chips = items.map((item) => {
+    const current = item.slug === selectedSlug ? ' aria-current="page"' : '';
+    return '<a class="shop-chip' + (item.slug === selectedSlug ? ' is-active' : '') + '" href="/shop?category=' + encodeURIComponent(item.slug) + '" data-link data-shop-category="' + esc(item.slug) + '"' + current + '>' + esc(item.label) + ' <span>' + counts[item.slug] + '</span></a>';
+  }).join('');
+  const listingCount = typeof AedVariants !== 'undefined' ? AedVariants.collapseListings(inventory).length : inventory.length;
+  return '<nav class="shop-category-nav" aria-label="Shop categories"><a class="shop-chip' + (!selectedSlug ? ' is-active' : '') + '" href="/shop" data-link' + (!selectedSlug ? ' aria-current="page"' : '') + '>All products <span>' + listingCount + '</span></a>' + chips + '</nav>';
 }
 function shopEquipment() {
   const inventory = products().filter(publicShopProduct);
   const categories = shopCategoryLabels(inventory);
-  const requested = new URLSearchParams(location.search).get('category') || '';
-  const selected = categories.find((category) => category.toLowerCase() === requested.trim().toLowerCase()) || '';
+  const params = new URLSearchParams(location.search);
+  const requestedSlug = shopRequestedSlug(location.search);
+  const selectedItem = requestedSlug && CatalogueSections.shopCategoryBySlug ? CatalogueSections.shopCategoryBySlug(requestedSlug) : null;
+  const selected = selectedItem ? selectedItem.label : '';
   const group = selected ? null : shopGroup(location.search);
-  shopResultPage = 1;
-  if (group) markShopGroupCanonical(group);
+  const query = String(params.get('q') || '');
+  const brand = String(params.get('brand') || '');
+  shopResultPage = Math.max(1, Number(params.get('page')) || 1);
+  markShopCanonical(requestedSlug);
   const view = shopViewHeading(selected, group);
-  const onAedView = (group && group.id === 'aeds') || (!!selected && shopShowsWsibAedCallout(selected, group));
-  return hero(view.title, view.summary, 'Contact Us') + '<section class="section"><div class="form-grid"><div class="field"><label for="shop-search">Search products</label><input id="shop-search" type="search" placeholder="Search equipment"></div><div class="field"><label for="shop-category">Category</label><select id="shop-category"><option value="">All categories</option>' + categories.map(category => '<option value="'+esc(category)+'" '+(category===selected?'selected':'')+'>'+esc(category)+'</option>').join('') + '</select></div></div>' + wsibAedCalloutWrap(selected, group, { shopAeds: !onAedView }) + shopPackagePrompt(group) + '<div id="shop-results" style="margin-top:24px">' + shopResultsMarkup(inventory, '', selected, group) + '</div></section>';
+  const onAedView = (group && group.id === 'aeds') || requestedSlug === 'aeds' || (!!selected && shopShowsWsibAedCallout(selected, group));
+  const brands = shopBrandLabels(inventory);
+  const brandOptions = brands.map((item) => '<option value="' + esc(item) + '"' + (item.toLowerCase() === brand.toLowerCase() ? ' selected' : '') + '>' + esc(item) + '</option>').join('');
+  return hero(view.title, view.summary, 'Contact Us') + '<section class="section shop-layout"><aside class="shop-sidebar">' + shopCategoryNav(inventory, requestedSlug) + '</aside><div class="shop-main"><div class="form-grid shop-filters"><div class="field"><label for="shop-search">Search products</label><input id="shop-search" type="search" placeholder="Search name, brand, or part number" value="' + esc(query) + '"></div><div class="field"><label for="shop-category">Category</label><select id="shop-category"><option value="">All categories</option>' + categories.map(category => '<option value="'+esc(category)+'" '+(category===selected?'selected':'')+'>'+esc(category)+'</option>').join('') + '</select></div><div class="field"><label for="shop-brand">Brand</label><select id="shop-brand"><option value="">All brands</option>' + brandOptions + '</select></div></div>' + wsibAedCalloutWrap(selected, group, { shopAeds: !onAedView }) + shopPackagePrompt(group, requestedSlug) + '<div id="shop-results" style="margin-top:24px">' + shopResultsMarkup(inventory, query, selected, group, shopResultPage, brand) + '</div></div></section>';
 }
 
 const crcLoginNote = 'After purchase, you\'ll receive an email with instructions to log in to your course.';
@@ -604,7 +702,7 @@ function aboutPage() {
 }
 
 document.addEventListener('input', event => {
-  if (!['shop-search', 'shop-category'].includes(event.target.id)) return;
+  if (!['shop-search', 'shop-category', 'shop-brand'].includes(event.target.id)) return;
   shopResultPage = 1;
   paintShopResults();
 });
@@ -643,7 +741,18 @@ document.addEventListener('submit', async event => {
   finally { button.disabled = false; }
 });
 document.addEventListener('change', event => {
-  if (event.target.id === 'shop-category') event.target.dispatchEvent(new Event('input', { bubbles: true }));
+  if (event.target.id === 'shop-category' || event.target.id === 'shop-brand') event.target.dispatchEvent(new Event('input', { bubbles: true }));
+  const variant = event.target && event.target.closest && event.target.closest('[data-aed-variant]');
+  if (!variant) return;
+  const product = products().find((item) => item.id === variant.value);
+  if (!product) return;
+  const card = variant.closest('.aed-variant-card');
+  if (card) {
+    const inventory = products().filter(publicShopProduct);
+    card.outerHTML = shopProductCard(product, inventory);
+    return;
+  }
+  if (typeof productPath === 'function' && typeof go === 'function') go(productPath(product));
 });
 document.addEventListener('click', event => {
   const button = event.target && event.target.closest && event.target.closest('[data-shop-page]');

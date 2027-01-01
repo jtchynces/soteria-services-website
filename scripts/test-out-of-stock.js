@@ -116,7 +116,7 @@ const priced = {
   assert.equal(kit.currency, 'cad');
   assert.equal(kit.price_verified, true);
   assert.equal(kit.catalogue, 'prestan');
-  assert.equal(kit.category, 'Prestan Training Kits');
+  assert.equal(kit.category, 'CPR Manikins');
   assert.equal(kit.brand, 'Prestan');
   assert.equal(kit.inventory_status, 'unavailable');
   assert.equal(kit.stock_label, 'Out of stock');

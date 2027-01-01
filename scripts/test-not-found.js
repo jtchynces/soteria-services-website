@@ -51,7 +51,7 @@ async function textResponse(url, options) {
   assert.equal(vercel.rewrites.some((rewrite) => rewrite.source === '/products/(.*)'), false);
   assert.equal(vercel.rewrites.some((rewrite) => rewrite.source === '/products/:slug(sos-.*)'), true);
   const robotsHeader = (source) => (vercel.headers || []).find((group) => group.source === source);
-  for (const source of ['/cart', '/quote-cart', '/admin', '/admin/(.*)', '/checkout', '/checkout/(.*)', '/products/deposit', '/products/travel-expense', '/products/discount-of-5']) {
+  for (const source of ['/cart', '/quote-cart', '/admin', '/admin/(.*)', '/checkout', '/checkout/(.*)', '/products/deposit', '/products/travel-expense', '/products/discount-of-5', '/products/commission-on-sale']) {
     const group = robotsHeader(source);
     assert.ok(group, source);
     assert.equal(group.headers.find((header) => header.key === 'X-Robots-Tag').value, 'noindex');

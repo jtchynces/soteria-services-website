@@ -53,7 +53,7 @@ const AedInline = (() => {
       } catch (error) {}
     }
     if (product.category_id === 'aed-devices' || product.installation_group === 'aed') return true;
-    return ['aed devices', 'aed sales', 'physio aed', 'stryker'].includes(categoryName(product));
+    return ['aed devices', 'aed sales', 'aeds', 'physio aed', 'stryker'].includes(categoryName(product));
   }
 
   function canConfigure(product) {
@@ -77,7 +77,7 @@ const AedInline = (() => {
   function listedAddon(product) {
     if (!product || !product.id) return false;
     const category = categoryName(product);
-    if (category === 'aed pads & batteries' || category === 'aed accessories') return true;
+    if (category === 'aed pads & batteries' || category === 'aed accessories' || category === 'aed cabinets & accessories') return true;
     const catalog = catalogApi();
     if (catalog) {
       try {

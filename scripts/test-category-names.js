@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { canonicalCategory } = require('../lib/catalogue-categories');
+const { canonicalCategory, classifyShopProduct } = require('../lib/catalogue-categories');
 const { includedSentence, PACKAGE, BASIC } = require('../lib/aed-included');
 const AedCatalog = require('../aed-catalog');
 const sections = require('../catalogue-sections');
@@ -16,36 +16,40 @@ process.env.SOS_PRICED_CATALOGUE = 'true';
 
 const { getProductList } = require('../lib/content');
 
-assert.equal(canonicalCategory({ category: 'PRESTAN Equipment', name: 'Quote manikin' }), 'Prestan Manikins');
-assert.equal(canonicalCategory({ category: 'All Prestan', name: 'PRESTAN AED UltraTrainer 4-Pack' }), 'Prestan AED Trainers');
-assert.equal(canonicalCategory({ category: 'Prestan Equipment', name: 'Replacement cable' }), 'Prestan Parts & Replacements');
+assert.equal(canonicalCategory({ category: 'PRESTAN Equipment', name: 'Quote manikin' }), 'CPR Manikins');
+assert.equal(canonicalCategory({ category: 'All Prestan', name: 'PRESTAN AED UltraTrainer 4-Pack' }), 'AED Trainers');
+assert.equal(canonicalCategory({ category: 'Prestan Equipment', name: 'Replacement cable' }), 'Replacement Parts');
 assert.equal(canonicalCategory({ category: 'Workplace Safety' }), 'First Aid Supplies');
 assert.equal(canonicalCategory({ category: 'Workplace Safety Equipment' }), 'First Aid Supplies');
 assert.equal(canonicalCategory({ category: 'Workplace First Aid Supplies' }), 'First Aid Supplies');
-assert.equal(canonicalCategory({ category: 'ppe' }), 'PPE');
+assert.equal(canonicalCategory({ category: 'ppe' }), 'Gloves & PPE');
 assert.equal(canonicalCategory({ category: 'FIRST AID KITS' }), 'First Aid Kits & Refills');
-assert.equal(canonicalCategory({ category: 'PPE', product_type: 'Gloves', name: 'Nitrile gloves' }), 'Gloves');
-assert.equal(canonicalCategory({ category: 'AED Sales', name: 'Admin renamed AED' }), 'AED Sales');
-assert.equal(canonicalCategory({ category: 'aed devices' }), 'AED Devices');
+assert.equal(canonicalCategory({ category: 'PPE', product_type: 'Gloves', name: 'Nitrile gloves' }), 'Gloves & PPE');
+assert.equal(canonicalCategory({ category: 'AED Sales', name: 'Admin renamed AED' }), 'AEDs');
+assert.equal(canonicalCategory({ category: 'aed devices' }), 'AEDs');
 assert.equal(canonicalCategory({ id: 'sos-web-ert', category: 'Supplier training courses (SOS)' }), 'Training courses');
 assert.doesNotMatch(canonicalCategory({ id: 'sos-web-cpr', category: 'Supplier training courses (SOS)' }), /supplier|\bSOS\b|sostor/i);
 assert.equal(canonicalCategory({ name: 'Athletic Standard Utility Box', category: 'Miscellaneous', product_type: 'Miscellaneous' }), 'First Aid Kits & Refills');
 assert.equal(canonicalCategory({ name: 'Athletic Standard - Utility Box (Plastic) Medium', category: 'First Aid Training' }), 'First Aid Kits & Refills');
 assert.notEqual(canonicalCategory({ name: 'Athletic Standard Kit, Refill', category: 'First Aid Supplies' }), 'First Aid Kits & Refills');
+assert.equal(classifyShopProduct({ name: '2" x 3" Fabric Bandages 100', category: 'Bandages & Tape' }).subcategory, 'Bandages & Dressings');
 
 (async () => {
   const list = await getProductList(null);
-  const equipment = list.filter(sections.isEquipmentProduct);
+  const equipment = list.filter((product) => sections.isEquipmentProduct(product) && !sections.isInternalNonProduct(product));
   const names = [...new Set(equipment.map((product) => product.category))];
   const folded = new Set(names.map((name) => name.toLowerCase()));
   assert.equal(folded.size, names.length);
-  for (const banned of ['PRESTAN Equipment', 'Prestan Equipment', 'All Prestan', 'Workplace Safety', 'Workplace First Aid Supplies', 'Workplace first aid supplies', 'First aid kits', 'ppe']) {
+  for (const banned of ['PRESTAN Equipment', 'Prestan Equipment', 'All Prestan', 'Workplace Safety', 'Workplace First Aid Supplies', 'Workplace first aid supplies', 'First aid kits', 'ppe', 'Miscellaneous', 'AED Devices', 'Prestan Manikins', 'Gloves', 'Bandages & Tape']) {
     assert.equal(names.includes(banned), false, banned);
   }
-  for (const required of ['Prestan Manikins', 'Prestan AED Trainers', 'Prestan AED Trainer Parts', 'Prestan Training Kits', 'First Aid Supplies', 'First Aid Kits & Refills', 'PPE', 'Gloves', 'Bandages & Tape']) {
+  for (const required of ['CPR Manikins', 'AED Trainers', 'First Aid Supplies', 'First Aid Kits & Refills', 'Gloves & PPE', 'Burn First Aid & Accessories', 'Fire Safety', 'First Aid Room & Clinic Supplies', 'Emergency Preparedness & Rescue', 'Biohazard & Infection Control']) {
     assert.ok(names.includes(required), required);
   }
-  assert.ok(equipment.some((product) => product.id === 'sos-prestan-adult-2000' || /manikin/i.test(product.name) && product.category === 'Prestan Manikins'));
+  assert.equal(names.includes('Other Safety Supplies'), false);
+  assert.equal(equipment.some((product) => /^(deposit|travel expense|discount of 5%|commission on sale)$/i.test(product.name)), false);
+  assert.ok(equipment.some((product) => product.id === 'sos-prestan-adult-2000' || /manikin/i.test(product.name) && product.category === 'CPR Manikins'));
+  assert.equal(list.some((product) => product.category === 'Miscellaneous'), false);
 
   const view = list.find((product) => product.id === 'sos-aed-dcf-e2310pca');
   const basic = list.find((product) => product.id === 'sos-lifeline-view');

@@ -39,11 +39,19 @@ const expectedParts = ['DCF-E100', 'DCF-100', 'DCF-E2310PCA', 'DCF-E2310CA', 'A1
     esc: (value) => String(value || ''),
     cardGrid: (cards) => cards.map((card) => '<a href="' + card.href + '">' + card.t + '</a>').join(''),
     productCard: (product) => '<article data-product="' + product.id + '">' + product.name + '</article>',
-    location: { search: '' },
+    productPath: (product) => '/products/' + product.id,
+    productImage: () => '',
+    productDescription: (product) => product.description || '',
+    productPriceMarkup: () => '',
+    availabilityMarkup: () => '',
+    productAction: () => '',
+    location: { search: '', pathname: '/shop' },
+    history: { replaceState() {} },
     URLSearchParams,
-    document: { addEventListener() {} }
+    document: { addEventListener() {}, querySelector() { return null; } }
   };
   vm.createContext(context);
+  vm.runInContext(fs.readFileSync('aed-variants.js', 'utf8'), context);
   const homeLine = fs.readFileSync('app.js', 'utf8').split(/\r?\n/).find((line) => line.startsWith('function home('));
   vm.runInContext(homeLine + '\nthis.homeHtml = home();', context);
   const home = context.homeHtml;
@@ -66,21 +74,23 @@ const expectedParts = ['DCF-E100', 'DCF-100', 'DCF-E2310PCA', 'DCF-E2310CA', 'A1
   const equipment = context.routes['/shop-equipment']();
   assert.equal(shop, equipment);
   const categories = [...new Set(list.filter((product) => {
+    if (CatalogueSections.isInternalNonProduct(product)) return false;
     if (/pulse/i.test(product.name + product.category + product.id)) return false;
     if (CatalogueSections.isSupplierTrainingCourse(product) || CatalogueSections.isRedCrossCourse(product) || CatalogueSections.isTrainingProduct(product)) return false;
     return CatalogueSections.isEquipmentProduct(product) || CatalogueSections.isAedPageProduct(product);
   }).map((product) => product.category))];
   assert.ok(categories.length > 5);
+  assert.equal(categories.includes('Other Safety Supplies'), false);
   for (const category of categories) {
-    const anchor = 'cat-' + category.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-    assert.match(shop, new RegExp('id="' + anchor + '"'), category);
-    assert.match(shop, new RegExp('href="#' + anchor + '"'), category);
+    assert.match(shop, new RegExp(category.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), category);
   }
+  assert.doesNotMatch(shop, /Other Safety Supplies/);
   assert.match(shop, /id="shop-search"/);
   assert.match(shop, /id="shop-category"/);
-  assert.match(shop, /AED Devices/);
-  assert.match(shop, /<a class="btn" href="\/shop\?group=aeds" data-link>Shop AEDs<\/a>/);
-  assert.doesNotMatch(shop, /aed-configurator|Build an AED Package/);
+  assert.match(shop, /id="shop-brand"/);
+  assert.match(shop, /AEDs/);
+  assert.match(shop, /<a class="btn" href="\/shop\?category=aeds" data-link>Shop AEDs<\/a>/);
+  assert.doesNotMatch(shop, /Build an AED Package/);
   assert.doesNotMatch(shop, /All courses|href="\/courses"/);
   assert.doesNotMatch(shop, /Pulse/);
   const courses = context.routes['/courses']();
