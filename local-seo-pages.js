@@ -20,7 +20,7 @@ var LocalSeoPages = (function () {
       sections: [
         ['Training from a Wallaceburg company', 'Soteria Services was founded in 2017 in Wallaceburg, Ontario (Chatham-Kent). In-person first aid and CPR courses are available on request for companies and workplaces here, including Basic First Aid, Intermediate First Aid, CPR/AED and Basic Life Support. Successful participants receive Canadian Red Cross certification on the courses that include it.'],
         ['Who we train in Wallaceburg', 'Local employers, municipal and community organizations, and teams that need workplace first aid coverage can request a course in Wallaceburg. Group and workplace bookings are available in Wallaceburg and across Chatham-Kent. Course availability, dates and certification details are confirmed before booking.'],
-        ['AED sales for Wallaceburg workplaces', 'Wallaceburg businesses can also request AEDs, cabinets, pads, batteries and first aid kits. Soteria Ready Bronze is included with an AED purchase from us: we track pad and battery expiry dates and send reorder reminder emails. Replacement pads and batteries are not included.'],
+        ['AED sales for Wallaceburg workplaces', 'Wallaceburg businesses can also request AEDs, cabinets, pads, batteries and first aid kits. Soteria Ready Bronze is included with an AED purchase from us: we track pad and battery expiry dates and send reorder reminder emails. Replacement pads and batteries are not included. ' + installationNote()],
         ['Nearby communities', 'From Wallaceburg we also provide training across Chatham-Kent, including Chatham, Dresden, Blenheim, Tilbury and Ridgetown, and we travel to Sarnia, Windsor, London and other southwestern Ontario communities on request.']
       ]
     },
@@ -33,7 +33,7 @@ var LocalSeoPages = (function () {
         ['Courses for Chatham and Chatham-Kent', 'Training is available in Chatham-Kent (Chatham) for companies and workplaces. Soteria Services offers Basic First Aid (formerly Emergency First Aid), Intermediate First Aid (formerly Standard First Aid), blended Intermediate First Aid, CPR/AED and Basic Life Support. Courses are delivered as an authorized Canadian Red Cross training partner.'],
         ['On-site workplace training', 'Corporate bookings can be arranged at your workplace in Chatham or elsewhere in Chatham-Kent when scheduling and site details are confirmed. Share the course, participant numbers, preferred dates and any certification renewal deadlines when you request training.'],
         ['Communities across the municipality', 'Besides Chatham, we work with organizations in Wallaceburg, Dresden, Blenheim, Tilbury, Ridgetown and other Chatham-Kent communities. Soteria can travel further in southwestern Ontario on request, including Sarnia, Windsor and London.'],
-        ['AED programs in Chatham-Kent', 'If your Chatham-Kent workplace also needs an AED, cabinets or replacement pads and batteries, see our AED sales and programs page. Soteria Ready can track expiry dates and send reorder reminders after you purchase an AED from us.']
+        ['AED programs in Chatham-Kent', 'If your Chatham-Kent workplace also needs an AED, cabinets or replacement pads and batteries, see our AED sales and programs page. Soteria Ready can track expiry dates and send reorder reminders after you purchase an AED from us. ' + installationNote()]
       ]
     },
     '/first-aid-training-sarnia': {
@@ -45,7 +45,7 @@ var LocalSeoPages = (function () {
         ['Sarnia and Lambton County training', 'Training is available in Lambton County (Sarnia) for companies and workplaces. Courses include first aid, CPR/AED and Professional Responder options such as Basic Life Support, Oxygen and Airways, First Responder and EMR, with availability confirmed before booking.'],
         ['Workplace and industrial teams', 'Sarnia-area employers can request group training for staff who need workplace first aid coverage. Tell us the course, location, participant count and preferred dates. Certification and provider details are confirmed before the session is booked.'],
         ['Nearby Lambton communities', 'We also serve organizations in Point Edward, Petrolia and nearby Lambton communities, and we can travel from Wallaceburg across Chatham-Kent. Windsor, London and other southwestern Ontario locations are available on request.'],
-        ['AED sales for Sarnia workplaces', 'Sarnia businesses looking for an AED, cabinet, pads or batteries can request a quote. Soteria Ready Bronze is included when you purchase an AED from us, with pad and battery expiry tracking and reorder reminder emails.']
+        ['AED sales for Sarnia workplaces', 'Sarnia businesses looking for an AED, cabinet, pads or batteries can request a quote. Soteria Ready Bronze is included when you purchase an AED from us, with pad and battery expiry tracking and reorder reminder emails. ' + installationNote()]
       ]
     },
     '/first-aid-training-windsor': {
@@ -57,7 +57,7 @@ var LocalSeoPages = (function () {
         ['Windsor and Essex County courses', 'Training is available in Essex County (Windsor) for companies and workplaces. Soteria Services provides Basic and Intermediate First Aid, CPR/AED and related workplace courses as an authorized Canadian Red Cross training partner. Dates and certification details are confirmed before booking.'],
         ['Corporate training in Windsor', 'Windsor employers can request on-site or group training for their teams. Include the training location, requested course, number of participants, preferred dates and any renewal deadlines so we can confirm what is available.'],
         ['Essex County communities', 'Besides Windsor, we work with organizations in LaSalle, Tecumseh, Lakeshore, Leamington and Kingsville. Travel from Wallaceburg and Chatham-Kent is available, and Soteria can travel further in southwestern Ontario on request.'],
-        ['AED programs for Windsor workplaces', 'Windsor and Essex County workplaces can request AEDs, pads, batteries, cabinets and first aid kits. After an AED purchase from us, Soteria Ready Bronze tracks expiry dates and sends reorder reminders.']
+        ['AED programs for Windsor workplaces', 'Windsor and Essex County workplaces can request AEDs, pads, batteries, cabinets and first aid kits. After an AED purchase from us, Soteria Ready Bronze tracks expiry dates and sends reorder reminders. ' + installationNote()]
       ]
     },
     '/first-aid-training-london': {
@@ -69,7 +69,7 @@ var LocalSeoPages = (function () {
         ['London workplace training', 'London organizations can request first aid and CPR training for their teams. Course options include Basic First Aid, Intermediate First Aid, CPR/AED and Basic Life Support, delivered as an authorized Canadian Red Cross training partner. Availability is confirmed before booking.'],
         ['Planning a London session', 'Share the workplace location, course, participant numbers and preferred dates. Group bookings are confirmed after we review scheduling, site details and certification needs. Course availability, certification and provider details are confirmed before booking.'],
         ['London and nearby communities', 'We serve London and nearby communities such as Strathroy, and we travel from Wallaceburg across Chatham-Kent, Sarnia-Lambton and Windsor-Essex. Soteria can travel further in southwestern Ontario on request.'],
-        ['AED sales for London workplaces', 'London workplaces can request AED sales, cabinets, pads, batteries and first aid kits, plus Soteria Ready expiry tracking after an AED purchase from us. Replacement pads and batteries are not included in Bronze.']
+        ['AED sales for London workplaces', 'London workplaces can request AED sales, cabinets, pads, batteries and first aid kits, plus Soteria Ready expiry tracking after an AED purchase from us. Replacement pads and batteries are not included in Bronze. ' + installationNote()]
       ]
     },
     '/aed-sales-chatham-kent': {
@@ -81,13 +81,38 @@ var LocalSeoPages = (function () {
         ['AED programs for local workplaces', 'AED sales and program support are available for businesses and organizations in Chatham-Kent and across southwestern Ontario. Choose an AED, configure compatible add-ons, and request a quote. Soteria will confirm availability, accessory compatibility, tax and delivery.'],
         ['What workplaces can request', 'Workplaces can request AED devices, pads and batteries, cabinets and accessories, plus first aid kits and refills. Eligible Ontario constructors can review WSIB construction AED reimbursement details on the shop AED pages. Final eligibility is determined by WSIB.'],
         ['Soteria Ready after an AED purchase', 'Soteria Ready Bronze is included with an AED purchase from us: we keep track of pad and battery expiry dates and send reorder reminder emails. Replacement pads and batteries are not included. Other Soteria Ready packages can include inspections, reports and a yearly preparedness review.'],
-        ['Where we supply AEDs', 'AED quotes are available for Wallaceburg, Chatham, Dresden, Blenheim, Tilbury, Ridgetown, Sarnia, Point Edward, Petrolia, Windsor, LaSalle, Tecumseh, Lakeshore, Leamington, Kingsville, London, Strathroy and nearby southwestern Ontario communities. Installation is available only for eligible postal codes; otherwise shipping is arranged in the quote.']
+        ['Where we supply AEDs', 'AED quotes are available for Wallaceburg, Chatham, Dresden, Blenheim, Tilbury, Ridgetown, Sarnia, Point Edward, Petrolia, Windsor, LaSalle, Tecumseh, Lakeshore, Leamington, Kingsville, London, Strathroy and nearby southwestern Ontario communities. ' + installationNote()]
       ]
     }
   };
 
   function encode(esc, value) {
     return typeof esc === 'function' ? esc(value) : String(value == null ? '' : value);
+  }
+
+  function installationApi() {
+    if (typeof InstallationEligibility !== 'undefined' && InstallationEligibility) return InstallationEligibility;
+    try { return require('./installation-eligibility'); } catch (error) { return null; }
+  }
+
+  function installationNote() {
+    var api = installationApi();
+    var eligible = api && api.eligibleCopy
+      ? api.eligibleCopy
+      : 'Free installation by Soteria for postal codes starting with N (Southwestern Ontario)';
+    return eligible + '. Free installation is only available in those eligible postal codes. Outside eligible postal codes, shipping or installation can be quoted.';
+  }
+
+  function installationNoteHtml() {
+    return '<p id="aed-installation-eligibility">' + installationNote() + ' <a href="/shop?category=aeds" data-link>Shop AEDs</a></p>';
+  }
+
+  function beyondAreasNote() {
+    return 'Outside these areas? We serve clients across Canada upon request. Contact us for a quote on training, shipping or installation.';
+  }
+
+  function beyondAreasHtml() {
+    return '<p id="serve-beyond-areas">' + beyondAreasNote() + ' <a href="/contact" data-link>Contact us</a></p>';
   }
 
   function cityNav(esc) {
@@ -111,11 +136,12 @@ var LocalSeoPages = (function () {
     var trainingQuote = '/request-quote?service=' + encodeURIComponent('First Aid Training');
     var quoteHref = path === '/aed-sales-chatham-kent' ? aedQuote : trainingQuote;
     return hero
-      + '<section class="section"><div class="grid two">' + articles + '</div></section>'
+      + '<section class="section"><div class="grid two">' + articles + '</div>' + beyondAreasHtml() + '</section>'
       + '<section class="section" id="local-seo-links"><div class="card"><h2>Courses, AED sales and contact</h2>'
       + '<p>See current <a href="/courses" data-link>first aid and CPR courses</a>, <a href="/online-courses" data-link>online courses</a>, <a href="/corporate-training" data-link>corporate training</a> and <a href="/aed-sales-programs" data-link>AED sales and programs</a>.</p>'
       + cityNav(encodeHtml)
       + '<p>Soteria Services · Wallaceburg, Ontario · <a href="tel:+15483782140">' + PHONE + '</a> · <a href="mailto:' + EMAIL + '">' + EMAIL + '</a></p>'
+      + (path === '/aed-sales-chatham-kent' || /AED/.test(page.sections.map(function (section) { return section[0]; }).join(' ')) ? installationNoteHtml() : '')
       + '<div class="actions"><a class="btn" href="' + quoteHref + '" data-link>Request a Quote</a><a class="btn secondary" href="/contact" data-link>Contact Soteria</a></div>'
       + '</div></section>';
   }
@@ -143,6 +169,10 @@ var LocalSeoPages = (function () {
     seo: seo,
     routes: routes,
     pageHtml: pageHtml,
+    installationNote: installationNote,
+    installationNoteHtml: installationNoteHtml,
+    beyondAreasNote: beyondAreasNote,
+    beyondAreasHtml: beyondAreasHtml,
     phone: PHONE,
     email: EMAIL
   };

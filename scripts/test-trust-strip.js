@@ -178,9 +178,14 @@ function indexHtml() {
     placedBelowHero(body);
   }
   const homeBody = main(home);
-  assert.match(homeBody, /Wallaceburg, Ontario \(Chatham-Kent\), Canada/);
+  assert.match(homeBody, /Your Partner in Safety, Preparedness and Emergency Response/);
+  assert.match(homeBody, /Protect your people\. Strengthen your organization\. Be ready when it matters most\./);
+  assert.match(homeBody, /Founded in 2017 and based in Wallaceburg, Ontario, we provide first aid, CPR and AED training and AED sales to workplaces across Chatham-Kent, Sarnia-Lambton, Windsor-Essex and London\./);
+  assert.match(homeBody, /Outside these areas\? We serve clients across Canada upon request\. Contact us for a quote on training, shipping or installation\./);
+  assert.match(homeBody, /id="communities-we-serve"/);
   assert.ok(homeBody.indexOf('id="trust-strip"') < homeBody.indexOf('id="services"'));
-  assert.ok(homeBody.indexOf('id="services"') < homeBody.indexOf('id="why-soteria-home"'));
+  assert.ok(homeBody.indexOf('id="services"') < homeBody.indexOf('id="communities-we-serve"'));
+  assert.ok(homeBody.indexOf('id="communities-we-serve"') < homeBody.indexOf('id="why-soteria-home"'));
   assert.match(homeBody, /alt="Canadian Red Cross Training Partner"/);
   assert.match(homeBody, /src="\/assets\/crc-training-partner-logo\.jpg"/);
   assert.equal((homeBody.match(/crc-training-partner-logo\.jpg/g) || []).length, 1);

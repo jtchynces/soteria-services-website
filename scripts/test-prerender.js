@@ -124,14 +124,28 @@ function jsonLd(html) {
       assert.equal(organization.telephone, '+1-548-378-2140');
       assert.equal(business.telephone, '+1-548-378-2140');
       assert.ok(names.includes('southwestern Ontario'));
-      assert.match(main[0], /First Aid, CPR and AED Training in Wallaceburg and Chatham-Kent/);
+      assert.match(main[0], /<h1>Your Partner in Safety, Preparedness and Emergency Response<\/h1>/);
+      assert.match(main[0], /Founded in 2017 and based in Wallaceburg, Ontario, we provide first aid, CPR and AED training and AED sales to workplaces across Chatham-Kent, Sarnia-Lambton, Windsor-Essex and London\./);
+      assert.match(main[0], /Outside these areas\? We serve clients across Canada upon request\. Contact us for a quote on training, shipping or installation\./);
+      assert.doesNotMatch(main[0], /anywhere in Ontario|further afield/i);
+      assert.match(main[0], /id="communities-we-serve"/);
+      assert.match(main[0], /Communities we serve/);
+      assert.match(main[0], /Dresden, Blenheim, Tilbury and Ridgetown/);
+      assert.match(main[0], /Point Edward and Petrolia/);
+      assert.match(main[0], /LaSalle, Tecumseh, Lakeshore, Leamington and Kingsville/);
+      assert.match(main[0], /London and Strathroy/);
+      const homeHero = main[0].match(/<section class="hero home-hero">[\s\S]*?<\/section>/);
+      assert.ok(homeHero);
+      assert.doesNotMatch(homeHero[0], /Dresden|Point Edward|LaSalle|Strathroy/);
       assert.match(main[0], /href="\/aed-sales-programs"/);
       assert.match(main[0], /href="\/online-courses"/);
+      assert.match(main[0], /postal codes starting with N/);
+      assert.match(main[0], /Outside eligible postal codes, shipping or installation can be quoted/);
       assert.match(html, /Wallaceburg, Ontario/);
       assert.match(html, /josh@soteriaservices\.net/);
       assert.match(main[0], /Protect your people\. Strengthen your organization\. Be ready when it matters most\./);
-      assert.match(main[0], /Founded in 2017 in Wallaceburg, Ontario \(Chatham-Kent\), Canada/);
-      assert.match(main[0], /across Southwestern Ontario/);
+      assert.match(html, /First Aid &amp; CPR Training and AED Sales \| Wallaceburg &amp; Chatham-Kent \| Soteria Services/);
+      assert.match(html, /serving Chatham-Kent, Sarnia, Windsor, London and southwestern Ontario/);
       assert.match(main[0], /id="home-cta"/);
       assert.match(main[0], /548-378-2140/);
       assert.doesNotMatch(main[0], /Joshua|Chynces|one-stop shop|mask fit|Soteria Pulse/i);
@@ -282,6 +296,16 @@ function jsonLd(html) {
       assert.match(main[0], /Wallaceburg, Ontario/);
       assert.match(main[0], /josh@soteriaservices\.net/);
       assert.match(main[0], /<h1>Contact Soteria Services in Wallaceburg<\/h1>/);
+      assert.match(main[0], /postal codes starting with N/);
+    }
+    if (route === '/aed-sales-programs' || route === '/aed-sales-chatham-kent' || /^\/first-aid-training-/.test(route)) {
+      assert.match(main[0], /id="aed-installation-eligibility"/);
+      assert.match(main[0], /Free installation by Soteria for postal codes starting with N/);
+      assert.match(main[0], /Outside eligible postal codes, shipping or installation can be quoted/);
+    }
+    if (/^\/first-aid-training-/.test(route) || route === '/aed-sales-chatham-kent') {
+      assert.match(main[0], /Outside these areas\? We serve clients across Canada upon request\. Contact us for a quote on training, shipping or installation\./);
+      assert.doesNotMatch(main[0], /anywhere in Ontario|further afield/i);
     }
     assert.match(html, /class="nav-quote" href="\/request-quote"/);
     assert.match(html, /class="footer-phone" data-company-phone href="tel:\+15483782140">548-378-2140</);

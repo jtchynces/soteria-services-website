@@ -50,6 +50,12 @@ const FORBIDDEN = /Paramedic|Paramedic-led|Soteria Pulse|Joshua|Chynces|\bSOS\b|
     assert.match(markup, /href="\/contact"/);
     assert.match(markup, /Request a Quote/);
     assert.match(markup, /Wallaceburg, Ontario/);
+    assert.match(markup, /postal codes starting with N/);
+    assert.match(markup, /Free installation is only available in those eligible postal codes/);
+    assert.match(markup, /Outside eligible postal codes, shipping or installation can be quoted/);
+    assert.match(markup, /Outside these areas\? We serve clients across Canada upon request\. Contact us for a quote on training, shipping or installation\./);
+    assert.doesNotMatch(markup, /anywhere in Ontario|further afield/i);
+    assert.doesNotMatch(markup, /Free installation[^.]*London|free installation anywhere/i);
     assert.doesNotMatch(markup, FORBIDDEN);
     bodies.push(page.sections.map((section) => section[1]).join(' '));
     const rendered = await prerenderPublicHtml(html, path);
