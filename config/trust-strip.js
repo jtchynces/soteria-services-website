@@ -163,36 +163,28 @@ var TrustStrip = (function () {
     return '<svg class="trust-strip-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + body + '</svg>';
   }
 
-  function partnerLogo() {
-    return '<img class="trust-strip-partner-logo" src="/assets/crc-training-partner-logo.jpg" alt="Canadian Red Cross Training Partner" width="716" height="283">';
-  }
-
-  function itemHtml(item, partnerLogoOnHome) {
+  function itemHtml(item) {
     var href = usableHref(item);
     var body = icon(item.icon) + '<span class="trust-strip-label">' + esc(item.label) + '</span>';
-    var row;
-    if (!href) row = '<span class="trust-strip-item">' + body + '</span>';
-    else {
-      var external = /^https:\/\//i.test(href);
-      var attrs = external ? ' target="_blank" rel="noopener noreferrer"' : ' data-link';
-      var note = external ? '<span class="trust-strip-external"> (opens in a new tab)</span>' : '';
-      row = '<a class="trust-strip-item" href="' + esc(href) + '"' + attrs + '>' + body + note + '</a>';
-    }
-    if (partnerLogoOnHome && item.id === 'red-cross-reseller') {
-      return '<li class="trust-strip-partner">' + partnerLogo() + row + '</li>';
-    }
-    return '<li>' + row + '</li>';
+    if (!href) return '<li><span class="trust-strip-item">' + body + '</span></li>';
+    var external = /^https:\/\//i.test(href);
+    var attrs = external ? ' target="_blank" rel="noopener noreferrer"' : ' data-link';
+    var note = external ? '<span class="trust-strip-external"> (opens in a new tab)</span>' : '';
+    return '<li><a class="trust-strip-item" href="' + esc(href) + '"' + attrs + '>' + body + note + '</a></li>';
   }
 
-  function htmlFrom(list, options) {
+  function htmlFrom(list) {
     var shown = (Array.isArray(list) ? list : []).filter(visible);
     if (!shown.length) return '';
-    var partnerLogoOnHome = !!(options && options.partnerLogo);
-    return '<section class="trust-strip" id="trust-strip" aria-label="Company highlights"><ul>' + shown.map(function (item) { return itemHtml(item, partnerLogoOnHome); }).join('') + '</ul></section>';
+    return '<section class="trust-strip" id="trust-strip" aria-label="Company highlights"><ul>' + shown.map(itemHtml).join('') + '</ul></section>';
   }
 
   function html(options) {
-    return htmlFrom(items, options);
+    var list = items;
+    if (options && options.omitRedCross) {
+      list = items.filter(function (item) { return item.id !== 'red-cross-reseller'; });
+    }
+    return htmlFrom(list);
   }
 
   function injectIntoMain(pageHtml, inner) {
