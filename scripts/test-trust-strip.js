@@ -95,8 +95,8 @@ function indexHtml() {
   assert.match(app, /product-detail">'\+purchase\+\(typeof TrustStrip!=='undefined'\?TrustStrip\.html\(\):''\)\+'<div class="product-follow">/);
   const expansion = fs.readFileSync('expansion.js', 'utf8');
   assert.match(expansion, /medical\?'':trustStripMarkup\(\)/);
-  assert.match(expansion, /page\.replace\('<\/section>', '<\/section>' \+ trustStripMarkup\(\)\)/);
-  assert.match(expansion, /trustStripMarkup\(\)\+onlineEnrollmentSection\(\)\+redCrossSection\(\)/);
+  assert.match(expansion, /page\.replace\('<\/section>', '<\/section>' \+ trustStripMarkup\(\) \+ \(typeof FirstAidTrainingCopy !== 'undefined' && FirstAidTrainingCopy\.crcPartnerHtml \? FirstAidTrainingCopy\.crcPartnerHtml\(\) : ''\)\)/);
+  assert.match(expansion, /trustStripMarkup\(\)\+\(typeof FirstAidTrainingCopy!=='undefined'&&FirstAidTrainingCopy\.crcPartnerHtml\?FirstAidTrainingCopy\.crcPartnerHtml\(\):''\)\+onlineEnrollmentSection\(\)\+redCrossSection\(\)/);
   assert.match(fs.readFileSync('lib/prerender.js', 'utf8'), /config\/trust-strip\.js/);
   assert.match(fs.readFileSync('styles.css', 'utf8'), /\.trust-strip ul\{display:flex;flex-wrap:wrap/);
 
@@ -172,7 +172,10 @@ function indexHtml() {
   const homeBody = main(home);
   assert.match(homeBody, /Wallaceburg, Ontario \(Chatham-Kent\), Canada/);
   assert.ok(homeBody.indexOf('id="trust-strip"') < homeBody.indexOf('id="services"'));
-  assert.ok(homeBody.indexOf('id="services"') < homeBody.indexOf('id="why-soteria-home"'));
+  assert.ok(homeBody.indexOf('id="services"') < homeBody.indexOf('id="crc-training-partner"'));
+  assert.ok(homeBody.indexOf('id="crc-training-partner"') < homeBody.indexOf('id="why-soteria-home"'));
+  assert.match(homeBody, /alt="Canadian Red Cross Training Partner"/);
+  assert.match(homeBody, /src="\/assets\/crc-training-partner-logo\.jpg"/);
   assert.ok(homeBody.indexOf('id="why-soteria-home"') < homeBody.indexOf('id="featured"'));
   assert.ok(homeBody.indexOf('id="featured"') < homeBody.indexOf('id="soteria-ready-teaser"'));
   assert.ok(homeBody.indexOf('id="soteria-ready-teaser"') < homeBody.indexOf('id="home-cta"'));
@@ -180,7 +183,13 @@ function indexHtml() {
   assert.ok(homeStrip);
   assert.doesNotMatch(homeStrip[0], /Wallaceburg/);
   const courseBody = main(courses);
-  assert.ok(courseBody.indexOf('id="trust-strip"') < courseBody.indexOf('id="in-person-corporate-training"'));
+  assert.ok(courseBody.indexOf('id="trust-strip"') < courseBody.indexOf('id="crc-training-partner"'));
+  assert.ok(courseBody.indexOf('id="crc-training-partner"') < courseBody.indexOf('id="in-person-corporate-training"'));
+  assert.match(courseBody, /alt="Canadian Red Cross Training Partner"/);
+  const onlineBody = main(online);
+  assert.ok(onlineBody.indexOf('id="trust-strip"') < onlineBody.indexOf('id="crc-training-partner"'));
+  assert.match(onlineBody, /alt="Canadian Red Cross Training Partner"/);
+  assert.match(onlineBody, /src="\/assets\/crc-training-partner-logo\.jpg"/);
   assert.match(courseBody, /Lambton County \(Sarnia\)/);
   assert.doesNotMatch(main(about), /id="trust-strip"/);
   assert.doesNotMatch(main(shop), /id="trust-strip"/);

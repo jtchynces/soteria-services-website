@@ -2,7 +2,7 @@
 
 Generated 2026-11-27T18:18:52.231Z.
 
-Sheet prices are the imported amounts in `config/sos-catalogue.json` for `catalogue` `aed` (SOS AED MAP, June 2026) and `prestan` (Prestan Canadian MSRP/MAP, 2025). The Excel workbooks are not in this repository; those imported amounts are the sheet record. sostor.com prices are the current `products.json` variant price when one SKU matches, otherwise the stored comparison in `data/catalogue/import-report.json` for sheet items only.
+Sheet prices are the imported amounts in `config/sos-catalogue.json` for `catalogue` `aed` (SOS AED MAP, June 2026) and `prestan` (Prestan Canadian MSRP/MAP, 2027). The Excel workbooks are not in this repository; those imported amounts are the sheet record. sostor.com prices are the current `products.json` variant price when one SKU matches, otherwise the stored comparison in `data/catalogue/import-report.json` for sheet items only.
 
 ## Counts
 
@@ -24,9 +24,9 @@ On Nov 27, 2026 the owner decided to use the higher price. Each row keeps the ch
 - `A0561` Mediana Pads: old $84.99, new $84.99, source sheet. The other price was sostor.com $84.00.
 - `PAD-PAK-01` HeartSine Adult Pad/Battery Pack: old $297.00, new $297.00, source sheet. The other price was sostor.com $272.00.
 - `PAD-PAK-02` HeartSine Child Pad/Battery Pack: old $316.00, new $316.00, source sheet. The other price was sostor.com $297.00.
-- `PP-FM-300M-MS` PRESTAN Professional Manikin Collection with CPR Feedback (Medium Skin): old $612.48, new $612.48, source sheet. The other price was sostor.com $612.46.
-- `PP-IFS-50` PRESTAN Professional Infant Face Shields, 50-Pack: old $22.30, new $22.30, source sheet. The other price was sostor.com $22.29.
-- `PP-ULM-100-DS` PRESTAN Ultralite Manikin without CPR Feedback, Single (Dark Skin): old $158.73, new $158.73, source sheet. The other price was sostor.com $148.50.
+- `PP-FM-300M-MS` PRESTAN Professional Manikin Collection with CPR Feedback (Medium Skin): old $655.35, new $655.35, source sheet. The other price was sostor.com $612.46.
+- `PP-IFS-50` PRESTAN Professional Infant Face Shields, 50-Pack: old $23.86, new $23.86, source sheet. The other price was sostor.com $22.29.
+- `PP-ULM-100-DS` PRESTAN Ultralite Manikin without CPR Feedback, Single (Dark Skin): old $179.36, new $179.36, source sheet. The other price was sostor.com $148.50.
 - `S04891` Irrigation Solution/Sodium Chloride/0.9% 500m: old $6.50, new $9.95, source sostor.com. The other price was the stored catalogue amount $6.50.
 - `S08304` Coban, Self-Adherent Wrap, 4": old $6.25, new $8.25, source sostor.com. The other price was the stored catalogue amount $6.25.
 - `S03200` Fabric Detectable Bandages, Large Patch: old $10.95, new $11.50, source sostor.com. The other price was the stored catalogue amount $10.95.

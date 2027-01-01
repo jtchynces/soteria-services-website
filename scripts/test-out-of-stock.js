@@ -112,7 +112,7 @@ const priced = {
   assert.ok(kit);
   assert.equal(kit.name, 'PRESTAN TAKE2 Kit with CPR Feedback');
   assert.equal(kit.part_number, 'PP-FM-601M-MS');
-  assert.equal(kit.amount, 124476);
+  assert.equal(kit.amount, 131945);
   assert.equal(kit.currency, 'cad');
   assert.equal(kit.price_verified, true);
   assert.equal(kit.catalogue, 'prestan');
@@ -136,7 +136,7 @@ const priced = {
   const graph = structured.productGraph(kit);
   const node = graph['@graph'][0];
   assert.equal(node.brand.name, 'Prestan');
-  assert.equal(node.offers.price, '1244.76');
+  assert.equal(node.offers.price, '1319.45');
   assert.equal(node.offers.availability, 'https://schema.org/OutOfStock');
   assert.equal(node.offers.seller.name, 'Soteria Services');
   assert.doesNotMatch(JSON.stringify(graph), SUPPLIER);
@@ -149,7 +149,7 @@ const priced = {
   assert.match(confirmation.text, /PRESTAN TAKE2 Kit with CPR Feedback/);
   assert.doesNotMatch(confirmation.text + confirmation.html + confirmation.subject, SUPPLIER);
   const raw = JSON.parse(fs.readFileSync('config/sos-catalogue.json', 'utf8')).products.find((product) => product.id === kit.id);
-  assert.equal(raw.amount, 124476);
+  assert.equal(raw.amount, 131945);
   assert.equal(raw.price_source, 'prestan_spreadsheet');
   assert.equal(raw.catalogue, 'prestan');
   assert.equal(raw.brand, 'Prestan');

@@ -16,7 +16,7 @@
  * The GitHub repo is public. Do not commit data/internal or the source workbooks.
  * AED and Prestan selling prices come from the spreadsheets (MAP / Canadian MSRP).
  * Other SOS products use the sostor.com price. Oxygen products are excluded.
- * Prestan prices are expected to change on 1 Jan 2027. SOS prices can change
+ * Prestan selling prices follow the 2027 Canadian MSRP/MAP sheet. SOS prices can change
  * without notice. Re-run this script when a new workbook or Shopify pull arrives.
  */
 
@@ -765,7 +765,7 @@ async function main() {
     country: 'CA',
     pricing_notes: {
       aed: 'Displayed price is the SOS June 2026 MAP.',
-      prestan: 'Displayed price is the 2025 Canadian MSRP and MAP.',
+      prestan: 'Displayed price is the 2027 Canadian MSRP and MAP.',
       sos: 'Displayed price is the price listed on sostor.com.'
     },
     in_stock_policy: IN_STOCK_NOTE,

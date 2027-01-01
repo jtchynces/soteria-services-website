@@ -28,6 +28,8 @@
 .cookie-privacy{color:var(--blue);font-weight:750;text-decoration:underline;text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center}
 @media(max-width:640px){.cookie-banner{max-width:none}body.cookie-banner-open{padding-bottom:240px}.cookie-banner-actions .btn{flex:1 1 100%}}
 @media(prefers-reduced-motion:reduce){.cookie-banner{scroll-behavior:auto}}
+.crc-partner{background:#fff;border-bottom:1px solid var(--line);padding:18px 22px;display:flex;justify-content:center;align-items:center}
+.crc-partner img{width:min(240px,72vw);height:auto;display:block;background:#fff}
 .trust-strip{background:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--ink)}
 .trust-strip ul{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:8px 28px;max-width:1180px;margin:0 auto;padding:12px 22px;list-style:none;color:var(--ink)}
 .trust-strip li{flex:1 1 200px;min-width:min(100%,200px);max-width:100%;color:var(--ink)}

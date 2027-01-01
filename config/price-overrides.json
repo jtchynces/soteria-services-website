@@ -32,8 +32,8 @@
     {
       "part_number": "PP-FM-300M-MS",
       "name": "PRESTAN Professional Manikin Collection with CPR Feedback (Medium Skin)",
-      "old_cents": 61248,
-      "new_cents": 61248,
+      "old_cents": 65535,
+      "new_cents": 65535,
       "source": "sheet",
       "other_cents": 61246,
       "other_label": "sostor.com"
@@ -41,8 +41,8 @@
     {
       "part_number": "PP-IFS-50",
       "name": "PRESTAN Professional Infant Face Shields, 50-Pack",
-      "old_cents": 2230,
-      "new_cents": 2230,
+      "old_cents": 2386,
+      "new_cents": 2386,
       "source": "sheet",
       "other_cents": 2229,
       "other_label": "sostor.com"
@@ -50,8 +50,8 @@
     {
       "part_number": "PP-ULM-100-DS",
       "name": "PRESTAN Ultralite Manikin without CPR Feedback, Single (Dark Skin)",
-      "old_cents": 15873,
-      "new_cents": 15873,
+      "old_cents": 17936,
+      "new_cents": 17936,
       "source": "sheet",
       "other_cents": 14850,
       "other_label": "sostor.com"
