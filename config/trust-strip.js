@@ -179,8 +179,12 @@ var TrustStrip = (function () {
     return '<section class="trust-strip" id="trust-strip" aria-label="Company highlights"><ul>' + shown.map(itemHtml).join('') + '</ul></section>';
   }
 
-  function html() {
-    return htmlFrom(items);
+  function html(options) {
+    var list = items;
+    if (options && options.omitRedCross) {
+      list = items.filter(function (item) { return item.id !== 'red-cross-reseller'; });
+    }
+    return htmlFrom(list);
   }
 
   function injectIntoMain(pageHtml, inner) {

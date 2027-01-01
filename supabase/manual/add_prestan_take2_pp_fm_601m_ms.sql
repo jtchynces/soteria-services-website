@@ -2,10 +2,9 @@
 -- Josh runs this by hand in the Supabase SQL editor. Do not apply it from CI.
 -- insert ... on conflict do nothing: a second run does not change an existing row or its price.
 --
--- Selling price: 124476 cents ($1,244.76 CAD).
--- That matches the current listed price. It is not an official Canadian MSRP.
--- The 2025 Prestan sheet does not include this SKU. Keep this amount until the next
--- Prestan sheet publishes the MSRP, then update this one row by hand.
+-- Selling price: 131945 cents ($1,319.45 CAD), the 2027 Canadian MAP.
+-- Existing rows keep their stored amount until sql/2027-prestan-prices.sql is run.
+-- This insert does not change an existing row.
 -- price_source is the Prestan spreadsheet, so an automatic catalogue refresh must not replace it.
 --
 -- The public listing reported this item unavailable. inventory_status unavailable keeps
@@ -30,7 +29,7 @@ insert into public.products (
   'Prestan Training Kits',
   'PRESTAN TAKE2 Kit with CPR Feedback',
   'PRESTAN TAKE2 Kit with CPR Feedback (Medium Skin). Contains (1) Professional Adult Manikin, (1) Professional Adult Female Manikin, (2) Professional Infant Manikins, (2) AED UltraTrainers - English/French Languages, (20) Adult Face Shield/Lung Bags and (20) Infant Face Shield/Lung Bags, a carry bag, and instructions.',
-  124476,
+  131945,
   'cad',
   'confirm_manually',
   'unavailable',

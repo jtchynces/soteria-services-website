@@ -91,12 +91,14 @@ function indexHtml() {
   assert.throws(() => TrustStrip.injectIntoMain('<main id="app"><p>kept</p></main>', html), /empty <main id="app">/);
 
   const app = fs.readFileSync('app.js', 'utf8');
-  assert.match(app, /TrustStrip\.html\(\):''\)\+'<section class="section" id="services">/);
+  assert.match(app, /TrustStrip\.html\(\{omitRedCross:true\}\):''\)\+'<section class="section" id="services">/);
+  assert.match(app, /Authorized Canadian Red Cross Training Partner &amp; Reseller/);
+  assert.doesNotMatch(app, /crcPartnerHtml/);
   assert.match(app, /product-detail">'\+purchase\+\(typeof TrustStrip!=='undefined'\?TrustStrip\.html\(\):''\)\+'<div class="product-follow">/);
   const expansion = fs.readFileSync('expansion.js', 'utf8');
   assert.match(expansion, /medical\?'':trustStripMarkup\(\)/);
-  assert.match(expansion, /page\.replace\('<\/section>', '<\/section>' \+ trustStripMarkup\(\)\)/);
-  assert.match(expansion, /trustStripMarkup\(\)\+onlineEnrollmentSection\(\)\+redCrossSection\(\)/);
+  assert.match(expansion, /page\.replace\('<\/section>', '<\/section>' \+ trustStripMarkup\(\) \+ \(typeof FirstAidTrainingCopy !== 'undefined' && FirstAidTrainingCopy\.crcPartnerHtml \? FirstAidTrainingCopy\.crcPartnerHtml\(\) : ''\)\)/);
+  assert.match(expansion, /trustStripMarkup\(\)\+\(typeof FirstAidTrainingCopy!=='undefined'&&FirstAidTrainingCopy\.crcPartnerHtml\?FirstAidTrainingCopy\.crcPartnerHtml\(\):''\)\+onlineEnrollmentSection\(\)\+redCrossSection\(\)/);
   assert.match(fs.readFileSync('lib/prerender.js', 'utf8'), /config\/trust-strip\.js/);
   assert.match(fs.readFileSync('styles.css', 'utf8'), /\.trust-strip ul\{display:flex;flex-wrap:wrap/);
 
@@ -159,7 +161,12 @@ function indexHtml() {
     assert.match(body, /Secure checkout by Stripe/);
     assert.match(body, /Since 2017/);
     assert.match(body, /Canadian company in Ontario/);
-    assert.match(body, /Authorized training partner and reseller of the Canadian Red Cross/);
+    if (page === home) {
+      assert.match(body, /Authorized Canadian Red Cross Training Partner &amp; Reseller/);
+      assert.doesNotMatch(body, /Authorized training partner and reseller of the Canadian Red Cross/);
+    } else {
+      assert.match(body, /Authorized training partner and reseller of the Canadian Red Cross/);
+    }
     assert.doesNotMatch(body, /Google reviews|money-back|endorsed by|official certification/);
     if (page !== home && page !== courses) assert.doesNotMatch(body, /Wallaceburg/);
     if (page === courses) assert.match(body, /Wallaceburg/);
@@ -173,14 +180,33 @@ function indexHtml() {
   assert.match(homeBody, /Wallaceburg, Ontario \(Chatham-Kent\), Canada/);
   assert.ok(homeBody.indexOf('id="trust-strip"') < homeBody.indexOf('id="services"'));
   assert.ok(homeBody.indexOf('id="services"') < homeBody.indexOf('id="why-soteria-home"'));
+  assert.match(homeBody, /alt="Canadian Red Cross Training Partner"/);
+  assert.match(homeBody, /src="\/assets\/crc-training-partner-logo\.jpg"/);
+  assert.equal((homeBody.match(/crc-training-partner-logo\.jpg/g) || []).length, 1);
+  assert.doesNotMatch(homeBody, /id="crc-training-partner"|trust-strip-partner/);
+  const homeHero = homeBody.match(/<section class="hero home-hero">[\s\S]*?<\/section>/);
+  assert.ok(homeHero);
+  assert.match(homeHero[0], /Book a Discovery Call/);
+  assert.ok(homeHero[0].indexOf('Book a Discovery Call') < homeHero[0].indexOf('home-crc-partner'));
+  assert.match(homeHero[0], /alt="Canadian Red Cross Training Partner"/);
+  assert.match(homeHero[0], /Authorized Canadian Red Cross Training Partner &amp; Reseller/);
   assert.ok(homeBody.indexOf('id="why-soteria-home"') < homeBody.indexOf('id="featured"'));
   assert.ok(homeBody.indexOf('id="featured"') < homeBody.indexOf('id="soteria-ready-teaser"'));
   assert.ok(homeBody.indexOf('id="soteria-ready-teaser"') < homeBody.indexOf('id="home-cta"'));
   const homeStrip = homeBody.match(/<section class="trust-strip"[\s\S]*?<\/section>/);
   assert.ok(homeStrip);
-  assert.doesNotMatch(homeStrip[0], /Wallaceburg/);
+  assert.doesNotMatch(homeStrip[0], /Wallaceburg|crc-training-partner-logo|Authorized training partner and reseller of the Canadian Red Cross/);
+  assert.match(homeStrip[0], /Secure checkout by Stripe/);
+  assert.match(homeStrip[0], /Since 2017/);
+  assert.match(homeStrip[0], /Canadian company in Ontario/);
   const courseBody = main(courses);
-  assert.ok(courseBody.indexOf('id="trust-strip"') < courseBody.indexOf('id="in-person-corporate-training"'));
+  assert.ok(courseBody.indexOf('id="trust-strip"') < courseBody.indexOf('id="crc-training-partner"'));
+  assert.ok(courseBody.indexOf('id="crc-training-partner"') < courseBody.indexOf('id="in-person-corporate-training"'));
+  assert.match(courseBody, /alt="Canadian Red Cross Training Partner"/);
+  const onlineBody = main(online);
+  assert.ok(onlineBody.indexOf('id="trust-strip"') < onlineBody.indexOf('id="crc-training-partner"'));
+  assert.match(onlineBody, /alt="Canadian Red Cross Training Partner"/);
+  assert.match(onlineBody, /src="\/assets\/crc-training-partner-logo\.jpg"/);
   assert.match(courseBody, /Lambton County \(Sarnia\)/);
   assert.doesNotMatch(main(about), /id="trust-strip"/);
   assert.doesNotMatch(main(shop), /id="trust-strip"/);

@@ -10,6 +10,9 @@ var FirstAidTrainingCopy = {
     var encode = esc || function (value) { return String(value == null ? '' : value); };
     return '<section class="section" id="in-person-corporate-training"><div class="card"><h2>' + encode(FirstAidTrainingCopy.CARD_HEADING) + '</h2><p>' + encode(FirstAidTrainingCopy.OFFERING) + '</p><p>' + encode(FirstAidTrainingCopy.AREA) + '</p><p>' + encode('Courses delivered as an authorized Canadian Red Cross training partner.') + '</p>' + FirstAidTrainingCopy.programSheet(encode) + '</div></section>';
   },
+  crcPartnerHtml: function () {
+    return '<section class="crc-partner" id="crc-training-partner"><img src="/assets/crc-training-partner-logo.jpg" alt="Canadian Red Cross Training Partner" width="716" height="283"></section>';
+  },
   programSheet: function (esc) {
     var encode = esc || function (value) { return String(value == null ? '' : value); };
     if (typeof CourseSheets !== 'undefined' && CourseSheets.programLinkHtml) return CourseSheets.programLinkHtml(encode);
