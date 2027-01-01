@@ -180,7 +180,7 @@ function indexHtml() {
   const homeBody = main(home);
   assert.match(homeBody, /Your Partner in Safety, Preparedness and Emergency Response/);
   assert.match(homeBody, /Protect your people\. Strengthen your organization\. Be ready when it matters most\./);
-  assert.match(homeBody, /Soteria Services provides emergency preparedness, workplace safety, first aid and CPR training, professional training, AED sales and medical services to businesses, industries, communities and organizations across Southwestern Ontario, including Chatham-Kent, Sarnia-Lambton, Windsor-Essex and London\. Founded in 2017\. Currently based in Wallaceburg, Ontario\./);
+  assert.match(homeBody, /Soteria Services provides emergency preparedness, workplace safety, first aid, CPR and WHMIS training, professional training, AED sales and medical services to businesses, industries, communities and organizations across Southwestern Ontario, including Chatham-Kent, Sarnia-Lambton, Windsor-Essex and London\. Founded in 2017\. Currently based in Wallaceburg, Ontario\./);
   assert.doesNotMatch(homeBody, /Founded in 2017 and based in Wallaceburg, Ontario, we provide first aid, CPR and AED training and AED sales/);
   assert.match(homeBody, /Outside these areas\? We serve clients across Canada upon request\. Contact us for a quote on training, shipping or installation\./);
   assert.doesNotMatch(homeBody, /id="communities-we-serve"|Communities we serve/);
@@ -192,7 +192,7 @@ function indexHtml() {
   assert.doesNotMatch(homeBody, /id="crc-training-partner"|trust-strip-partner/);
   const homeHero = homeBody.match(/<section class="hero home-hero">[\s\S]*?<\/section>/);
   assert.ok(homeHero);
-  assert.match(homeHero[0], /Soteria Services provides emergency preparedness, workplace safety, first aid and CPR training, professional training, AED sales and medical services to businesses, industries, communities and organizations across Southwestern Ontario, including Chatham-Kent, Sarnia-Lambton, Windsor-Essex and London\. Founded in 2017\. Currently based in Wallaceburg, Ontario\./);
+  assert.match(homeHero[0], /Soteria Services provides emergency preparedness, workplace safety, first aid, CPR and WHMIS training, professional training, AED sales and medical services to businesses, industries, communities and organizations across Southwestern Ontario, including Chatham-Kent, Sarnia-Lambton, Windsor-Essex and London\. Founded in 2017\. Currently based in Wallaceburg, Ontario\./);
   assert.match(homeHero[0], /Outside these areas\? We serve clients across Canada upon request\. Contact us for a quote on training, shipping or installation\./);
   assert.doesNotMatch(homeHero[0], /AED solutions and medical services/);
   assert.match(homeHero[0], /Book a Discovery Call/);

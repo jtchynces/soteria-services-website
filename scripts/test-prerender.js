@@ -126,7 +126,9 @@ function jsonLd(html) {
       assert.equal(business.telephone, '+1-548-378-2140');
       assert.ok(names.includes('southwestern Ontario'));
       assert.match(main[0], /<h1>Your Partner in Safety, Preparedness and Emergency Response<\/h1>/);
-      assert.match(main[0], /Soteria Services provides emergency preparedness, workplace safety, first aid and CPR training, professional training, AED sales and medical services to businesses, industries, communities and organizations across Southwestern Ontario, including Chatham-Kent, Sarnia-Lambton, Windsor-Essex and London\. Founded in 2017\. Currently based in Wallaceburg, Ontario\./);
+      assert.match(main[0], /First aid, CPR, and Professional Responder training for your organization\./);
+      assert.doesNotMatch(main[0], /plus online courses: WHMIS 2022/);
+      assert.match(main[0], /Soteria Services provides emergency preparedness, workplace safety, first aid, CPR and WHMIS training, professional training, AED sales and medical services to businesses, industries, communities and organizations across Southwestern Ontario, including Chatham-Kent, Sarnia-Lambton, Windsor-Essex and London\. Founded in 2017\. Currently based in Wallaceburg, Ontario\./);
       assert.doesNotMatch(html, /founded in 2017 in Wallaceburg/i);
       assert.doesNotMatch(main[0], /Founded in 2017 and based in Wallaceburg, Ontario, we provide first aid, CPR and AED training and AED sales/);
       assert.match(main[0], /Outside these areas\? We serve clients across Canada upon request\. Contact us for a quote on training, shipping or installation\./);
@@ -135,7 +137,7 @@ function jsonLd(html) {
       assert.doesNotMatch(main[0], /Dresden, Blenheim, Tilbury and Ridgetown/);
       const homeHero = main[0].match(/<section class="hero home-hero">[\s\S]*?<\/section>/);
       assert.ok(homeHero);
-      assert.match(homeHero[0], /Soteria Services provides emergency preparedness, workplace safety, first aid and CPR training, professional training, AED sales and medical services to businesses, industries, communities and organizations across Southwestern Ontario, including Chatham-Kent, Sarnia-Lambton, Windsor-Essex and London\. Founded in 2017\. Currently based in Wallaceburg, Ontario\./);
+      assert.match(homeHero[0], /Soteria Services provides emergency preparedness, workplace safety, first aid, CPR and WHMIS training, professional training, AED sales and medical services to businesses, industries, communities and organizations across Southwestern Ontario, including Chatham-Kent, Sarnia-Lambton, Windsor-Essex and London\. Founded in 2017\. Currently based in Wallaceburg, Ontario\./);
       assert.match(homeHero[0], /Outside these areas\? We serve clients across Canada upon request\. Contact us for a quote on training, shipping or installation\./);
       assert.doesNotMatch(homeHero[0], /AED solutions and medical services/);
       assert.doesNotMatch(homeHero[0], /Dresden|Point Edward|LaSalle|Strathroy/);
@@ -194,6 +196,10 @@ function jsonLd(html) {
       assert.match(html, /href="\/assets\/course-sheets\/first-responder\.pdf" target="_blank"/);
       assert.match(html, /href="\/assets\/course-sheets\/emergency-medical-responder\.pdf" target="_blank"/);
     } else if (route === '/online-courses' || route === '/corporate-training') {
+      if (route === '/corporate-training') {
+        assert.match(main[0], /Plan workplace first aid, CPR and AED training for your team in Wallaceburg, Chatham-Kent and southwestern Ontario\./);
+        assert.doesNotMatch(main[0], /plus online courses: WHMIS 2022/);
+      }
       assert.equal(schema['@type'], 'Course');
       assert.equal(schema.provider.description, 'Soteria Services is an authorized training partner and reseller of the Canadian Red Cross.');
       assert.equal(schema.provider.memberOf, undefined);
@@ -319,6 +325,9 @@ function jsonLd(html) {
       assert.match(main[0], /href="\/medical-services"/);
       assert.match(main[0], /href="\/soteria-ready"/);
       assert.match(main[0], /href="\/shop"/);
+      assert.match(main[0], /Workplace first aid, CPR and AED training for your organization, plus online courses: WHMIS 2022, Transportation of Dangerous Goods \(TDG\)/);
+      assert.match(main[0], /First Aid for Dogs &amp; Cats/);
+      assert.match(main[0], /H2S Awareness/);
       assert.doesNotMatch(main[0], /anywhere in Ontario|further afield|mask fit|Soteria Pulse|Paramedic/i);
     }
     assert.match(html, /class="nav-quote" href="\/request-quote"/);

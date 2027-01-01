@@ -73,6 +73,7 @@ const SITE_COPY_FILES = [
       assert.match(markup, new RegExp('href="' + href + '"'), path + ' ' + href);
     }
     assert.match(markup, /First aid, CPR, and Professional Responder training for your organization\./);
+    assert.match(markup, /Workplace first aid, CPR and AED training for your organization, plus online courses: WHMIS 2022, Transportation of Dangerous Goods \(TDG\), Transportation of Dangerous Goods – Energy Services, First Aid for Dogs & Cats, First Aid for Opioid Poisoning, Psychological First Aid – Self-Care, Psychological First Aid – Caring for Others, Bloodborne Pathogens, Bear Aware: Travelling in Bear Country, Bear Aware: Working in Bear Country, Confined Space Awareness, Personal Protective Equipment \(PPE\) Awareness, Fire Safety, Lockout\/Tagout, Medical Terminology, and H2S Awareness\./);
     assert.match(markup, /Workplace safety support and health and safety consulting\./);
     assert.match(markup, /Emergency plans, exercises and preparedness program support\./);
     assert.match(markup, /Event medical coverage and remote medical coverage\./);
