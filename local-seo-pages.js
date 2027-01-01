@@ -16,7 +16,9 @@ var LocalSeoPages = (function () {
       title: 'First Aid & CPR Training in Wallaceburg, ON | Soteria Services',
       description: 'Book in-person first aid, CPR and AED training in Wallaceburg with Soteria Services. Workplace courses, Canadian Red Cross certification, and AED sales from a local Chatham-Kent team.',
       h1: 'First Aid and CPR Training in Wallaceburg',
-      summary: 'Soteria Services is based in Wallaceburg, Ontario, and delivers in-person first aid, CPR and AED training for local workplaces, community groups and organizations.',
+      place: 'Wallaceburg',
+      summary: 'Soteria Services is based in Wallaceburg, Ontario, and supports local workplaces with first aid, CPR and AED training, AED sales, preparedness consulting, safety support, equipment and medical services.',
+      servicesIntro: 'From our Wallaceburg base, local organizations can use the same services listed on the homepage: training, equipment, consulting, emergency management, medical coverage and Soteria Ready.',
       sections: [
         ['Training from a Wallaceburg company', 'Soteria Services was founded in 2017 in Wallaceburg, Ontario (Chatham-Kent). In-person first aid and CPR courses are available on request for companies and workplaces here, including Basic First Aid, Intermediate First Aid, CPR/AED and Basic Life Support. Successful participants receive Canadian Red Cross certification on the courses that include it.'],
         ['Who we train in Wallaceburg', 'Local employers, municipal and community organizations, and teams that need workplace first aid coverage can request a course in Wallaceburg. Group and workplace bookings are available in Wallaceburg and across Chatham-Kent. Course availability, dates and certification details are confirmed before booking.'],
@@ -28,7 +30,9 @@ var LocalSeoPages = (function () {
       title: 'First Aid & CPR Training in Chatham-Kent | Soteria Services',
       description: 'First aid and CPR training for Chatham and Chatham-Kent workplaces. Soteria Services offers in-person courses, CPR/AED instruction, corporate bookings and AED program support.',
       h1: 'First Aid and CPR Training in Chatham-Kent',
-      summary: 'In-person first aid, CPR and AED training for companies and workplaces in Chatham and across Chatham-Kent, delivered from nearby Wallaceburg.',
+      place: 'Chatham-Kent',
+      summary: 'Companies and workplaces in Chatham and across Chatham-Kent can request first aid and CPR training, AED solutions, workplace safety support, emergency preparedness consulting and medical coverage from nearby Wallaceburg.',
+      servicesIntro: 'Chatham-Kent workplaces can book training in Chatham or elsewhere in the municipality, and can also request the other homepage services for the same sites.',
       sections: [
         ['Courses for Chatham and Chatham-Kent', 'Training is available in Chatham-Kent (Chatham) for companies and workplaces. Soteria Services offers Basic First Aid (formerly Emergency First Aid), Intermediate First Aid (formerly Standard First Aid), blended Intermediate First Aid, CPR/AED and Basic Life Support. Courses are delivered as an authorized Canadian Red Cross training partner.'],
         ['On-site workplace training', 'Corporate bookings can be arranged at your workplace in Chatham or elsewhere in Chatham-Kent when scheduling and site details are confirmed. Share the course, participant numbers, preferred dates and any certification renewal deadlines when you request training.'],
@@ -40,7 +44,9 @@ var LocalSeoPages = (function () {
       title: 'First Aid & CPR Courses in Sarnia-Lambton | Soteria Services',
       description: 'First aid and CPR courses for Sarnia and Lambton County workplaces. Request in-person training, CPR/AED instruction and corporate bookings from Soteria Services.',
       h1: 'First Aid and CPR Courses in Sarnia',
-      summary: 'Soteria Services offers in-person first aid and CPR training on request for companies and workplaces in Sarnia and Lambton County.',
+      place: 'Sarnia',
+      summary: 'Sarnia and Lambton County workplaces can request first aid and CPR courses, AED solutions, health and safety consulting, emergency plans, equipment and medical coverage.',
+      servicesIntro: 'For Sarnia-Lambton teams, training is one part of the work. The service pages below cover the rest of what Soteria already offers workplaces.',
       sections: [
         ['Sarnia and Lambton County training', 'Training is available in Lambton County (Sarnia) for companies and workplaces. Courses include first aid, CPR/AED and Professional Responder options such as Basic Life Support, Oxygen and Airways, First Responder and EMR, with availability confirmed before booking.'],
         ['Workplace and industrial teams', 'Sarnia-area employers can request group training for staff who need workplace first aid coverage. Tell us the course, location, participant count and preferred dates. Certification and provider details are confirmed before the session is booked.'],
@@ -52,7 +58,9 @@ var LocalSeoPages = (function () {
       title: 'First Aid & CPR Training in Windsor-Essex | Soteria Services',
       description: 'First aid and CPR training for Windsor and Essex County workplaces. Request in-person courses, CPR/AED instruction and corporate bookings from Soteria Services.',
       h1: 'First Aid and CPR Training in Windsor',
-      summary: 'In-person first aid, CPR and AED training on request for companies and workplaces in Windsor and Essex County.',
+      place: 'Windsor',
+      summary: 'Windsor and Essex County companies can request first aid, CPR and AED training together with AED sales, Soteria Ready, workplace safety support, preparedness planning and medical services.',
+      servicesIntro: 'Windsor-Essex organizations can start with a course or an AED quote, then use the linked pages for safety consulting, emergency management, equipment and medical coverage.',
       sections: [
         ['Windsor and Essex County courses', 'Training is available in Essex County (Windsor) for companies and workplaces. Soteria Services provides Basic and Intermediate First Aid, CPR/AED and related workplace courses as an authorized Canadian Red Cross training partner. Dates and certification details are confirmed before booking.'],
         ['Corporate training in Windsor', 'Windsor employers can request on-site or group training for their teams. Include the training location, requested course, number of participants, preferred dates and any renewal deadlines so we can confirm what is available.'],
@@ -64,7 +72,9 @@ var LocalSeoPages = (function () {
       title: 'First Aid & CPR Training in London, ON | Soteria Services',
       description: 'First aid and CPR training for London, Ontario workplaces. Request in-person courses, CPR/AED instruction, corporate bookings and AED support from Soteria Services.',
       h1: 'First Aid and CPR Training in London, Ontario',
-      summary: 'Soteria Services offers in-person first aid, CPR and AED training on request for companies and workplaces in London, Ontario, and nearby communities.',
+      place: 'London',
+      summary: 'London, Ontario workplaces can request first aid, CPR and AED training, AED and first aid equipment, Soteria Ready, workplace safety consulting, emergency preparedness support and medical services.',
+      servicesIntro: 'London clients can use these service pages for training dates, equipment, preparedness reviews and coverage requests, with local details confirmed before booking.',
       sections: [
         ['London workplace training', 'London organizations can request first aid and CPR training for their teams. Course options include Basic First Aid, Intermediate First Aid, CPR/AED and Basic Life Support, delivered as an authorized Canadian Red Cross training partner. Availability is confirmed before booking.'],
         ['Planning a London session', 'Share the workplace location, course, participant numbers and preferred dates. Group bookings are confirmed after we review scheduling, site details and certification needs. Course availability, certification and provider details are confirmed before booking.'],
@@ -76,7 +86,9 @@ var LocalSeoPages = (function () {
       title: 'AED Sales in Chatham-Kent & Southwestern Ontario | Soteria Services',
       description: 'AED sales, cabinets, pads, batteries and first aid kits for workplaces in Chatham-Kent and southwestern Ontario. Request a quote from Soteria Services in Wallaceburg.',
       h1: 'AED Sales in Chatham-Kent and Southwestern Ontario',
-      summary: 'Soteria Services supplies AEDs, cabinets, pads, batteries and first aid kits for workplaces in Wallaceburg, Chatham-Kent, Sarnia, Windsor, London and nearby communities.',
+      place: 'Chatham-Kent',
+      summary: 'Soteria Services supplies AEDs, cabinets, pads, batteries and first aid kits for workplaces in Wallaceburg, Chatham-Kent, Sarnia, Windsor, London and nearby communities, and offers the related training, preparedness and safety services those workplaces already use.',
+      servicesIntro: 'An AED program in Chatham-Kent often sits beside training, Soteria Ready tracking, first aid kits, safety consulting and emergency planning. Those services are linked below.',
       sections: [
         ['AED programs for local workplaces', 'AED sales and program support are available for businesses and organizations in Chatham-Kent and across southwestern Ontario. Choose an AED, configure compatible add-ons, and request a quote. Soteria will confirm availability, accessory compatibility, tax and delivery.'],
         ['What workplaces can request', 'Workplaces can request AED devices, pads and batteries, cabinets and accessories, plus first aid kits and refills. Eligible Ontario constructors can review WSIB construction AED reimbursement details on the shop AED pages. Final eligibility is determined by WSIB.'],
@@ -115,6 +127,23 @@ var LocalSeoPages = (function () {
     return '<p id="serve-beyond-areas">' + beyondAreasNote() + ' <a href="/contact" data-link>Contact us</a></p>';
   }
 
+  var SERVICES = [
+    ['Training', 'First aid, CPR, and Professional Responder training for your organization.', '/courses'],
+    ['Corporate training', 'Workplace first aid, CPR and AED training for your organization.', '/corporate-training'],
+    ['Equipment and AEDs', 'AEDs, first aid kits and safety supplies for your workplace.', '/shop'],
+    ['Safety and Consulting', 'Workplace safety support and health and safety consulting.', '/health-safety'],
+    ['Emergency Management', 'Emergency plans, exercises and preparedness program support.', '/emergency-management'],
+    ['Medical Services', 'Event medical coverage and remote medical coverage.', '/medical-services'],
+    ['Soteria Ready', 'Expiry tracking, inspections and preparedness reviews for the equipment at your locations.', '/soteria-ready']
+  ];
+
+  function servicesHtml(page, esc) {
+    var cards = SERVICES.map(function (item) {
+      return '<article class="card"><h3><a href="' + item[2] + '" data-link>' + encode(esc, item[0]) + '</a></h3><p>' + encode(esc, item[1]) + '</p></article>';
+    }).join('');
+    return '<section class="section" id="services-in-city"><h2>Services in ' + encode(esc, page.place) + '</h2><p>' + encode(esc, page.servicesIntro) + '</p><div class="grid two">' + cards + '</div></section>';
+  }
+
   function cityNav(esc) {
     return '<p>First aid and CPR training pages: ' + CITY_LINKS.map(function (item) {
       return '<a href="' + item[1] + '" data-link>' + encode(esc, item[0]) + '</a>';
@@ -137,6 +166,7 @@ var LocalSeoPages = (function () {
     var quoteHref = path === '/aed-sales-chatham-kent' ? aedQuote : trainingQuote;
     return hero
       + '<section class="section"><div class="grid two">' + articles + '</div>' + beyondAreasHtml() + '</section>'
+      + servicesHtml(page, encodeHtml)
       + '<section class="section" id="local-seo-links"><div class="card"><h2>Courses, AED sales and contact</h2>'
       + '<p>See current <a href="/courses" data-link>first aid and CPR courses</a>, <a href="/online-courses" data-link>online courses</a>, <a href="/corporate-training" data-link>corporate training</a> and <a href="/aed-sales-programs" data-link>AED sales and programs</a>.</p>'
       + cityNav(encodeHtml)

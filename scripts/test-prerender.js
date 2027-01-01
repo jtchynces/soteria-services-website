@@ -305,7 +305,14 @@ function jsonLd(html) {
     }
     if (/^\/first-aid-training-/.test(route) || route === '/aed-sales-chatham-kent') {
       assert.match(main[0], /Outside these areas\? We serve clients across Canada upon request\. Contact us for a quote on training, shipping or installation\./);
-      assert.doesNotMatch(main[0], /anywhere in Ontario|further afield/i);
+      assert.match(main[0], /id="services-in-city"/);
+      assert.match(main[0], /Services in /);
+      assert.match(main[0], /href="\/health-safety"/);
+      assert.match(main[0], /href="\/emergency-management"/);
+      assert.match(main[0], /href="\/medical-services"/);
+      assert.match(main[0], /href="\/soteria-ready"/);
+      assert.match(main[0], /href="\/shop"/);
+      assert.doesNotMatch(main[0], /anywhere in Ontario|further afield|mask fit|Soteria Pulse|Paramedic/i);
     }
     assert.match(html, /class="nav-quote" href="\/request-quote"/);
     assert.match(html, /class="footer-phone" data-company-phone href="tel:\+15483782140">548-378-2140</);

@@ -46,6 +46,15 @@ const FORBIDDEN = /Paramedic|Paramedic-led|Soteria Pulse|Joshua|Chynces|\bSOS\b|
     titles.add(page.title);
     const markup = LocalSeoPages.pageHtml(path, { esc: (value) => String(value || '') });
     assert.match(markup, /href="\/courses"/);
+    assert.match(markup, /id="services-in-city"/);
+    assert.match(markup, new RegExp('Services in ' + page.place.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    for (const href of ['/courses', '/corporate-training', '/shop', '/health-safety', '/emergency-management', '/medical-services', '/soteria-ready']) {
+      assert.match(markup, new RegExp('href="' + href + '"'), path + ' ' + href);
+    }
+    assert.match(markup, /First aid, CPR, and Professional Responder training for your organization\./);
+    assert.match(markup, /Workplace safety support and health and safety consulting\./);
+    assert.match(markup, /Emergency plans, exercises and preparedness program support\./);
+    assert.match(markup, /Event medical coverage and remote medical coverage\./);
     assert.match(markup, /href="\/aed-sales-programs"/);
     assert.match(markup, /href="\/contact"/);
     assert.match(markup, /Request a Quote/);
