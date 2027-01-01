@@ -632,12 +632,6 @@ where id = 'sos-prestan-pp-aedt2-kit-101'
 update public.products
 set category = 'AED Trainers',
     updated_at = now()
-where id = 'sos-prestan-pp-aedt2-kit-102'
-  and category is distinct from 'AED Trainers';
-
-update public.products
-set category = 'AED Trainers',
-    updated_at = now()
 where id = 'sos-prestan-pp-aedut-101'
   and category is distinct from 'AED Trainers';
 
@@ -4564,12 +4558,6 @@ set category = 'First Aid Supplies',
     updated_at = now()
 where id = 'sos-web-rnc0003i'
   and category is distinct from 'First Aid Supplies';
-
-update public.products
-set category = 'Replacement Parts',
-    updated_at = now()
-where id = 'sos-web-rpp-abody-1-ms'
-  and category is distinct from 'Replacement Parts';
 
 update public.products
 set category = 'Other Safety Supplies',

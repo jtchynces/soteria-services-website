@@ -61,7 +61,7 @@ const INCLUDED_KIT_SLUGS = [
   'marine-recreational-boating-deluxe',
   'office-kit-deluxe',
   'ont-regulation-2-nylon-1st-aid-kit',
-  'ont-sec-10-6-first-aid-kit-16-200-metal',
+  'ont-sec-10-6-first-aid-kit-16-199-metal',
   'ontario-pool-spa-kit',
   'ontario-restaurant-food-processing-standard',
   'restaurant-deluxe-1st-aid-kit',
