@@ -127,6 +127,7 @@ function jsonLd(html) {
       assert.ok(names.includes('southwestern Ontario'));
       assert.match(main[0], /<h1>Your Partner in Safety, Preparedness and Emergency Response<\/h1>/);
       assert.match(main[0], /First aid, CPR, and Professional Responder training for your organization\./);
+      assert.match(main[0], /Workplace first aid, CPR and AED training for your organization, plus <a class="home-training-courses" href="\/courses" data-link>online courses<\/a> like WHMIS, Transportation of Dangerous Goods and more\./);
       assert.doesNotMatch(main[0], /plus online courses: WHMIS 2022/);
       assert.match(main[0], /Soteria Services provides emergency preparedness, workplace safety, first aid, CPR and WHMIS training, professional training, AED sales and medical services to businesses, industries, communities and organizations across Southwestern Ontario, including Chatham-Kent, Sarnia-Lambton, Windsor-Essex and London\. Founded in 2017\. Currently based in Wallaceburg, Ontario\./);
       assert.doesNotMatch(html, /founded in 2017 in Wallaceburg/i);

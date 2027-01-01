@@ -186,6 +186,8 @@ function indexHtml() {
   assert.doesNotMatch(homeBody, /id="communities-we-serve"|Communities we serve/);
   assert.ok(homeBody.indexOf('id="trust-strip"') < homeBody.indexOf('id="services"'));
   assert.ok(homeBody.indexOf('id="services"') < homeBody.indexOf('id="why-soteria-home"'));
+  assert.match(homeBody, /Workplace first aid, CPR and AED training for your organization, plus <a class="home-training-courses" href="\/courses" data-link>online courses<\/a> like WHMIS, Transportation of Dangerous Goods and more\./);
+  assert.doesNotMatch(homeBody, /plus online courses: WHMIS 2022/);
   assert.match(homeBody, /alt="Canadian Red Cross Training Partner"/);
   assert.match(homeBody, /src="\/assets\/crc-training-partner-logo\.jpg"/);
   assert.equal((homeBody.match(/crc-training-partner-logo\.jpg/g) || []).length, 1);
