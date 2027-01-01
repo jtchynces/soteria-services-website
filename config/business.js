@@ -7,7 +7,10 @@ var SoteriaBusinessDefaults = {
   googleBusinessProfileUrl: '',
   streetAddress: '',
   postalCode: '',
-  sameAs: []
+  sameAs: [
+    'https://www.linkedin.com/company/soteria-services',
+    'https://www.facebook.com/p/Soteria-Services-61587248365823/'
+  ]
 };
 
 var SoteriaBusiness = Object.assign(

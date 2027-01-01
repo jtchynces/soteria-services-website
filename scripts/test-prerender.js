@@ -26,6 +26,12 @@ function jsonLd(html) {
     '/contact',
     '/aed-configurator',
     '/aed-sales-programs',
+    '/aed-sales-chatham-kent',
+    '/first-aid-training-wallaceburg',
+    '/first-aid-training-chatham-kent',
+    '/first-aid-training-sarnia',
+    '/first-aid-training-windsor',
+    '/first-aid-training-london',
     '/emergency-management',
     '/health-safety',
     '/medical-coverage-request',
@@ -99,7 +105,7 @@ function jsonLd(html) {
     assert.doesNotMatch(JSON.stringify(schema), /\/products\/sos-/);
     assert.equal(schema['@context'], 'https://schema.org');
     if (route === '/') {
-      assert.equal(html.includes('Soteria Services | Emergency Preparedness in Wallaceburg, Ontario'), true);
+      assert.equal(html.includes('First Aid &amp; CPR Training and AED Sales | Wallaceburg &amp; Chatham-Kent | Soteria Services'), true);
       const business = schema['@graph'].find((node) => node['@type'] === 'MedicalBusiness');
       const names = business.areaServed.map((area) => area.name || area);
       const organization = schema['@graph'].find((node) => node['@type'] === 'Organization');
@@ -111,14 +117,18 @@ function jsonLd(html) {
       assert.equal(business.description, orgDescription);
       assert.equal(organization.foundingDate, '2017');
       assert.equal(business.foundingDate, '2017');
-      assert.equal(organization.founder['@type'], 'Person');
-      assert.equal(organization.founder.name, 'Joshua Chynces');
-      assert.equal(organization.founder.jobTitle, 'Founder and Emergency Preparedness Consultant');
-      assert.equal(business.founder.name, 'Joshua Chynces');
+      assert.equal(organization.founder, undefined);
+      assert.equal(business.founder, undefined);
+      assert.ok(organization.sameAs.includes('https://www.linkedin.com/company/soteria-services'));
+      assert.ok(business.sameAs.includes('https://www.facebook.com/p/Soteria-Services-61587248365823/'));
       assert.equal(organization.telephone, '+1-548-378-2140');
       assert.equal(business.telephone, '+1-548-378-2140');
       assert.ok(names.includes('southwestern Ontario'));
-      assert.match(main[0], /Your Partner in Safety, Preparedness and Emergency Response/);
+      assert.match(main[0], /First Aid, CPR and AED Training in Wallaceburg and Chatham-Kent/);
+      assert.match(main[0], /href="\/aed-sales-programs"/);
+      assert.match(main[0], /href="\/online-courses"/);
+      assert.match(html, /Wallaceburg, Ontario/);
+      assert.match(html, /josh@soteriaservices\.net/);
       assert.match(main[0], /Protect your people\. Strengthen your organization\. Be ready when it matters most\./);
       assert.match(main[0], /Founded in 2017 in Wallaceburg, Ontario \(Chatham-Kent\), Canada/);
       assert.match(main[0], /across Southwestern Ontario/);
@@ -135,14 +145,15 @@ function jsonLd(html) {
       assert.equal(business.email, 'josh@soteriaservices.net');
       assert.equal(business.address.addressLocality, 'Wallaceburg');
       assert.equal(business.address.streetAddress, undefined);
-      for (const name of ['Chatham-Kent', 'Windsor-Essex', 'Sarnia-Lambton', 'London', 'southwestern Ontario']) {
+      for (const name of ['Wallaceburg', 'Chatham-Kent', 'Sarnia', 'Windsor', 'London', 'southwestern Ontario']) {
         assert.ok(names.includes(name), name);
       }
       assert.doesNotMatch(JSON.stringify(schema), /Soteria Pulse|pulse\.soteriaservices\.net/);
       assert.doesNotMatch(JSON.stringify(schema), /555-0100/);
     }
     if (route === '/courses') {
-      assert.match(html, /First Aid and CPR Training in Chatham-Kent, Sarnia, Windsor \| Soteria Services/);
+      assert.match(html, /First Aid &amp; CPR Training in Chatham-Kent, Sarnia and Windsor \| Soteria Services/);
+      assert.match(html, /<h1>First Aid and CPR Training in Chatham-Kent, Sarnia and Windsor<\/h1>/);
       assert.match(html, /id="in-person-corporate-training"/);
       assert.match(html, /Lambton County \(Sarnia\), Chatham-Kent \(Chatham\), and Essex County \(Windsor\)/);
       assert.match(html, /southwestern Ontario across those three counties/);
@@ -217,7 +228,13 @@ function jsonLd(html) {
       '/about': 'Founded in 2017',
       '/contact': 'mailto:josh@soteriaservices.net',
       '/aed-configurator': 'id="aed-configurator-picker"',
-      '/aed-sales-programs': 'AED Sales Ontario',
+      '/aed-sales-programs': 'AED Sales and AED Programs for Workplaces',
+      '/aed-sales-chatham-kent': 'AED Sales in Chatham-Kent and Southwestern Ontario',
+      '/first-aid-training-wallaceburg': 'First Aid and CPR Training in Wallaceburg',
+      '/first-aid-training-chatham-kent': 'First Aid and CPR Training in Chatham-Kent',
+      '/first-aid-training-sarnia': 'First Aid and CPR Courses in Sarnia',
+      '/first-aid-training-windsor': 'First Aid and CPR Training in Windsor',
+      '/first-aid-training-london': 'First Aid and CPR Training in London, Ontario',
       '/emergency-management': 'authorization',
       '/health-safety': 'WHMIS',
       '/medical-coverage-request': 'evacuation arrangements',
@@ -256,12 +273,15 @@ function jsonLd(html) {
       assert.match(main[0], /href="tel:\+15483782140"/);
       assert.match(main[0], />548-378-2140</);
       assert.doesNotMatch(main[0], /Joshua|Josh|Chynces|josh@/i);
-      assert.doesNotMatch(html, /Joshua|Chynces|josh@/i);
+      assert.doesNotMatch(html, /Joshua|Chynces/i);
       assert.doesNotMatch(JSON.stringify(schema), /Joshua|Chynces|founder|Person/i);
     }
     if (route === '/contact') {
       assert.match(main[0], /href="tel:\+15483782140"/);
       assert.match(main[0], />548-378-2140</);
+      assert.match(main[0], /Wallaceburg, Ontario/);
+      assert.match(main[0], /josh@soteriaservices\.net/);
+      assert.match(main[0], /<h1>Contact Soteria Services in Wallaceburg<\/h1>/);
     }
     assert.match(html, /class="nav-quote" href="\/request-quote"/);
     assert.match(html, /class="footer-phone" data-company-phone href="tel:\+15483782140">548-378-2140</);

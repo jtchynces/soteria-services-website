@@ -113,7 +113,8 @@ function indexHtml() {
   assert.match(productHtml, /<section class="trust-strip"/);
   assert.match(productHtml, /Secure checkout by Stripe/);
   assert.match(productHtml, /Authorized training partner and reseller of the Canadian Red Cross/);
-  assert.doesNotMatch(productHtml, /Google reviews|Wallaceburg|endorsed by|official certification/);
+  assert.doesNotMatch(productHtml.match(/<main id="app">[\s\S]*?<\/main>/)[0], /Google reviews|Wallaceburg|endorsed by|official certification/);
+  assert.match(productHtml, /Wallaceburg, Ontario/);
 
   const context = { TrustStrip, document: { addEventListener() {} }, location: { search: '' }, URLSearchParams };
   vm.createContext(context);
@@ -168,7 +169,7 @@ function indexHtml() {
       assert.match(body, /Authorized training partner and reseller of the Canadian Red Cross/);
     }
     assert.doesNotMatch(body, /Google reviews|money-back|endorsed by|official certification/);
-    if (page !== home && page !== courses) assert.doesNotMatch(body, /Wallaceburg/);
+    if (page !== home && page !== courses && page !== online && page !== corporate) assert.doesNotMatch(body, /Wallaceburg/);
     if (page === courses) assert.match(body, /Wallaceburg/);
     const strip = body.match(/<section class="trust-strip"[\s\S]*?<\/section>/);
     assert.ok(strip);
