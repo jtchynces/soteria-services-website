@@ -91,7 +91,8 @@ function indexHtml() {
   assert.throws(() => TrustStrip.injectIntoMain('<main id="app"><p>kept</p></main>', html), /empty <main id="app">/);
 
   const app = fs.readFileSync('app.js', 'utf8');
-  assert.match(app, /TrustStrip\.html\(\):''\)\+'<section class="section" id="services">/);
+  assert.match(app, /TrustStrip\.html\(\{partnerLogo:true\}\):''\)\+'<section class="section" id="services">/);
+  assert.doesNotMatch(app, /crcPartnerHtml/);
   assert.match(app, /product-detail">'\+purchase\+\(typeof TrustStrip!=='undefined'\?TrustStrip\.html\(\):''\)\+'<div class="product-follow">/);
   const expansion = fs.readFileSync('expansion.js', 'utf8');
   assert.match(expansion, /medical\?'':trustStripMarkup\(\)/);
@@ -172,10 +173,16 @@ function indexHtml() {
   const homeBody = main(home);
   assert.match(homeBody, /Wallaceburg, Ontario \(Chatham-Kent\), Canada/);
   assert.ok(homeBody.indexOf('id="trust-strip"') < homeBody.indexOf('id="services"'));
-  assert.ok(homeBody.indexOf('id="services"') < homeBody.indexOf('id="crc-training-partner"'));
-  assert.ok(homeBody.indexOf('id="crc-training-partner"') < homeBody.indexOf('id="why-soteria-home"'));
+  assert.ok(homeBody.indexOf('id="services"') < homeBody.indexOf('id="why-soteria-home"'));
   assert.match(homeBody, /alt="Canadian Red Cross Training Partner"/);
   assert.match(homeBody, /src="\/assets\/crc-training-partner-logo\.jpg"/);
+  assert.equal((homeBody.match(/crc-training-partner-logo\.jpg/g) || []).length, 1);
+  assert.doesNotMatch(homeBody, /id="crc-training-partner"/);
+  const homePartner = homeBody.match(/<li class="trust-strip-partner">[\s\S]*?<\/li>/);
+  assert.ok(homePartner);
+  assert.match(homePartner[0], /alt="Canadian Red Cross Training Partner"/);
+  assert.match(homePartner[0], /Authorized training partner and reseller of the Canadian Red Cross/);
+  assert.ok(homePartner[0].indexOf('crc-training-partner-logo.jpg') < homePartner[0].indexOf('Authorized training partner and reseller of the Canadian Red Cross'));
   assert.ok(homeBody.indexOf('id="why-soteria-home"') < homeBody.indexOf('id="featured"'));
   assert.ok(homeBody.indexOf('id="featured"') < homeBody.indexOf('id="soteria-ready-teaser"'));
   assert.ok(homeBody.indexOf('id="soteria-ready-teaser"') < homeBody.indexOf('id="home-cta"'));
