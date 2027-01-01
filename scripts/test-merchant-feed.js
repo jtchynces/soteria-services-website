@@ -416,7 +416,7 @@ function unit(overrides) {
   assert.equal(bySlug.get('lifeline-view').image_link, 'https://www.soteriaservices.net/assets/products/defibtech-lifeline-view-aed.jpg');
   assert.equal(bySlug.get('defibtech-view-package').image_link, 'https://www.soteriaservices.net/assets/products/defibtech-lifeline-view-aed.jpg');
   assert.equal(bySlug.get('philips-frx').image_link, 'https://www.soteriaservices.net/assets/products/philips-heartstart-frx.jpg');
-  assert.doesNotMatch(live.xml, /\/products\/deposit|\/products\/travel-expense|\/products\/discount-of-5|861304_1\.jpg|products\/Lifeline\.jpg|products\/view\.jpg/);
+  assert.doesNotMatch(live.xml, /\/products\/deposit|\/products\/travel-expense|\/products\/discount-of-5|\/products\/commission-on-sale|861304_1\.jpg|products\/Lifeline\.jpg|products\/view\.jpg/);
   assert.equal(bySlug.get('mediana-hearton-a16').price, '1779.99 CAD');
 
   const requestParts = live.requestQuote.map((product) => String(product.part_number).replace(/\s*\(.*$/, '').trim()).sort();

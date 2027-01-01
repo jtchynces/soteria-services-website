@@ -154,7 +154,7 @@ function shopRequestedSlug(search) {
   const category = String(params.get('category') || '').trim();
   if (category && typeof CatalogueSections !== 'undefined' && CatalogueSections.shopSlugForCategory) {
     const slug = CatalogueSections.shopSlugForCategory(category);
-    if (slug) return slug;
+    if (slug && slug !== 'other-safety-supplies') return slug;
   }
   const group = shopGroup(search);
   if (group && group.slug) return group.slug;

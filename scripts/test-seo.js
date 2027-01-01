@@ -198,6 +198,7 @@ function locs(xml) {
   assert.equal(urls.includes('https://www.soteriaservices.net/products/deposit'), false);
   assert.equal(urls.includes('https://www.soteriaservices.net/products/travel-expense'), false);
   assert.equal(urls.includes('https://www.soteriaservices.net/products/discount-of-5'), false);
+  assert.equal(urls.includes('https://www.soteriaservices.net/products/commission-on-sale'), false);
   assert.equal(urls.some((loc) => /\/admin(?:\/|$)/.test(new URL(loc).pathname)), false);
   assert.ok(urls.every((loc) => !/\/checkout(?:\/|$)/.test(new URL(loc).pathname)));
   assert.ok(urls.every((loc) => !/\/cart(?:\/|$)/.test(new URL(loc).pathname)));
@@ -220,6 +221,7 @@ function locs(xml) {
   assert.doesNotMatch(onDisk, /\/products\/deposit</);
   assert.doesNotMatch(onDisk, /\/products\/travel-expense</);
   assert.doesNotMatch(onDisk, /\/products\/discount-of-5</);
+  assert.doesNotMatch(onDisk, /\/products\/commission-on-sale</);
   const redirectPaths = new Set((vercel.redirects || []).map((rule) => String(rule.source || '').replace(/\/+$/, '') || '/'));
   const legacy = JSON.parse(fs.readFileSync('data/legacy-product-redirects.json', 'utf8'));
   for (const loc of onDiskLocs) {

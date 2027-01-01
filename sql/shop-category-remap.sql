@@ -2244,10 +2244,10 @@ where id = 'sos-web-162-595-136'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'First Aid Room & Clinic Supplies',
     updated_at = now()
 where id = 'sos-web-162-745-414'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'First Aid Room & Clinic Supplies';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -2256,10 +2256,10 @@ where id = 'sos-web-163-03000'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'First Aid Room & Clinic Supplies',
     updated_at = now()
 where id = 'sos-web-163-04900'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'First Aid Room & Clinic Supplies';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -2370,10 +2370,10 @@ where id = 'sos-web-189-9623-810p'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'First Aid Supplies',
     updated_at = now()
 where id = 'sos-web-189-ucc100'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'First Aid Supplies';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -2388,10 +2388,10 @@ where id = 'sos-web-19pe-dc-44'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'First Aid Room & Clinic Supplies',
     updated_at = now()
 where id = 'sos-web-19tm-150-11'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'First Aid Room & Clinic Supplies';
 
 update public.products
 set category = 'Gloves & PPE',
@@ -2466,28 +2466,28 @@ where id = 'sos-web-211-ed4060tt-w'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'First Aid Room & Clinic Supplies',
     updated_at = now()
 where id = 'sos-web-211-ed4072'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'First Aid Room & Clinic Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'First Aid Room & Clinic Supplies',
     updated_at = now()
 where id = 'sos-web-211-ed4072ttt-w'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'First Aid Room & Clinic Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'First Aid Room & Clinic Supplies',
     updated_at = now()
 where id = 'sos-web-211-p751018'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'First Aid Room & Clinic Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'First Aid Room & Clinic Supplies',
     updated_at = now()
 where id = 'sos-web-211-pc2130tp-w'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'First Aid Room & Clinic Supplies';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -2964,34 +2964,34 @@ where id = 'sos-web-320-mds9410'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'First Aid Room & Clinic Supplies',
     updated_at = now()
 where id = 'sos-web-325-rb351'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'First Aid Room & Clinic Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'First Aid Room & Clinic Supplies',
     updated_at = now()
 where id = 'sos-web-325-rk350e'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'First Aid Room & Clinic Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'First Aid Room & Clinic Supplies',
     updated_at = now()
 where id = 'sos-web-325-scark8000e'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'First Aid Room & Clinic Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'First Aid Room & Clinic Supplies',
     updated_at = now()
 where id = 'sos-web-325-tf6810'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'First Aid Room & Clinic Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'First Aid Room & Clinic Supplies',
     updated_at = now()
 where id = 'sos-web-325-tm1601a'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'First Aid Room & Clinic Supplies';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -3012,16 +3012,16 @@ where id = 'sos-web-333-381244'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Emergency Preparedness & Rescue',
     updated_at = now()
 where id = 'sos-web-345-90103'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Emergency Preparedness & Rescue';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'First Aid Room & Clinic Supplies',
     updated_at = now()
 where id = 'sos-web-348-21-400'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'First Aid Room & Clinic Supplies';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -3300,10 +3300,10 @@ where id = 'sos-web-553-2855u'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Replacement Parts',
     updated_at = now()
 where id = 'sos-web-574-ecr2032bp'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Replacement Parts';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -3312,10 +3312,10 @@ where id = 'sos-web-585-4887010'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Fire Safety',
     updated_at = now()
 where id = 'sos-web-5co2'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Fire Safety';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -3342,10 +3342,10 @@ where id = 'sos-web-651-ca74020-056'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'First Aid Room & Clinic Supplies',
     updated_at = now()
 where id = 'sos-web-654-450kl'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'First Aid Room & Clinic Supplies';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -4020,22 +4020,22 @@ where id = 'sos-web-c30700'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Fire Safety',
     updated_at = now()
 where id = 'sos-web-c5614v17'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Fire Safety';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Fire Safety',
     updated_at = now()
 where id = 'sos-web-c5624v17'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Fire Safety';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Fire Safety',
     updated_at = now()
 where id = 'sos-web-c5634v17'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Fire Safety';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -4050,10 +4050,10 @@ where id = 'sos-web-chair'
   and category is distinct from 'Wheelchairs & Evacuation Chairs';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'First Aid Room & Clinic Supplies',
     updated_at = now()
 where id = 'sos-web-chcs18225'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'First Aid Room & Clinic Supplies';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -4086,10 +4086,10 @@ where id = 'sos-web-cpr'
   and category is distinct from 'Training courses';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Training Supplies',
     updated_at = now()
 where id = 'sos-web-cpr-rsq'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Training Supplies';
 
 update public.products
 set category = 'First Aid Kits & Refills',
@@ -4110,10 +4110,10 @@ where id = 'sos-web-ctglove'
   and category is distinct from 'Gloves & PPE';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Fire Safety',
     updated_at = now()
 where id = 'sos-web-d-abc20'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Fire Safety';
 
 update public.products
 set category = 'Other Safety Supplies',
@@ -4212,10 +4212,10 @@ where id = 'sos-web-f19pc1a'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Emergency Preparedness & Rescue',
     updated_at = now()
 where id = 'sos-web-fg100rr2'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Emergency Preparedness & Rescue';
 
 update public.products
 set category = 'Training courses',
@@ -4410,10 +4410,10 @@ where id = 'sos-web-led-flashlight'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Training Supplies',
     updated_at = now()
 where id = 'sos-web-lg02104u'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Training Supplies';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -4434,10 +4434,10 @@ where id = 'sos-web-m6645'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Fire Safety',
     updated_at = now()
 where id = 'sos-web-mb846'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Fire Safety';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -4452,10 +4452,10 @@ where id = 'sos-web-ncsw902-1o'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'First Aid Room & Clinic Supplies',
     updated_at = now()
 where id = 'sos-web-non24335'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'First Aid Room & Clinic Supplies';
 
 update public.products
 set category = 'Training courses',
@@ -4482,10 +4482,10 @@ where id = 'sos-web-peopo3-5'
   and category is distinct from 'AED Pads & Batteries';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Emergency Preparedness & Rescue',
     updated_at = now()
 where id = 'sos-web-pro100'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Emergency Preparedness & Rescue';
 
 update public.products
 set category = 'Gloves & PPE',
@@ -4560,10 +4560,10 @@ where id = 'sos-web-rnc0003i'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Fire Safety',
     updated_at = now()
 where id = 'sos-web-rsbl-108'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Fire Safety';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -6228,10 +6228,10 @@ where id = 'sos-web-s04528'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Emergency Preparedness & Rescue',
     updated_at = now()
 where id = 'sos-web-s04542'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Emergency Preparedness & Rescue';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -7260,10 +7260,10 @@ where id = 'sos-web-s14195'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Emergency Preparedness & Rescue',
     updated_at = now()
 where id = 'sos-web-s14223'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Emergency Preparedness & Rescue';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -7344,10 +7344,10 @@ where id = 'sos-web-s14358'
   and category is distinct from 'First Aid Kits & Refills';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Biohazard & Infection Control',
     updated_at = now()
 where id = 'sos-web-s14359'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Biohazard & Infection Control';
 
 update public.products
 set category = 'First Aid Kits & Refills',
@@ -7362,16 +7362,16 @@ where id = 'sos-web-s14362'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Biohazard & Infection Control',
     updated_at = now()
 where id = 'sos-web-s14363'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Biohazard & Infection Control';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Biohazard & Infection Control',
     updated_at = now()
 where id = 'sos-web-s14364'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Biohazard & Infection Control';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -7422,10 +7422,10 @@ where id = 'sos-web-s14415'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Emergency Preparedness & Rescue',
     updated_at = now()
 where id = 'sos-web-s14423'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Emergency Preparedness & Rescue';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -7458,16 +7458,16 @@ where id = 'sos-web-s14438'
   and category is distinct from 'Gloves & PPE';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'First Aid Room & Clinic Supplies',
     updated_at = now()
 where id = 'sos-web-s14454'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'First Aid Room & Clinic Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Biohazard & Infection Control',
     updated_at = now()
 where id = 'sos-web-s14457'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Biohazard & Infection Control';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -7488,10 +7488,10 @@ where id = 'sos-web-s14465'
   and category is distinct from 'First Aid Kits & Refills';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'First Aid Kits & Refills',
     updated_at = now()
 where id = 'sos-web-s14470'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'First Aid Kits & Refills';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -7554,16 +7554,16 @@ where id = 'sos-web-s14528'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Biohazard & Infection Control',
     updated_at = now()
 where id = 'sos-web-s14530'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Biohazard & Infection Control';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Biohazard & Infection Control',
     updated_at = now()
 where id = 'sos-web-s14532'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Biohazard & Infection Control';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -7590,16 +7590,16 @@ where id = 'sos-web-s14547'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Biohazard & Infection Control',
     updated_at = now()
 where id = 'sos-web-s14548'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Biohazard & Infection Control';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Biohazard & Infection Control',
     updated_at = now()
 where id = 'sos-web-s14549'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Biohazard & Infection Control';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -7620,10 +7620,10 @@ where id = 'sos-web-s14563'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'First Aid Room & Clinic Supplies',
     updated_at = now()
 where id = 'sos-web-s14569'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'First Aid Room & Clinic Supplies';
 
 update public.products
 set category = 'Gloves & PPE',
@@ -7638,10 +7638,10 @@ where id = 'sos-web-s14586'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'First Aid Room & Clinic Supplies',
     updated_at = now()
 where id = 'sos-web-s14587'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'First Aid Room & Clinic Supplies';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -7716,10 +7716,10 @@ where id = 'sos-web-s14630'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'First Aid Room & Clinic Supplies',
     updated_at = now()
 where id = 'sos-web-s14635'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'First Aid Room & Clinic Supplies';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -7788,10 +7788,10 @@ where id = 'sos-web-s14869'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'First Aid Room & Clinic Supplies',
     updated_at = now()
 where id = 'sos-web-s14882'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'First Aid Room & Clinic Supplies';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -7800,10 +7800,10 @@ where id = 'sos-web-s14883'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Emergency Preparedness & Rescue',
     updated_at = now()
 where id = 'sos-web-s14912'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Emergency Preparedness & Rescue';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -7986,10 +7986,10 @@ where id = 'sos-web-s18100'
   and category is distinct from 'Gloves & PPE';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Emergency Preparedness & Rescue',
     updated_at = now()
 where id = 'sos-web-s18110'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Emergency Preparedness & Rescue';
 
 update public.products
 set category = 'Training Supplies',
@@ -8226,16 +8226,16 @@ where id = 'sos-web-s19627'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'First Aid Room & Clinic Supplies',
     updated_at = now()
 where id = 'sos-web-s19891'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'First Aid Room & Clinic Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'First Aid Room & Clinic Supplies',
     updated_at = now()
 where id = 'sos-web-s19895'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'First Aid Room & Clinic Supplies';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -8298,10 +8298,10 @@ where id = 'sos-web-s25120'
   and category is distinct from 'Gloves & PPE';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'First Aid Room & Clinic Supplies',
     updated_at = now()
 where id = 'sos-web-s25171'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'First Aid Room & Clinic Supplies';
 
 update public.products
 set category = 'Gloves & PPE',
@@ -8376,10 +8376,10 @@ where id = 'sos-web-s26154'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'First Aid Room & Clinic Supplies',
     updated_at = now()
 where id = 'sos-web-s26155'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'First Aid Room & Clinic Supplies';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -8400,16 +8400,16 @@ where id = 'sos-web-s26159'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'First Aid Room & Clinic Supplies',
     updated_at = now()
 where id = 'sos-web-s26160'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'First Aid Room & Clinic Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Emergency Preparedness & Rescue',
     updated_at = now()
 where id = 'sos-web-s26165'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Emergency Preparedness & Rescue';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -8424,16 +8424,16 @@ where id = 'sos-web-s26180'
   and category is distinct from 'Burn First Aid & Accessories';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'First Aid Room & Clinic Supplies',
     updated_at = now()
 where id = 'sos-web-s26277'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'First Aid Room & Clinic Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'First Aid Room & Clinic Supplies',
     updated_at = now()
 where id = 'sos-web-s26279'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'First Aid Room & Clinic Supplies';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -8442,10 +8442,10 @@ where id = 'sos-web-s26283'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'First Aid Room & Clinic Supplies',
     updated_at = now()
 where id = 'sos-web-s26288'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'First Aid Room & Clinic Supplies';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -8454,22 +8454,22 @@ where id = 'sos-web-s26297'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Emergency Preparedness & Rescue',
     updated_at = now()
 where id = 'sos-web-s26328'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Emergency Preparedness & Rescue';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Emergency Preparedness & Rescue',
     updated_at = now()
 where id = 'sos-web-s26329'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Emergency Preparedness & Rescue';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'First Aid Room & Clinic Supplies',
     updated_at = now()
 where id = 'sos-web-s26397'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'First Aid Room & Clinic Supplies';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -8490,22 +8490,22 @@ where id = 'sos-web-s26462'
   and category is distinct from 'Training Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Emergency Preparedness & Rescue',
     updated_at = now()
 where id = 'sos-web-s26500'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Emergency Preparedness & Rescue';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Emergency Preparedness & Rescue',
     updated_at = now()
 where id = 'sos-web-s26501'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Emergency Preparedness & Rescue';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Emergency Preparedness & Rescue',
     updated_at = now()
 where id = 'sos-web-s26502'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Emergency Preparedness & Rescue';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -8520,10 +8520,10 @@ where id = 'sos-web-s26613'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'First Aid Room & Clinic Supplies',
     updated_at = now()
 where id = 'sos-web-s26666'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'First Aid Room & Clinic Supplies';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -8532,10 +8532,10 @@ where id = 'sos-web-s26710'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'First Aid Room & Clinic Supplies',
     updated_at = now()
 where id = 'sos-web-s26712'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'First Aid Room & Clinic Supplies';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -8556,16 +8556,16 @@ where id = 'sos-web-s26735'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'First Aid Room & Clinic Supplies',
     updated_at = now()
 where id = 'sos-web-s26879'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'First Aid Room & Clinic Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'First Aid Room & Clinic Supplies',
     updated_at = now()
 where id = 'sos-web-s26880'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'First Aid Room & Clinic Supplies';
 
 update public.products
 set category = 'Gloves & PPE',
@@ -8574,10 +8574,10 @@ where id = 'sos-web-s26884'
   and category is distinct from 'Gloves & PPE';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'First Aid Room & Clinic Supplies',
     updated_at = now()
 where id = 'sos-web-s26886'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'First Aid Room & Clinic Supplies';
 
 update public.products
 set category = 'Gloves & PPE',
@@ -9108,28 +9108,28 @@ where id = 'sos-web-s72486'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Emergency Preparedness & Rescue',
     updated_at = now()
 where id = 'sos-web-s77002'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Emergency Preparedness & Rescue';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Emergency Preparedness & Rescue',
     updated_at = now()
 where id = 'sos-web-s77005'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Emergency Preparedness & Rescue';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Emergency Preparedness & Rescue',
     updated_at = now()
 where id = 'sos-web-s77010'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Emergency Preparedness & Rescue';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Emergency Preparedness & Rescue',
     updated_at = now()
 where id = 'sos-web-s77025'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Emergency Preparedness & Rescue';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -9144,16 +9144,16 @@ where id = 'sos-web-s77063'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Emergency Preparedness & Rescue',
     updated_at = now()
 where id = 'sos-web-s77100'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Emergency Preparedness & Rescue';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'First Aid Room & Clinic Supplies',
     updated_at = now()
 where id = 'sos-web-s97196'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'First Aid Room & Clinic Supplies';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -9162,10 +9162,10 @@ where id = 'sos-web-s97197'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'First Aid Room & Clinic Supplies',
     updated_at = now()
 where id = 'sos-web-s97198'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'First Aid Room & Clinic Supplies';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -9234,10 +9234,10 @@ where id = 'sos-web-se663'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Emergency Preparedness & Rescue',
     updated_at = now()
 where id = 'sos-web-seb770'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Emergency Preparedness & Rescue';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -9456,10 +9456,10 @@ where id = 'sos-web-tv610fr-xl'
   and category is distinct from 'Gloves & PPE';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Emergency Preparedness & Rescue',
     updated_at = now()
 where id = 'sos-web-uk6510'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Emergency Preparedness & Rescue';
 
 update public.products
 set category = 'Gloves & PPE',
@@ -9480,16 +9480,16 @@ where id = 'sos-web-vgp2'
   and category is distinct from 'Gloves & PPE';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Fire Safety',
     updated_at = now()
 where id = 'sos-web-w2-5'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Fire Safety';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Fire Safety',
     updated_at = now()
 where id = 'sos-web-w5070'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Fire Safety';
 
 update public.products
 set category = 'First Aid Supplies',
@@ -9504,10 +9504,10 @@ where id = 'sos-web-wa-b'
   and category is distinct from 'First Aid Supplies';
 
 update public.products
-set category = 'Other Safety Supplies',
+set category = 'Fire Safety',
     updated_at = now()
 where id = 'sos-web-wabc10'
-  and category is distinct from 'Other Safety Supplies';
+  and category is distinct from 'Fire Safety';
 
 update public.products
 set category = 'Training courses',

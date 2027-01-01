@@ -127,7 +127,7 @@ function mainOf(html) {
     outOfStock: outOfStock.length,
     withSpecs: withSpecs.length
   }));
-  for (const id of ['sos-web-deposit', 'sos-web-travel', 'sos-web-discount']) {
+  for (const id of ['sos-web-deposit', 'sos-web-travel', 'sos-web-discount', 'sos-web-commission']) {
     assert.equal(CatalogueSections.isInternalNonProduct(products.find((product) => product.id === id)), true, id);
   }
   assert.match(fs.readFileSync('expansion.js', 'utf8'), /CatalogueSections\.isInternalNonProduct\(product\)/);

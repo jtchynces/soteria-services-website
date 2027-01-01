@@ -74,14 +74,17 @@ const expectedParts = ['DCF-E100', 'DCF-100', 'DCF-E2310PCA', 'DCF-E2310CA', 'A1
   const equipment = context.routes['/shop-equipment']();
   assert.equal(shop, equipment);
   const categories = [...new Set(list.filter((product) => {
+    if (CatalogueSections.isInternalNonProduct(product)) return false;
     if (/pulse/i.test(product.name + product.category + product.id)) return false;
     if (CatalogueSections.isSupplierTrainingCourse(product) || CatalogueSections.isRedCrossCourse(product) || CatalogueSections.isTrainingProduct(product)) return false;
     return CatalogueSections.isEquipmentProduct(product) || CatalogueSections.isAedPageProduct(product);
   }).map((product) => product.category))];
   assert.ok(categories.length > 5);
+  assert.equal(categories.includes('Other Safety Supplies'), false);
   for (const category of categories) {
     assert.match(shop, new RegExp(category.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), category);
   }
+  assert.doesNotMatch(shop, /Other Safety Supplies/);
   assert.match(shop, /id="shop-search"/);
   assert.match(shop, /id="shop-category"/);
   assert.match(shop, /id="shop-brand"/);

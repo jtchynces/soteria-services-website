@@ -48,7 +48,11 @@ var EQUIPMENT_CATEGORIES = {
   'training supplies': true,
   'replacement parts': true,
   'aed cabinets & accessories': true,
-  'other safety supplies': true
+  'other safety supplies': true,
+  'fire safety': true,
+  'first aid room & clinic supplies': true,
+  'emergency preparedness & rescue': true,
+  'biohazard & infection control': true
 };
 
 var SHOP_CATEGORIES = [
@@ -65,7 +69,10 @@ var SHOP_CATEGORIES = [
   { slug: 'replacement-parts', label: 'Replacement Parts' },
   { slug: 'wheelchairs-evacuation-chairs', label: 'Wheelchairs & Evacuation Chairs' },
   { slug: 'dental-office-supplies', label: 'Dental Office Supplies' },
-  { slug: 'other-safety-supplies', label: 'Other Safety Supplies' }
+  { slug: 'fire-safety', label: 'Fire Safety' },
+  { slug: 'first-aid-room-clinic-supplies', label: 'First Aid Room & Clinic Supplies' },
+  { slug: 'emergency-preparedness-rescue', label: 'Emergency Preparedness & Rescue' },
+  { slug: 'biohazard-infection-control', label: 'Biohazard & Infection Control' }
 ];
 
 var SHOP_SLUG_ALIASES = {
@@ -81,6 +88,10 @@ var SHOP_SLUG_ALIASES = {
   'bandages & tape': 'first-aid-supplies',
   'compress bandages': 'first-aid-supplies',
   miscellaneous: 'other-safety-supplies',
+  'fire safety': 'fire-safety',
+  'first aid room & clinic supplies': 'first-aid-room-clinic-supplies',
+  'emergency preparedness & rescue': 'emergency-preparedness-rescue',
+  'biohazard & infection control': 'biohazard-infection-control',
   'burn products & accessories': 'burn-first-aid-accessories',
   'burn first aid & accessories': 'burn-first-aid-accessories',
   gloves: 'gloves-ppe',
@@ -145,6 +156,7 @@ var CatalogueSections = {
     for (var i = 0; i < SHOP_CATEGORIES.length; i++) {
       if (SHOP_CATEGORIES[i].slug === key || SHOP_CATEGORIES[i].label.toLowerCase() === key) return SHOP_CATEGORIES[i].slug;
     }
+    if (key === 'other-safety-supplies' || key === 'other safety supplies') return 'other-safety-supplies';
     return SHOP_SLUG_ALIASES[key] || '';
   },
   shopCategoryBySlug(slug) {
@@ -172,13 +184,14 @@ var CatalogueSections = {
   // Checkout adjustments stored as catalogue rows. They are not shop products.
   isInternalNonProduct(product) {
     const id = String(product && product.id || '');
-    if (id === 'sos-web-deposit' || id === 'sos-web-travel' || id === 'sos-web-discount') return true;
-    if (id === 'deposit' || id === 'travel-expense' || id === 'discount-of-5') return true;
+    if (id === 'sos-web-deposit' || id === 'sos-web-travel' || id === 'sos-web-discount' || id === 'sos-web-commission') return true;
+    if (id === 'deposit' || id === 'travel-expense' || id === 'discount-of-5' || id === 'commission-on-sale') return true;
     const name = String(product && product.name || '').trim().toLowerCase();
     const part = String(product && product.part_number || '').trim().toUpperCase();
     if (part === 'DEPOSIT' && name === 'deposit') return true;
     if (part === 'TRAVEL' && name === 'travel expense') return true;
     if (part === 'DISCOUNT' && name === 'discount of 5%') return true;
+    if (part === 'COMMISSION' && name === 'commission on sale') return true;
     return false;
   },
   // Known out of stock only. Unknown, missing, and in-stock text do not match.

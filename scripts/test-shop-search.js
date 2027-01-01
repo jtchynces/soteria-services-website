@@ -155,7 +155,11 @@ for (const file of ['index.html', '404.html']) {
   assert.match(menu[0], /category=aeds/);
   assert.match(menu[0], /category=first-aid-kits-refills/);
   assert.match(menu[0], /category=burn-first-aid-accessories/);
-  assert.doesNotMatch(menu[0], /group=prestan|Other Supplies|AED Accessories/);
+  assert.match(menu[0], /category=fire-safety/);
+  assert.match(menu[0], /category=first-aid-room-clinic-supplies/);
+  assert.match(menu[0], /category=emergency-preparedness-rescue/);
+  assert.match(menu[0], /category=biohazard-infection-control/);
+  assert.doesNotMatch(menu[0], /group=prestan|Other Supplies|Other Safety Supplies|AED Accessories/);
 }
 const appSource = fs.readFileSync('app.js', 'utf8');
 assert.match(appSource, /href="\/shop\?category=aeds" data-link>Shop AEDs<\/a>|href="\/shop\?group=aeds" data-link>Shop AEDs<\/a>/);

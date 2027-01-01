@@ -138,6 +138,10 @@
     {
       "source": "/products/discount-of-5",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+    },
+    {
+      "source": "/products/commission-on-sale",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
     }
   ],
   "buildCommand": "npm run build",

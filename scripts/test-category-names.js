@@ -36,16 +36,18 @@ assert.equal(classifyShopProduct({ name: '2" x 3" Fabric Bandages 100', category
 
 (async () => {
   const list = await getProductList(null);
-  const equipment = list.filter(sections.isEquipmentProduct);
+  const equipment = list.filter((product) => sections.isEquipmentProduct(product) && !sections.isInternalNonProduct(product));
   const names = [...new Set(equipment.map((product) => product.category))];
   const folded = new Set(names.map((name) => name.toLowerCase()));
   assert.equal(folded.size, names.length);
   for (const banned of ['PRESTAN Equipment', 'Prestan Equipment', 'All Prestan', 'Workplace Safety', 'Workplace First Aid Supplies', 'Workplace first aid supplies', 'First aid kits', 'ppe', 'Miscellaneous', 'AED Devices', 'Prestan Manikins', 'Gloves', 'Bandages & Tape']) {
     assert.equal(names.includes(banned), false, banned);
   }
-  for (const required of ['CPR Manikins', 'AED Trainers', 'First Aid Supplies', 'First Aid Kits & Refills', 'Gloves & PPE', 'Burn First Aid & Accessories']) {
+  for (const required of ['CPR Manikins', 'AED Trainers', 'First Aid Supplies', 'First Aid Kits & Refills', 'Gloves & PPE', 'Burn First Aid & Accessories', 'Fire Safety', 'First Aid Room & Clinic Supplies', 'Emergency Preparedness & Rescue', 'Biohazard & Infection Control']) {
     assert.ok(names.includes(required), required);
   }
+  assert.equal(names.includes('Other Safety Supplies'), false);
+  assert.equal(equipment.some((product) => /^(deposit|travel expense|discount of 5%|commission on sale)$/i.test(product.name)), false);
   assert.ok(equipment.some((product) => product.id === 'sos-prestan-adult-2000' || /manikin/i.test(product.name) && product.category === 'CPR Manikins'));
   assert.equal(list.some((product) => product.category === 'Miscellaneous'), false);
 
