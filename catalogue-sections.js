@@ -28,18 +28,90 @@ var EQUIPMENT_CATEGORIES = {
   'workplace safety equipment': true,
   'ppe': true,
   'gloves': true,
+  'gloves & ppe': true,
   'bandages & tape': true,
   'burn products & accessories': true,
+  'burn first aid & accessories': true,
   'compress bandages': true,
   'cpr': true,
   'cpr prompt': true,
+  'cpr manikins': true,
   'manikins & supplies': true,
   'miscellaneous': true,
   'dental office supplies': true,
   'wheelchairs & evacuation chairs': true,
   'stryker': true,
   'physio aed': true,
-  'all prestan': true
+  'all prestan': true,
+  'aeds': true,
+  'aed trainers': true,
+  'training supplies': true,
+  'replacement parts': true,
+  'aed cabinets & accessories': true,
+  'other safety supplies': true
+};
+
+var SHOP_CATEGORIES = [
+  { slug: 'aeds', label: 'AEDs' },
+  { slug: 'aed-pads-batteries', label: 'AED Pads & Batteries' },
+  { slug: 'aed-cabinets-accessories', label: 'AED Cabinets & Accessories' },
+  { slug: 'first-aid-kits-refills', label: 'First Aid Kits & Refills' },
+  { slug: 'first-aid-supplies', label: 'First Aid Supplies' },
+  { slug: 'burn-first-aid-accessories', label: 'Burn First Aid & Accessories' },
+  { slug: 'gloves-ppe', label: 'Gloves & PPE' },
+  { slug: 'cpr-manikins', label: 'CPR Manikins' },
+  { slug: 'aed-trainers', label: 'AED Trainers' },
+  { slug: 'training-supplies', label: 'Training Supplies' },
+  { slug: 'replacement-parts', label: 'Replacement Parts' },
+  { slug: 'wheelchairs-evacuation-chairs', label: 'Wheelchairs & Evacuation Chairs' },
+  { slug: 'dental-office-supplies', label: 'Dental Office Supplies' },
+  { slug: 'other-safety-supplies', label: 'Other Safety Supplies' }
+];
+
+var SHOP_SLUG_ALIASES = {
+  'aed devices': 'aeds',
+  'aed sales': 'aeds',
+  aeds: 'aeds',
+  'aed pads & batteries': 'aed-pads-batteries',
+  'aed accessories': 'aed-cabinets-accessories',
+  'aed cabinets & accessories': 'aed-cabinets-accessories',
+  'first aid kits': 'first-aid-kits-refills',
+  'first aid kits & refills': 'first-aid-kits-refills',
+  'first aid supplies': 'first-aid-supplies',
+  'bandages & tape': 'first-aid-supplies',
+  'compress bandages': 'first-aid-supplies',
+  miscellaneous: 'other-safety-supplies',
+  'burn products & accessories': 'burn-first-aid-accessories',
+  'burn first aid & accessories': 'burn-first-aid-accessories',
+  gloves: 'gloves-ppe',
+  ppe: 'gloves-ppe',
+  'gloves & ppe': 'gloves-ppe',
+  'prestan manikins': 'cpr-manikins',
+  'prestan training kits': 'cpr-manikins',
+  'prestan equipment': 'cpr-manikins',
+  'all prestan': 'cpr-manikins',
+  'cpr manikins': 'cpr-manikins',
+  'prestan aed trainers': 'aed-trainers',
+  'prestan aed trainer parts': 'aed-trainers',
+  'aed trainers': 'aed-trainers',
+  'prestan bags & cases': 'training-supplies',
+  'prestan lungs & face shields': 'training-supplies',
+  'prestan face shields & masks': 'training-supplies',
+  'training supplies': 'training-supplies',
+  'prestan parts & replacements': 'replacement-parts',
+  'replacement parts': 'replacement-parts',
+  'wheelchairs & evacuation chairs': 'wheelchairs-evacuation-chairs',
+  'dental office supplies': 'dental-office-supplies',
+  'other safety supplies': 'other-safety-supplies',
+  stryker: 'aeds',
+  'physio aed': 'aed-trainers'
+};
+
+var SHOP_GROUP_SLUGS = {
+  aeds: 'aeds',
+  'aed-accessories': 'aed-pads-batteries',
+  prestan: 'cpr-manikins',
+  supplies: ''
 };
 
 var CatalogueSections = {
@@ -54,7 +126,7 @@ var CatalogueSections = {
   },
   isAedPageProduct(product) {
     if (CatalogueSections.isSupplierTrainingCourse(product)) return false;
-    return ['aed devices', 'aed pads & batteries', 'aed accessories', 'aed sales'].includes(categoryOf(product));
+    return ['aed devices', 'aed pads & batteries', 'aed accessories', 'aed sales', 'aeds', 'aed cabinets & accessories'].includes(categoryOf(product));
   },
   isTrainingProduct(product) {
     if (!product || product.training_suppressed) return false;
@@ -65,6 +137,33 @@ var CatalogueSections = {
   isEquipmentCategory(category) {
     const value = String(category || '').trim().toLowerCase();
     return /^prestan\b/i.test(value) || !!EQUIPMENT_CATEGORIES[value];
+  },
+  shopCategories: SHOP_CATEGORIES,
+  shopSlugForCategory(value) {
+    var key = String(value || '').trim().toLowerCase();
+    if (!key) return '';
+    for (var i = 0; i < SHOP_CATEGORIES.length; i++) {
+      if (SHOP_CATEGORIES[i].slug === key || SHOP_CATEGORIES[i].label.toLowerCase() === key) return SHOP_CATEGORIES[i].slug;
+    }
+    return SHOP_SLUG_ALIASES[key] || '';
+  },
+  shopCategoryBySlug(slug) {
+    var key = String(slug || '').trim().toLowerCase();
+    for (var i = 0; i < SHOP_CATEGORIES.length; i++) {
+      if (SHOP_CATEGORIES[i].slug === key) return SHOP_CATEGORIES[i];
+    }
+    return null;
+  },
+  shopSlugForGroup(group) {
+    var key = String(group || '').trim().toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(SHOP_GROUP_SLUGS, key)) return SHOP_GROUP_SLUGS[key];
+    return CatalogueSections.shopSlugForCategory(key);
+  },
+  isAedDeviceProduct(product) {
+    if (!product) return false;
+    if (product.category_id === 'aed-devices' || product.installation_group === 'aed') return true;
+    var category = categoryOf(product);
+    return category === 'aeds' || category === 'aed devices' || category === 'aed sales' || category === 'stryker';
   },
   isEquipmentProduct(product) {
     if (CatalogueSections.isSupplierTrainingCourse(product)) return false;
@@ -143,7 +242,8 @@ var CatalogueSections = {
     var section = CatalogueSections.productSectionCrumb(product);
     var category = String(product && product.category || '').trim();
     var name = String(product && product.name || '').trim() || 'Product';
-    var categoryHref = section.href === '/shop' && category ? '/shop?category=' + encodeURIComponent(category) : section.href;
+    var categorySlug = section.href === '/shop' ? CatalogueSections.shopSlugForCategory(category) : '';
+    var categoryHref = section.href === '/shop' && category ? '/shop?category=' + encodeURIComponent(categorySlug || category) : section.href;
     var categoryCrumb = category && category.toLowerCase() !== section.label.toLowerCase()
       ? '<a href="' + categoryHref + '" data-link>' + encode(category) + '</a>'
       : '';

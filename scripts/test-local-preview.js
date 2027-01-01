@@ -37,7 +37,7 @@ async function call(handler, options) {
   assert.equal((await call(publicSettingsHandler, { localPreview: true })).settings.public_site_mode, 'live');
   assert.equal((await call(productsHandler)).products.length, 0);
   const preview = await call(productsHandler, { localPreview: true });
-  assert.ok(preview.products.some(item => item.category === 'Prestan Manikins'));
+  assert.ok(preview.products.some(item => item.category === 'CPR Manikins'));
   assert.ok(preview.products.every(item => item.mode === 'request_quote'));
   process.env.SUPABASE_URL = 'https://valid.test';
   process.env.SUPABASE_SERVICE_ROLE_KEY = 'local-test';

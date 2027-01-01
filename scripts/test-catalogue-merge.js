@@ -18,7 +18,7 @@ const { getProductList, DEFAULT_CONTENT } = require('../lib/content');
 const trainingIds = require('../lib/soteria-training').courses().map((course) => course.id);
 const file = pricedProducts();
 const localPhotoParts = new Set(['DCF-100', 'DCF-E100', 'DCF-E2310CA', 'DCF-E2310PCA', 'G5S-90C or G5A-90C']);
-const priced = file.find((product) => product.category === 'AED Devices' && product.amount > 0 && product.part_number && /^https?:\/\//.test(product.image || '') && !localPhotoParts.has(product.part_number) && !String(product.part_number).includes('861304'));
+const priced = file.find((product) => product.category === 'AEDs' && product.amount > 0 && product.part_number && /^https?:\/\//.test(product.image || '') && !localPhotoParts.has(product.part_number) && !String(product.part_number).includes('861304'));
 const zeroTarget = file.find((product) => product.id !== priced.id && product.amount > 0 && product.name && product.part_number);
 const rows = [
   { id: priced.id, category: 'AED Sales', name: 'Admin renamed AED', description: 'Kept', amount: 25000, currency: 'cad', mode: 'request_quote', enabled: true, image_url: 'https://admin.example/old.png', cost_cents: 999, cost_basis: 'secret', distributor_cost: 1 },
@@ -66,7 +66,7 @@ function counts(list) {
   assert.equal(kept.name, 'Admin renamed AED');
   assert.equal(kept.amount, 25000);
   assert.equal(kept.enabled, true);
-  assert.equal(kept.category, 'AED Sales');
+  assert.equal(kept.category, 'AEDs');
   assert.equal(kept.image, priced.image);
   assert.notEqual(kept.image, 'https://admin.example/old.png');
   assert.equal(kept.part_number, priced.part_number);
@@ -91,22 +91,21 @@ function counts(list) {
   assert.equal(hidden[0].cost_cents, undefined);
 
   const grouped = counts(merged);
-  assert.equal(grouped.aed.length, 41);
+  assert.equal(grouped.aed.length, 51);
   assert.ok(grouped.aed.every((product) => !/^prestan\b/i.test(product.category || '')));
-  assert.ok(grouped.aed.some((product) => product.category === 'AED Devices'));
+  assert.ok(grouped.aed.some((product) => product.category === 'AEDs'));
   assert.ok(grouped.aed.some((product) => product.category === 'AED Pads & Batteries'));
-  assert.ok(grouped.aed.some((product) => product.category === 'AED Accessories'));
-  assert.ok(grouped.aed.some((product) => product.category === 'AED Sales'));
+  assert.ok(grouped.aed.some((product) => product.category === 'AED Cabinets & Accessories'));
   assert.equal(grouped.training.length, 7);
   assert.ok(grouped.training.every((product) => product.category === 'First Aid Training'));
   assert.equal(merged.find((product) => product.id === 'db-course').training_suppressed, true);
   assert.equal(grouped.training.some((product) => product.id === 'db-course'), false);
   assert.ok(!grouped.training.some((product) => product.category === 'Supplier training courses (SOS)' || product.tag === 'Canadian Red Cross'));
-  for (const category of ['Prestan Manikins', 'Prestan AED Trainers', 'Prestan AED Trainer Parts', 'Prestan Training Kits', 'First Aid Kits & Refills', 'PPE', 'First Aid Supplies', 'Gloves']) {
+  for (const category of ['CPR Manikins', 'AED Trainers', 'First Aid Kits & Refills', 'Gloves & PPE', 'First Aid Supplies']) {
     assert.ok(grouped.equipment.some((product) => product.category === category), category);
   }
   assert.equal(grouped.equipment.some((product) => product.category === 'PRESTAN Equipment' || product.category === 'All Prestan' || product.category === 'Workplace first aid supplies'), false);
-  assert.equal(grouped.equipment.find((product) => product.id === 'db-prestan').category, 'Prestan Manikins');
+  assert.equal(grouped.equipment.find((product) => product.id === 'db-prestan').category, 'CPR Manikins');
   assert.ok(!grouped.equipment.some((product) => product.category === 'AED Devices' || product.category === 'Supplier training courses (SOS)'));
   assert.ok(grouped.equipment.some((product) => product.id === 'db-prestan'));
 

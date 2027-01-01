@@ -87,8 +87,9 @@ function jsonLd(html) {
     assert.doesNotMatch(html, /href="\/products\/sos-/);
     if (route === '/shop') {
       assert.match(html, /href="\/products\/zoll-aed-plus"/);
-      assert.match(html, /href="\/products\/red-sos-bag"/);
-      assert.match(html, /Red SOS Bag/);
+      assert.match(html, /id="shop-search"/);
+      assert.match(html, /shop-category-nav/);
+      assert.match(html, /href="\/shop\?category=aeds"/);
       assert.match(main[0], /id="wsib-aed-reimbursement"/);
       assert.match(main[0], /\$2,500 per AED/);
       assert.match(main[0], /href="https:\/\/www\.wsib\.ca\/en\/AED" target="_blank" rel="noopener noreferrer"/);

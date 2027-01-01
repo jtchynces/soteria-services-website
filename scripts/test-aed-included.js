@@ -25,7 +25,7 @@ function assertStandard(text, label) {
 
 (async () => {
   const list = await getProductList(null);
-  const devices = list.filter((product) => product.category_id === 'aed-devices' || product.category === 'AED Devices' || product.category === 'AED Sales');
+  const devices = list.filter((product) => product.category_id === 'aed-devices');
   assert.equal(devices.length, 13);
   for (const product of devices) {
     assertStandard(product.description, product.id);

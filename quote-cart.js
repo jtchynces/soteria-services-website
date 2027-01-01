@@ -168,7 +168,7 @@ const QuoteCart = (() => {
       const sku = product && AedCatalog.partNumber(product);
       const course = isRedCrossCourse(product);
       const thumb = product && typeof CatalogueSections !== 'undefined' ? CatalogueSections.productImageMarkup(product, esc).replace('product-image', 'product-image cart-thumb') : '';
-      const device = product && (product.category_id === 'aed-devices' || product.category === 'AED Devices' || product.installation_group === 'aed' || (typeof AedCatalog !== 'undefined' && AedCatalog.build([product]).aeds.length));
+      const device = product && (product.category_id === 'aed-devices' || (product.category === 'AED Devices' || product.category === 'AEDs') || product.installation_group === 'aed' || (typeof AedCatalog !== 'undefined' && AedCatalog.build([product]).aeds.length));
       const ready = item.soteriaReady ? normalizeReady(item.soteriaReady) : (device ? (cartReady(cart) || normalizeReady('')) : null);
       return '<tr><td>'+thumb+esc(product?.name || 'Product no longer available')+(sku?'<br><small>Manufacturer part: '+esc(sku)+'</small>':'')+(ready?'<br><small class="cart-ready-note">'+esc(ready.label)+'</small>':'')+(course?'<div id="crc-seats-'+index+'">'+participantFields(index, item.quantity, item.participants)+'</div>':'')+'</td><td><label>'+(course?'Seats':'Quantity')+' <input type="number" min="1" max="99" value="'+esc(item.quantity)+'" data-quote-quantity="'+index+'"></label></td><td><button class="btn secondary" type="button" data-quote-remove="'+index+'">Remove</button></td></tr>';
     }).join('');
@@ -315,7 +315,7 @@ const QuoteCart = (() => {
       }
       const postal = document.getElementById('install-postal'), fulfilment = selectedFulfilment();
       const service = fulfilment === 'install' ? null : document.querySelector('input[name="shipping-service"]:checked');
-      const hasAed = buy.some(row => row.product && (row.product.installation_group === 'aed' || row.product.category_id === 'aed-devices' || row.product.category === 'AED Devices' || AedCatalog.build([row.product]).aeds.length));
+      const hasAed = buy.some(row => row.product && (row.product.installation_group === 'aed' || row.product.category_id === 'aed-devices' || row.product.category === 'AED Devices' || row.product.category === 'AEDs' || AedCatalog.build([row.product]).aeds.length));
       const ready = cartReady(cart) || (hasAed ? normalizeReady('') : null);
       const response = await fetch('/api/create-checkout-session', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ items:buy.map(row => ({ productId:row.item.productId, quantity:row.item.quantity, participants:row.item.participants })), fulfilment: fulfilment, installationRequested: fulfilment === 'install', shippingService: service ? service.value : '', shippingAddress: { country:'CA', line1:(document.getElementById('install-line1')||{}).value||'', city:(document.getElementById('install-city')||{}).value||'', province:(document.getElementById('install-province')||{}).value||'', postal: postal ? postal.value : '' }, soteriaReady: ready || undefined }) });
       const result = await jsonResponse(response);

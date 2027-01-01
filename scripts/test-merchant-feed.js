@@ -66,7 +66,6 @@ const INCLUDED_KIT_SLUGS = [
   'ontario-restaurant-food-processing-standard',
   'restaurant-deluxe-1st-aid-kit',
   'sports-deluxe-16-unit-plastic-box',
-  'water-jel-emergency-burn-kit-iv',
   'water-sports-i-plastic-waterproof-case'
 ];
 const EXCLUDED_KIT_SLUGS = [
@@ -85,7 +84,7 @@ const EXCLUDED_KIT_SLUGS = [
   'trauma-crisis-standard-nylon-small'
 ];
 const QUOTE_SENTENCE = /Contact Soteria for a quotation and configuration details/i;
-const AEDS_XML_SHA256 = 'a9ebe09cb32a80bd4fd2059ac69748335b1003d995c7cba1ff672a376cb7a588';
+const AEDS_XML_SHA256 = '8a66f0810519f5e86628467c58f6aa70f7b4a43c64c73c447f2069ce1c4e0b0c';
 
 function unescapeXml(value) {
   return String(value)
@@ -370,7 +369,7 @@ function unit(overrides) {
     assert.equal(item.condition, 'new');
     assert.equal(item.google_product_category, '3230');
     assert.equal(item.product_type, product.category);
-    assert.ok(item.product_type === 'AED Sales' || item.product_type === 'AED Devices');
+    assert.ok(item.product_type === 'AED Sales' || item.product_type === 'AED Devices' || item.product_type === 'AEDs');
     assert.equal(CatalogueSections.productActionKind(product), 'cart');
     assert.equal(product.mode, 'buy_now');
     assert.equal(product.price_verified, true);
@@ -404,7 +403,7 @@ function unit(overrides) {
   assert.equal(zoll.mpn, 'ZOLL AED PLUS');
   assert.equal(zoll.brand, 'ZOLL');
   assert.equal(zoll.availability, 'in_stock');
-  assert.equal(zoll.product_type, 'AED Sales');
+  assert.equal(zoll.product_type, 'AEDs');
   assert.equal(zollProduct.inventory_status, 'quote_required');
   assert.equal(zoll.identifier_exists, undefined);
   assert.match(zoll.image_link, /^https:\/\/cdn\.shopify\.com\//);
@@ -430,7 +429,7 @@ function unit(overrides) {
     assert.equal(bySlug.has(ProductSlugs.publicSlug(product)), false);
   }
   const noPriceParts = live.noPrice.map((product) => product.part_number).sort();
-  assert.deepEqual(noPriceParts, ['99425-000025', 'LP1000']);
+  assert.deepEqual(noPriceParts, ['30320000001130062', '99425-000025', 'LP1000']);
   assert.ok(live.noPrice.every((product) => product.mode === 'request_quote' && !(Number(product.amount) > 0)));
   const borderlineParts = live.borderline.map((product) => product.part_number);
   assert.ok(borderlineParts.includes('A0565'));
@@ -566,8 +565,7 @@ function unit(overrides) {
   assert.equal(productBySlug.get('biohazard-spill-clean-up-kit').shipping.price, '5.99 CAD');
   assert.equal(productBySlug.get('burn-electrical').shipping.price, '5.99 CAD');
   assert.equal(productBySlug.get('office-kit-deluxe').shipping.price, '19.99 CAD');
-  assert.equal(productBySlug.get('water-jel-emergency-burn-kit-iv').brand, 'WATER-JEL');
-  assert.equal(productBySlug.get('water-jel-emergency-burn-kit-iv').identifier_exists, undefined);
+  assert.equal(productBySlug.has('water-jel-emergency-burn-kit-iv'), false);
   assert.match(productBySlug.get('sports-deluxe-16-unit-plastic-box').description, /^Sports Deluxe, 16 Unit, Plastic Box\. Contents: /);
   assert.ok(productsFeed.warnings.some((warning) => /athletic-standard-utility-box-plastic-medium/.test(warning) && /placeholder/.test(warning)));
   assert.ok(productsFeed.warnings.some((warning) => /office-1st-aid-kit/.test(warning) && /under 500px/.test(warning)));

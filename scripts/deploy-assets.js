@@ -8,6 +8,7 @@ const rootFiles = [
   'nav.js',
   'featured.js',
   'catalogue-sections.js',
+  'aed-variants.js',
   'first-aid-training-copy.js',
   'course-sheets.js',
   'expansion.js',

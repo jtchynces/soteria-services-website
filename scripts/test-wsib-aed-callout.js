@@ -39,7 +39,7 @@ assert.match(callout, /invoice ready for WSIB submission/);
 assert.match(callout, /First Aid\/CPR training/);
 assert.match(callout, /Soteria Ready pad and battery compliance/);
 assert.match(callout, /WSIB covers the AED purchase only, not training or maintenance/);
-assert.match(callout, /href="\/shop\?group=aeds" data-link>Shop AEDs<\/a>/);
+assert.match(callout, /href="\/shop\?category=aeds" data-link>Shop AEDs<\/a>/);
 assert.match(callout, /Request a contractor quote/);
 assert.match(callout, /mailto:josh@soteriaservices\.net/);
 assert.match(callout, /548-378-2140/);
