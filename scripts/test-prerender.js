@@ -325,9 +325,8 @@ function jsonLd(html) {
       assert.match(main[0], /href="\/medical-services"/);
       assert.match(main[0], /href="\/soteria-ready"/);
       assert.match(main[0], /href="\/shop"/);
-      assert.match(main[0], /Workplace first aid, CPR and AED training for your organization, plus online courses: WHMIS 2022, Transportation of Dangerous Goods \(TDG\)/);
-      assert.match(main[0], /First Aid for Dogs &amp; Cats/);
-      assert.match(main[0], /H2S Awareness/);
+      assert.match(main[0], /Workplace first aid, CPR and AED training for your organization, plus online courses: WHMIS 2022, Transportation of Dangerous Goods \(TDG\), Transportation of Dangerous Goods – Energy Services, First Aid for Opioid Poisoning, Psychological First Aid – Self-Care, Psychological First Aid – Caring for Others, Bloodborne Pathogens, Bear Aware: Travelling in Bear Country, Bear Aware: Working in Bear Country, Confined Space Awareness, Personal Protective Equipment \(PPE\) Awareness, Fire Safety, Lockout\/Tagout, Medical Terminology, and H2S Awareness\./);
+      assert.doesNotMatch(main[0], /First Aid for Dogs &amp; Cats/);
       assert.doesNotMatch(main[0], /anywhere in Ontario|further afield|mask fit|Soteria Pulse|Paramedic/i);
     }
     assert.match(html, /class="nav-quote" href="\/request-quote"/);
