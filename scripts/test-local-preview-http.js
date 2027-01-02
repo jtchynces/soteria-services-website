@@ -66,7 +66,7 @@ async function verify(preview) {
       assert.match(coursesHtml, /id="in-person-corporate-training"/);
       assert.match(coursesHtml, /Lambton County \(Sarnia\), Chatham-Kent \(Chatham\), and Essex County \(Windsor\)/);
       assert.match(coursesHtml, /rel="canonical" href="https:\/\/www\.soteriaservices\.net\/courses"/);
-      assert.match(coursesHtml, /First Aid and CPR Training in Chatham-Kent, Sarnia, Windsor/);
+      assert.match(coursesHtml, /First Aid &amp; CPR Training in Chatham-Kent, Sarnia and Windsor/);
       assert.doesNotMatch(coursesHtml, /href="\/first-aid-training"/);
       for (const oldPath of ['/first-aid-training', '/first-aid-training/']) {
         const redirect = await fetch(base + oldPath + '?source=check', { redirect: 'manual' });

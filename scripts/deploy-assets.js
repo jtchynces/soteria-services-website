@@ -10,6 +10,7 @@ const rootFiles = [
   'catalogue-sections.js',
   'aed-variants.js',
   'first-aid-training-copy.js',
+  'local-seo-pages.js',
   'course-sheets.js',
   'expansion.js',
   'supplier-admin.js',

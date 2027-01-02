@@ -38,13 +38,13 @@ function counts(list) {
 }
 
 (async () => {
-  assert.equal(DEFAULT_CONTENT.find((section) => section.slug === 'aed-sales-programs').title, 'AED');
+  assert.equal(DEFAULT_CONTENT.find((section) => section.slug === 'aed-sales-programs').title, 'AED Sales and AED Programs for Workplaces');
   const app = fs.readFileSync('app.js', 'utf8');
-  assert.match(app, /slug:'aed-sales-programs',title:'AED'/);
+  assert.match(app, /slug:'aed-sales-programs',title:'AED Sales and AED Programs for Workplaces'/);
   assert.match(app, /id="featured"/);
   assert.match(app, /Shop all equipment/);
-  assert.match(app, /'aed-sales-programs':\['AED','AED Sales Ontario/);
-  assert.match(app, /,'AED'\]/);
+  assert.match(app, /'aed-sales-programs':\['AED Sales and AED Programs for Workplaces'/);
+  assert.match(app, /AED Sales and AED Programs for Workplaces/);
   assert.match(app, /CatalogueSections\.isAedPageProduct/);
   assert.match(app, /CatalogueSections\.isTrainingProduct/);
   assert.match(fs.readFileSync('expansion.js', 'utf8'), /CatalogueSections\.isEquipmentCategory/);

@@ -113,7 +113,8 @@ function indexHtml() {
   assert.match(productHtml, /<section class="trust-strip"/);
   assert.match(productHtml, /Secure checkout by Stripe/);
   assert.match(productHtml, /Authorized training partner and reseller of the Canadian Red Cross/);
-  assert.doesNotMatch(productHtml, /Google reviews|Wallaceburg|endorsed by|official certification/);
+  assert.doesNotMatch(productHtml.match(/<main id="app">[\s\S]*?<\/main>/)[0], /Google reviews|Wallaceburg|endorsed by|official certification/);
+  assert.match(productHtml, /Wallaceburg, Ontario/);
 
   const context = { TrustStrip, document: { addEventListener() {} }, location: { search: '' }, URLSearchParams };
   vm.createContext(context);
@@ -168,7 +169,7 @@ function indexHtml() {
       assert.match(body, /Authorized training partner and reseller of the Canadian Red Cross/);
     }
     assert.doesNotMatch(body, /Google reviews|money-back|endorsed by|official certification/);
-    if (page !== home && page !== courses) assert.doesNotMatch(body, /Wallaceburg/);
+    if (page !== home && page !== courses && page !== online && page !== corporate) assert.doesNotMatch(body, /Wallaceburg/);
     if (page === courses) assert.match(body, /Wallaceburg/);
     const strip = body.match(/<section class="trust-strip"[\s\S]*?<\/section>/);
     assert.ok(strip);
@@ -177,15 +178,25 @@ function indexHtml() {
     placedBelowHero(body);
   }
   const homeBody = main(home);
-  assert.match(homeBody, /Wallaceburg, Ontario \(Chatham-Kent\), Canada/);
+  assert.match(homeBody, /Your Partner in Safety, Preparedness and Emergency Response/);
+  assert.match(homeBody, /Protect your people\. Strengthen your organization\. Be ready when it matters most\./);
+  assert.match(homeBody, /Soteria Services provides emergency preparedness, workplace safety, first aid, CPR and WHMIS training, professional training, AED sales and medical services to businesses, industries, communities and organizations across Southwestern Ontario, including Chatham-Kent, Sarnia-Lambton, Windsor-Essex and London\. Founded in 2017\. Currently based in Wallaceburg, Ontario\./);
+  assert.doesNotMatch(homeBody, /Founded in 2017 and based in Wallaceburg, Ontario, we provide first aid, CPR and AED training and AED sales/);
+  assert.match(homeBody, /Outside these areas\? We serve clients across Canada upon request\. Contact us for a quote on training, shipping or installation\./);
+  assert.doesNotMatch(homeBody, /id="communities-we-serve"|Communities we serve/);
   assert.ok(homeBody.indexOf('id="trust-strip"') < homeBody.indexOf('id="services"'));
   assert.ok(homeBody.indexOf('id="services"') < homeBody.indexOf('id="why-soteria-home"'));
+  assert.match(homeBody, /Workplace first aid, CPR and AED training for your organization, plus <a class="home-training-courses" href="\/courses" data-link>online courses<\/a> like WHMIS, Transportation of Dangerous Goods and more\./);
+  assert.doesNotMatch(homeBody, /plus online courses: WHMIS 2022/);
   assert.match(homeBody, /alt="Canadian Red Cross Training Partner"/);
   assert.match(homeBody, /src="\/assets\/crc-training-partner-logo\.jpg"/);
   assert.equal((homeBody.match(/crc-training-partner-logo\.jpg/g) || []).length, 1);
   assert.doesNotMatch(homeBody, /id="crc-training-partner"|trust-strip-partner/);
   const homeHero = homeBody.match(/<section class="hero home-hero">[\s\S]*?<\/section>/);
   assert.ok(homeHero);
+  assert.match(homeHero[0], /Soteria Services provides emergency preparedness, workplace safety, first aid, CPR and WHMIS training, professional training, AED sales and medical services to businesses, industries, communities and organizations across Southwestern Ontario, including Chatham-Kent, Sarnia-Lambton, Windsor-Essex and London\. Founded in 2017\. Currently based in Wallaceburg, Ontario\./);
+  assert.match(homeHero[0], /Outside these areas\? We serve clients across Canada upon request\. Contact us for a quote on training, shipping or installation\./);
+  assert.doesNotMatch(homeHero[0], /AED solutions and medical services/);
   assert.match(homeHero[0], /Book a Discovery Call/);
   assert.ok(homeHero[0].indexOf('Book a Discovery Call') < homeHero[0].indexOf('home-crc-partner'));
   assert.match(homeHero[0], /alt="Canadian Red Cross Training Partner"/);
